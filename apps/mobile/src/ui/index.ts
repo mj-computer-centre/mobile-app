@@ -1,8 +1,13 @@
 // The design system. Screens import from '@/ui' only. docs/architecture/design-system.md
 // explains the tokens and when to use which component.
 export * from './theme';
+export * from './motion';
+export * from './typewriter';
+export * from './count-up';
+export * from './web-style';
 export * from './components/app-text';
 export * from './components/avatar';
+export * from './components/backlit-keyboard';
 export * from './components/badge';
 export * from './components/brand';
 export * from './components/button';
@@ -18,10 +23,14 @@ export * from './components/list-group';
 export * from './components/list-row';
 export * from './components/notice';
 export * from './components/progress-bar';
+export * from './components/pulse-dot';
+export * from './components/reveal';
 export * from './components/screen';
 export * from './components/section-header';
 export * from './components/segmented-control';
 export * from './components/sheet';
+export * from './components/shine';
+export * from './components/stage';
 export * from './components/stat';
 export * from './components/state-views';
 export * from './components/switch-row';

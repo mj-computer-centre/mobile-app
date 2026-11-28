@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { coverTints, fonts, radius } from '@/ui';
+import { coverTints, fonts, radius, Shine } from '@/ui';
 
 export interface CourseCoverProps {
   title: string;
@@ -25,10 +25,14 @@ export function courseShortName(title: string): string {
 }
 
 /** A course's own colour, from its title, so it is the same everywhere the course appears. */
-export function courseTint(title: string): { face: string; edge: string } {
+function titleHash(title: string): number {
   let hash = 0;
   for (let i = 0; i < title.length; i += 1) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
-  return coverTints[hash % coverTints.length] ?? { face: '#2F45E3', edge: '#2337B8' };
+  return hash;
+}
+
+export function courseTint(title: string): { face: string; edge: string } {
+  return coverTints[titleHash(title) % coverTints.length] ?? { face: '#2F45E3', edge: '#2337B8' };
 }
 
 const PATTERN_ROWS = [0, 1, 2];
@@ -69,6 +73,8 @@ export function CourseCover({ title, imageUrl, rounded = false }: CourseCoverPro
       <Text style={styles.legend} numberOfLines={1} adjustsFontSizeToFit>
         {courseShortName(title)}
       </Text>
+      {/* Light crosses the panel now and then; each course starts at its own moment. */}
+      <Shine soft every={8200} delay={600 + (titleHash(title) % 7) * 1100} />
     </View>
   );
 }

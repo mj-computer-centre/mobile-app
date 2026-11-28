@@ -9,7 +9,7 @@ import {
 } from '@mcc/shared';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 
-import { AppText, Badge, Icon, spacing, useTheme, type Tone } from '@/ui';
+import { AppText, Badge, Icon, PulseDot, spacing, useTheme, type Tone } from '@/ui';
 
 import { CalendarLeaf } from './calendar-leaf';
 
@@ -69,6 +69,10 @@ export function TestRow({
           {testSize(test)}
         </AppText>
         <View style={styles.status}>
+          {/* A test that can be taken at this moment carries a live light. */}
+          {phase === 'open' || phase === 'in_progress' ? (
+            <PulseDot color={phase === 'open' ? 'success' : 'warning'} />
+          ) : null}
           {badge ? <Badge label={badge.label} tone={badge.tone} /> : null}
           {phase === 'finished' && test.score !== null ? (
             <Badge

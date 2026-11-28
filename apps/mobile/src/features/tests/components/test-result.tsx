@@ -25,7 +25,7 @@ export function TestResult({
 
   return (
     <View style={styles.block}>
-      <Scorecard summary={summary} passPercent={test.passPercent} />
+      <Scorecard summary={summary} passPercent={test.passPercent} celebrate />
       {summary.reviewAvailable ? (
         <Button label="See the answers" icon="eye-outline" onPress={onReview} />
       ) : test.showReview ? (

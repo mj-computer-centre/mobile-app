@@ -16,3 +16,4 @@ Short records of decisions that shape the codebase: the context, what was decide
 | [0010](0010-design-system-of-keys.md)                  | A design system built on keys: ink, cobalt, marigold, Anek Latin                                  | Accepted |
 | [0011](0011-pictures-on-cloudinary.md)                 | Pictures are kept on Cloudinary, uploaded through an edge function                                | Accepted |
 | [0012](0012-ai-course-pictures.md)                     | AI course pictures: drawn on Cloudflare, never stored until chosen, no course words in the prompt | Accepted |
+| [0013](0013-backlit-light-and-motion.md)               | The keyboard switched on: the stage, lit keys and motion with a reason                            | Accepted |

@@ -48,6 +48,7 @@ export interface SiteTopBarProps {
 /**
  * The bar across the top of the public website: the centre's name, the pages anyone may read,
  * and the way in. On a phone the pages move into a menu so the name and Sign in always fit.
+ * It is part of the stage: dark in both themes, so it runs into a page's lit top section.
  */
 export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }: SiteTopBarProps) {
   const { colors } = useTheme();
@@ -59,8 +60,8 @@ export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }:
       style={[
         styles.bar,
         {
-          backgroundColor: colors.background,
-          borderBottomColor: colors.border,
+          backgroundColor: colors.hero,
+          borderBottomColor: colors.heroEdge,
           paddingTop: topInset,
         },
       ]}>
@@ -70,7 +71,7 @@ export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }:
           accessibilityLabel="Mishra Computer Centre, home"
           onPress={() => onNavigate('home')}
           style={styles.brand}>
-          <BrandLockup size={isWide ? 40 : 34} showPlace={isWide} />
+          <BrandLockup size={isWide ? 40 : 34} showPlace={isWide} onHero />
         </Pressable>
 
         {isWide ? (
@@ -85,7 +86,7 @@ export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }:
                   accessibilityState={{ selected }}
                   onPress={() => onNavigate(page.name)}
                   style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-                  <AppText variant="label" color={selected ? 'text' : 'textMuted'}>
+                  <AppText variant="label" color={selected ? 'onHero' : 'onHeroMuted'}>
                     {page.label}
                   </AppText>
                   {/* The page you are on is underlined in the Enter key's colour. */}
@@ -103,7 +104,7 @@ export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }:
 
         <Button label="Sign in" compact onPress={() => router.push(routes.signIn)} />
         {isWide ? null : (
-          <IconButton icon="menu" label="Menu" color="text" onPress={() => setMenuOpen(true)} />
+          <IconButton icon="menu" label="Menu" color="onHero" onPress={() => setMenuOpen(true)} />
         )}
       </View>
 

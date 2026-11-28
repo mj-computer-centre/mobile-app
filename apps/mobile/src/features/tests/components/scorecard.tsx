@@ -1,21 +1,29 @@
 import { formatTimeTaken, scorePercent, testOutcome, type AttemptSummary } from '@mcc/shared';
+import { useIsFocused } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Badge, ProgressBar, radius, spacing, Stat, useTheme } from '@/ui';
+import { AppText, Badge, ProgressBar, radius, spacing, Stage, Stat, useCountUp } from '@/ui';
+
+import { KeyBurst } from './key-burst';
 
 /**
- * The result of a finished attempt: the score, whether it passed, and how the answers fell.
- * Shown to the student after their test and to staff looking at one student's attempt.
+ * The result of a finished attempt, on the stage: the score counting up to its value, whether
+ * it passed, and how the answers fell. Shown to the student after their test and to staff
+ * looking at one student's attempt. `celebrate` adds a burst of keys when the test was passed:
+ * for the student's own result, not for staff reading someone else's.
  */
 export function Scorecard({
   summary,
   passPercent,
+  celebrate = false,
 }: {
   summary: AttemptSummary;
   passPercent: number | null;
+  celebrate?: boolean;
 }) {
-  const { colors } = useTheme();
+  const inFront = useIsFocused();
   const score = summary.score ?? 0;
+  const counted = useCountUp(score);
   const correct = summary.correctCount ?? 0;
   const percent = scorePercent(score, summary.totalMarks);
   const outcome = testOutcome(score, summary.totalMarks, passPercent);
@@ -23,14 +31,15 @@ export function Scorecard({
   const skipped = Math.max(0, summary.questionCount - summary.answeredCount);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.hero }]}>
+    <Stage paused={!inFront} style={styles.card}>
+      {celebrate && outcome === 'passed' ? <KeyBurst /> : null}
       <View style={styles.top}>
         <View
           style={styles.score}
           accessible
           accessibilityLabel={`${score} out of ${summary.totalMarks} marks, ${percent} percent`}>
           <AppText variant="numeral" color="onHero" style={styles.scoreValue}>
-            {score}
+            {counted}
           </AppText>
           <AppText variant="heading" color="onHeroMuted">
             / {summary.totalMarks}
@@ -77,7 +86,7 @@ export function Scorecard({
       <AppText variant="caption" color="onHeroMuted">
         Time taken: {formatTimeTaken(summary.timeTakenSeconds)}
       </AppText>
-    </View>
+    </Stage>
   );
 }
 

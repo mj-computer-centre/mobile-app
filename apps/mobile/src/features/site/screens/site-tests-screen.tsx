@@ -16,7 +16,7 @@ import {
   type IconName,
 } from '@/ui';
 
-import { Section, SiteBody } from '../components/site-page';
+import { PageStage, Section, SiteBody } from '../components/site-page';
 import { useUpcomingTests } from '../hooks';
 import { PublicTestRow } from './landing-screen';
 
@@ -54,17 +54,11 @@ export function SiteTestsScreen() {
         title="Tests"
         description="How timed tests work at Mishra Computer Centre, and the tests that are coming up."
       />
+      <PageStage
+        title="Tests"
+        lead="Timed tests set by Mishra Computer Centre: questions with one right answer each, taken in the app or on this website."
+      />
       <Section>
-        <View style={styles.heading}>
-          <AppText variant="display" accessibilityRole="header">
-            Tests
-          </AppText>
-          <AppText color="textMuted" style={styles.lead}>
-            Timed tests set by Mishra Computer Centre: questions with one right answer each, taken
-            in the app or on this website.
-          </AppText>
-        </View>
-
         <View style={styles.rules}>
           {RULES.map((rule) => (
             <View key={rule.title} style={[styles.rule, isWide && styles.ruleWide]}>
@@ -109,8 +103,6 @@ export function SiteTestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { gap: spacing.xs },
-  lead: { maxWidth: 620 },
   rules: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
   rule: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', width: '100%' },
   ruleWide: { width: '47%' },

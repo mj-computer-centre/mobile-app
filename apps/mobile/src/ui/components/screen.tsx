@@ -1,8 +1,17 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { MAX_CONTENT_WIDTH, MAX_WIDE_CONTENT_WIDTH, spacing, useLayout, useTheme } from '../theme';
+import { keyframes, motion, useMotion } from '../motion';
+import {
+  gradients,
+  MAX_CONTENT_WIDTH,
+  MAX_WIDE_CONTENT_WIDTH,
+  spacing,
+  useLayout,
+  useTheme,
+} from '../theme';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -35,22 +44,39 @@ export function Screen({
   footer,
   bottomBar,
 }: ScreenProps) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const { isWide } = useLayout();
+  const { reduced } = useMotion();
+  // A screen's content arrives once, together: up a little and into view.
   const inner = (
-    <View
+    <Animated.View
       style={[
         styles.inner,
         { maxWidth: width === 'wide' ? MAX_WIDE_CONTENT_WIDTH : MAX_CONTENT_WIDTH },
         padded && (isWide ? styles.paddedWide : styles.padded),
         isWide && styles.gapWide,
+        reduced
+          ? null
+          : {
+              animationName: keyframes.rise,
+              animationDuration: motion.slow,
+              animationTimingFunction: motion.out,
+            },
       ]}>
       {children}
-    </View>
+    </Animated.View>
   );
 
   return (
-    <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      edges={edges}
+      style={[
+        styles.root,
+        {
+          backgroundColor: colors.background,
+          backgroundImage: dark ? gradients.pageDark : gradients.pageLight,
+        },
+      ]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.scrollContent}

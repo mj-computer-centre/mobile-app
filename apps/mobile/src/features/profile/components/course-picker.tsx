@@ -30,7 +30,7 @@ export function CoursePicker({ options, value, onChange }: CoursePickerProps) {
             accessibilityState={{ selected, checked: selected }}
             onPress={() => onChange(selected ? '' : option.id)}
             faceStyle={styles.face}>
-            <AppText variant="label" color={selected ? 'onPrimary' : 'text'}>
+            <AppText variant="label" color={selected ? 'onPrimaryFace' : 'text'}>
               {option.title}
             </AppText>
           </Key>

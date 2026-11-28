@@ -1,11 +1,15 @@
+import { useIsFocused } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  AppText,
   MAX_CONTENT_WIDTH,
   MAX_WIDE_CONTENT_WIDTH,
+  Reveal,
   spacing,
+  Stage,
   useLayout,
   useTheme,
   type ColorName,
@@ -22,27 +26,70 @@ export function Section({
   children,
   background,
   width = 'wide',
+  arrives = false,
   style,
 }: {
   children: ReactNode;
   background?: ColorName;
   width?: 'narrow' | 'wide';
+  /** The band's content comes up into view when it is scrolled to. Not for the first band. */
+  arrives?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
   const { isWide } = useLayout();
+  const content = (
+    <View
+      style={[
+        styles.section,
+        { maxWidth: width === 'wide' ? MAX_WIDE_CONTENT_WIDTH : MAX_CONTENT_WIDTH },
+        isWide ? styles.sectionWide : styles.sectionPhone,
+        style,
+      ]}>
+      {children}
+    </View>
+  );
   return (
     <View style={background ? { backgroundColor: colors[background] } : null}>
+      {arrives ? <Reveal whenSeen>{content}</Reveal> : content}
+    </View>
+  );
+}
+
+/**
+ * The top of a public page: its name and a line about it, on the stage, so every page opens
+ * the way the home page does and the dark top bar runs into it.
+ */
+export function PageStage({
+  title,
+  lead,
+  width = 'wide',
+}: {
+  title: string;
+  lead?: string;
+  width?: 'narrow' | 'wide';
+}) {
+  const { isWide } = useLayout();
+  const inFront = useIsFocused();
+  return (
+    <Stage paused={!inFront}>
       <View
         style={[
           styles.section,
+          styles.pageStage,
           { maxWidth: width === 'wide' ? MAX_WIDE_CONTENT_WIDTH : MAX_CONTENT_WIDTH },
-          isWide ? styles.sectionWide : styles.sectionPhone,
-          style,
+          isWide ? styles.pageStageWide : styles.sectionPhone,
         ]}>
-        {children}
+        <AppText variant={isWide ? 'hero' : 'display'} color="onHero" accessibilityRole="header">
+          {title}
+        </AppText>
+        {lead ? (
+          <AppText color="onHeroMuted" style={styles.lead}>
+            {lead}
+          </AppText>
+        ) : null}
       </View>
-    </View>
+    </Stage>
   );
 }
 
@@ -88,4 +135,7 @@ const styles = StyleSheet.create({
   section: { width: '100%', alignSelf: 'center', gap: spacing.xl },
   sectionPhone: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xxl },
   sectionWide: { paddingHorizontal: spacing.xxl, paddingVertical: spacing.xxxl, gap: spacing.xxl },
+  pageStage: { gap: spacing.sm },
+  pageStageWide: { paddingHorizontal: spacing.xxl, paddingVertical: spacing.xxxl },
+  lead: { fontSize: 17, lineHeight: 26, maxWidth: 640 },
 });

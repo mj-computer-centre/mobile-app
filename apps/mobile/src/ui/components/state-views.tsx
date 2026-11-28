@@ -1,16 +1,15 @@
 import { toAppError } from '@mcc/shared';
-import { useEffect, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
-  Animated,
   StyleSheet,
   View,
   type DimensionValue,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { keyframes, useMotion } from '../motion';
 import { radius, spacing, useTheme } from '../theme';
 import { AppText } from './app-text';
 import { Button } from './button';
@@ -72,8 +71,8 @@ export function EmptyState({
 
 /**
  * A grey block standing in for content that is loading, in the shape the content will take, so
- * the page does not jump when it arrives. It breathes gently unless the phone asks for less
- * motion.
+ * the page does not jump when it arrives. A band of light crosses it, unless the phone asks for
+ * less motion.
  */
 export function Skeleton({
   width = '100%',
@@ -86,42 +85,33 @@ export function Skeleton({
   rounded?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors } = useTheme();
-  // Held in state, not a ref: it is read while rendering.
-  const [opacity] = useState(() => new Animated.Value(1));
-  const [still, setStill] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (active) setStill(reduce);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (still) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.45, duration: 700, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [opacity, still]);
+  const { colors, dark } = useTheme();
+  const { reduced } = useMotion();
 
   return (
-    <Animated.View
+    <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[
-        { width, height, borderRadius: rounded, backgroundColor: colors.surfaceMuted, opacity },
+        styles.skeleton,
+        { width, height, borderRadius: rounded, backgroundColor: colors.surfaceMuted },
         style,
-      ]}
-    />
+      ]}>
+      {reduced ? null : (
+        <Animated.View
+          style={[
+            styles.shine,
+            { backgroundImage: dark ? SHINE_ON_DARK : SHINE_ON_LIGHT },
+            {
+              animationName: keyframes.shimmer,
+              animationDuration: 1400,
+              animationTimingFunction: 'linear',
+              animationIterationCount: 'infinite',
+            },
+          ]}
+        />
+      )}
+    </View>
   );
 }
 
@@ -142,7 +132,17 @@ export function SkeletonRows({ count = 3 }: { count?: number }) {
   );
 }
 
+// The band of light: clear, bright in the middle, clear. Not theme colours: it is light itself.
+const SHINE_ON_LIGHT =
+  'linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 100%)';
+const SHINE_ON_DARK =
+  'linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0) 100%)';
+
 const styles = StyleSheet.create({
+  skeleton: { overflow: 'hidden' },
+  // Half as wide as the block; the animation carries it from before the left edge to past the
+  // right one (distances are in its own widths).
+  shine: { position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%' },
   centre: {
     flex: 1,
     alignItems: 'center',

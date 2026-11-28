@@ -8,7 +8,7 @@ import {
 } from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, radius, spacing, useLayout, useTheme } from '@/ui';
+import { AppText, Button, PulseDot, radius, spacing, useLayout, useTheme } from '@/ui';
 
 import { CalendarLeaf } from './calendar-leaf';
 import { testSize } from './test-row';
@@ -32,8 +32,9 @@ const actionLabel: Record<TestPhase, string> = {
 };
 
 /**
- * The featured test, as an admit card on the brand colour: the day on a calendar leaf, the
- * name and timing, and the one action that fits where the test stands.
+ * The featured test, as an admit card of glass on the stage: the day on a calendar leaf, the
+ * name and timing, and the one action that fits where the test stands. A test that can be
+ * taken now carries a small live light. It is drawn for a dark stage, so it sits inside one.
  */
 export function NextTestCard({
   test,
@@ -50,7 +51,12 @@ export function NextTestCard({
   const urgent = phase === 'open' || phase === 'in_progress' || phase === 'late_open';
 
   return (
-    <View style={[styles.card, isWide && styles.cardWide, { backgroundColor: colors.hero }]}>
+    <View
+      style={[
+        styles.card,
+        isWide && styles.cardWide,
+        { backgroundColor: colors.heroRaised, borderColor: colors.heroEdge },
+      ]}>
       <View style={styles.top}>
         <CalendarLeaf date={test.startsAt} onHero />
         <View style={styles.text}>
@@ -66,17 +72,16 @@ export function NextTestCard({
         </View>
       </View>
 
-      {/* The tear line of an admit card: notches cut from both edges. */}
-      <View style={styles.tear}>
-        <View style={[styles.notch, styles.notchLeft, { backgroundColor: colors.background }]} />
-        <View style={[styles.line, { backgroundColor: colors.onHeroSubtle }]} />
-        <View style={[styles.notch, styles.notchRight, { backgroundColor: colors.background }]} />
-      </View>
+      {/* The tear line of an admit card. */}
+      <View style={[styles.line, { borderColor: colors.heroEdge }]} />
 
       <View style={[styles.bottom, isWide && styles.bottomWide]}>
-        <AppText color="onHero" style={styles.phase}>
-          {phaseLine(test, now)}
-        </AppText>
+        <View style={styles.phase}>
+          {urgent ? <PulseDot color="accent" /> : null}
+          <AppText color="onHero" style={styles.phaseText}>
+            {phaseLine(test, now)}
+          </AppText>
+        </View>
         <Button
           label={actionLabel[phase]}
           variant={urgent ? 'accent' : 'secondary'}
@@ -88,24 +93,14 @@ export function NextTestCard({
   );
 }
 
-const NOTCH = 18;
-
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.xl, overflow: 'hidden' },
+  card: { borderRadius: radius.xl, borderWidth: 1, overflow: 'hidden' },
   cardWide: { maxWidth: 560 },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
   text: { flex: 1, gap: 2 },
-  tear: { height: NOTCH, justifyContent: 'center' },
-  line: { height: 2, marginHorizontal: NOTCH },
-  notch: {
-    position: 'absolute',
-    width: NOTCH,
-    height: NOTCH,
-    borderRadius: NOTCH / 2,
-  },
-  notchLeft: { left: -NOTCH / 2 },
-  notchRight: { right: -NOTCH / 2 },
+  line: { marginHorizontal: spacing.lg, borderTopWidth: 1, borderStyle: 'dashed' },
   bottom: { padding: spacing.lg, gap: spacing.md },
   bottomWide: { flexDirection: 'row', alignItems: 'center' },
-  phase: { flex: 1 },
+  phase: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  phaseText: { flex: 1 },
 });

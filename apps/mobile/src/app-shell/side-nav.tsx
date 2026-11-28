@@ -3,11 +3,22 @@ import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 're
 
 import { useStaffRole } from '@/features/auth';
 import { useMyProfile } from '@/features/profile';
-import { AppText, Avatar, BrandLockup, radius, spacing, useTheme } from '@/ui';
+import { AppText, Avatar, BrandLockup, radius, spacing, useTheme, webStyle } from '@/ui';
 
 import { navItems, type NavItem } from './nav-items';
 
 const SIDEBAR_WIDTH = 264;
+
+/** A trace of the stage's light in the sidebar's top corner, so it is not a flat panel. */
+const SIDEBAR_LIGHT = {
+  light: 'radial-gradient(circle at 0% 0%, rgba(61, 90, 254, 0.10) 0%, rgba(61, 90, 254, 0) 52%)',
+  dark: 'radial-gradient(circle at 0% 0%, rgba(91, 108, 255, 0.30) 0%, rgba(91, 108, 255, 0) 56%)',
+};
+/** The place you are in: lit from the left, fading out to the right. */
+const ACTIVE_LIGHT = {
+  light: 'linear-gradient(90deg, rgba(61, 90, 254, 0.16) 0%, rgba(61, 90, 254, 0.03) 100%)',
+  dark: 'linear-gradient(90deg, rgba(91, 108, 255, 0.42) 0%, rgba(123, 92, 255, 0.08) 100%)',
+};
 
 /**
  * The tab bar on wide screens (the website on a laptop, Android tablets): a left sidebar with
@@ -15,7 +26,7 @@ const SIDEBAR_WIDTH = 264;
  * keep the standard bottom tab bar.
  */
 export function SideNav(props: BottomTabBarProps) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const role = useStaffRole();
   const profile = useMyProfile();
   const name = profile.data?.full_name || profile.data?.email || 'Signed in';
@@ -26,6 +37,7 @@ export function SideNav(props: BottomTabBarProps) {
         styles.root,
         {
           backgroundColor: colors.sidebar,
+          backgroundImage: dark ? SIDEBAR_LIGHT.dark : SIDEBAR_LIGHT.light,
           borderRightColor: colors.border,
           paddingTop: props.insets.top + spacing.xl,
           paddingBottom: props.insets.bottom + spacing.lg,
@@ -59,7 +71,7 @@ export function SideNav(props: BottomTabBarProps) {
 type ItemState = PressableStateCallbackType & { hovered?: boolean };
 
 function SideNavItem({ item }: { item: NavItem }) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -68,14 +80,15 @@ function SideNavItem({ item }: { item: NavItem }) {
       onPress={item.onPress}
       style={(state: ItemState) => [
         styles.item,
-        {
-          backgroundColor: item.focused
-            ? colors.sidebarActive
-            : state.hovered || state.pressed
-              ? colors.surfaceMuted
-              : 'transparent',
-        },
+        webStyle({ transitionProperty: 'background-color', transitionDuration: '160ms' }),
+        item.focused
+          ? { backgroundImage: dark ? ACTIVE_LIGHT.dark : ACTIVE_LIGHT.light }
+          : {
+              backgroundColor: state.hovered || state.pressed ? colors.surfaceMuted : 'transparent',
+            },
       ]}>
+      {/* A bar in the Enter key's colour marks the place you are in. */}
+      {item.focused ? <View style={[styles.marker, { backgroundColor: colors.accent }]} /> : null}
       {item.renderIcon()}
       <AppText variant="label" color={item.focused ? 'primary' : 'text'}>
         {item.label}
@@ -103,6 +116,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
     borderRadius: radius.md,
   },
+  marker: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

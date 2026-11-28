@@ -67,6 +67,13 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Student: the new cover shows on the course card and the course page, also after closing and reopening the app without internet.
 - [ ] A course whose picture was uploaded before Cloudinary still shows it.
 
+### Light and motion
+
+- [ ] On a low-end Android phone: Home scrolls smoothly while the stage's lights drift; the sign-in keyboard types without stutter; answering a question in a test is instant.
+- [ ] Switch on "Remove animations" (Android) or "Reduce motion" (browser): nothing moves by itself, the headline stands written, numbers show at once, and everything still works.
+- [ ] Both themes: the stage, lit keys and glass panels are readable in light and in dark.
+- [ ] Open a course from Home and come back: the stage's lights and the keyboard carry on (they pause while another screen is in front).
+
 ### Website
 
 - [ ] Not signed in: home, Courses, a course's outline, Tests and Contact open; nothing plays and no lesson link works without signing in.

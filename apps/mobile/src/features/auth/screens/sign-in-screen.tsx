@@ -1,22 +1,30 @@
 import { toAppError } from '@mcc/shared';
-import { Link, router } from 'expo-router';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Link, router, useIsFocused } from 'expo-router';
+import { useState } from 'react';
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PageTitle } from '@/lib/page-title';
 import { routes } from '@/lib/routes';
 import {
   AppText,
+  BacklitKeyboard,
   BrandMark,
   Button,
   CENTRE_NAME,
   CENTRE_PLACE,
   Icon,
+  keyframes,
   radius,
   shadows,
   spacing,
+  Stage,
+  typography,
   useLayout,
+  useMotion,
   useTheme,
+  useTypewriter,
   type IconName,
 } from '@/ui';
 
@@ -38,22 +46,71 @@ export function SignInScreen() {
   );
 }
 
-/** Phones: the centre's name on its own colour, with the way in at thumb height. */
+/** What the keyboard on the sign-in screen writes: the three things inside the app. */
+const WRITTEN = ['Video lessons', 'PDF notes', 'Timed tests'];
+/** Below this height the keyboard picture is left out, so the way in stays on the first screen. */
+const ROOM_FOR_KEYBOARD = 700;
+
+/**
+ * The keyboard writing what the app holds: a line of text with a cursor, and the board under
+ * it pressing each letter. Screen readers are given the three things as one sentence.
+ */
+function WritingKeyboard({ scale = 1 }: { scale?: number }) {
+  const { colors } = useTheme();
+  const { reduced } = useMotion();
+  const inFront = useIsFocused();
+  const typed = useTypewriter(WRITTEN, !reduced && inFront);
+  const [width, setWidth] = useState(0);
+  return (
+    <View
+      style={styles.writing}
+      accessible
+      accessibilityLabel="Video lessons, PDF notes and timed tests">
+      <View style={styles.written}>
+        <AppText variant="title" color="onHero" numberOfLines={1}>
+          {typed.text}
+        </AppText>
+        <Animated.View
+          style={[
+            styles.caret,
+            { backgroundColor: colors.accent },
+            reduced
+              ? null
+              : {
+                  animationName: keyframes.caret,
+                  animationDuration: 1000,
+                  animationTimingFunction: 'linear',
+                  animationIterationCount: 'infinite',
+                },
+          ]}
+        />
+      </View>
+      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        {width > 0 ? (
+          <BacklitKeyboard width={width * scale} pressed={typed.pressed} paused={!inFront} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** Phones: the centre's name on the stage, with the way in at thumb height. */
 function PhoneSignIn() {
   const { colors } = useTheme();
+  const { height } = useWindowDimensions();
   return (
     <SafeAreaView style={[styles.phoneRoot, { backgroundColor: colors.hero }]}>
       <ScrollView contentContainerStyle={styles.phoneScroll}>
-        <View style={styles.phoneBrand}>
-          <BrandMark size={72} />
+        <Stage style={styles.phoneBrand}>
+          <BrandMark size={64} />
           <View style={styles.brandText}>
             <AppText variant="display" color="onHero" accessibilityRole="header">
               {CENTRE_NAME}
             </AppText>
             <AppText color="onHeroMuted">{CENTRE_PLACE}</AppText>
           </View>
-          <Features />
-        </View>
+          {height >= ROOM_FOR_KEYBOARD ? <WritingKeyboard /> : <Features />}
+        </Stage>
         <View style={[styles.phoneActions, { backgroundColor: colors.background }]}>
           <SignInActions />
         </View>
@@ -62,12 +119,12 @@ function PhoneSignIn() {
   );
 }
 
-/** Wide screens: the brand panel on the left, the sign-in card on the right. */
+/** Wide screens: the stage on the left, the sign-in card on the right. */
 function WideSignIn() {
   const { colors, dark } = useTheme();
   return (
     <SafeAreaView style={[styles.wideRoot, { backgroundColor: colors.background }]}>
-      <View style={[styles.brandPanel, { backgroundColor: colors.hero }]}>
+      <Stage style={styles.brandPanel}>
         <BrandMark size={72} />
         <View style={styles.brandText}>
           <AppText variant="hero" color="onHero" accessibilityRole="header">
@@ -77,8 +134,9 @@ function WideSignIn() {
             Learn computers at your own pace with the centre’s video lessons, notes and tests.
           </AppText>
         </View>
-        <Features />
-      </View>
+        {/* Larger than the panel, so the board runs off its edge. */}
+        <WritingKeyboard scale={1.45} />
+      </Stage>
 
       <ScrollView contentContainerStyle={styles.formPane}>
         <View
@@ -177,6 +235,15 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
   },
   brandText: { gap: spacing.sm },
+  writing: { gap: spacing.lg },
+  // The line being written keeps its height while it is empty.
+  written: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: typography.title.lineHeight,
+  },
+  caret: { width: 3, height: typography.title.fontSize, borderRadius: 2 },
   features: { gap: spacing.md },
   feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   featureIcon: {

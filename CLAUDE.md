@@ -108,7 +108,8 @@ Screens are built from `@/ui` and follow [design-system.md](docs/architecture/de
 - The things you press are **keys** (`Key`, `Button`, `KeyCap`). One `accent` (marigold) button per screen, for its main action; admin screens use `primary`.
 - Rows that belong together sit on one surface (`ListGroup` + `ListRow`), not a card each. Small jobs over a page use `Sheet`, never React Native's `Modal` directly.
 - No colours, font sizes or spacing outside `ui/theme.ts`. Both themes must work. Choose a font family from `fonts`; never set `fontWeight` with it.
-- First loads show skeletons in the shape of what is coming. Only keys move; no entrance animations.
+- First loads show skeletons in the shape of what is coming.
+- **Light and motion** ([ADR 0013](docs/adr/0013-backlit-light-and-motion.md)): pages open on a `Stage`; filled keys are lit (`gradients`, `glows`). Anything that moves uses the keyframes in `ui/motion.ts` on a Reanimated view, animates only transform and opacity, has a still version for `useMotion().reduced`, and has a reason (a press, an arrival, something live). Ambient motion stays on the stage and is paused with `useIsFocused()` when the screen is not in front. Only the accent button shines.
 - Look at what you built: light and dark, a phone's width and a wide screen.
 
 ## Code conventions

@@ -11,9 +11,11 @@ import { keyDepth, radius, spacing, useTheme, type ColorName } from '../theme';
 import { AppText } from './app-text';
 import { Icon, type IconName } from './icon';
 import { Key, keyTones, type KeyTone } from './key';
+import { Shine } from './shine';
 
 /**
  * - accent: the Enter key. The one thing a screen most wants done (Start learning, Submit test).
+ *   Every few seconds a band of light crosses it.
  * - primary: an ordinary confirming action (Save, Add).
  * - secondary: a plain key for everything else.
  * - danger: a plain key with a red legend, for deleting.
@@ -108,6 +110,9 @@ export function Button({
       accessibilityState={{ busy: loading }}
       style={style}
       faceStyle={compact ? styles.faceCompact : styles.face}>
+      {variant === 'accent' && !inactive ? (
+        <Shine cornerRadius={compact ? radius.sm + 2 : radius.md} />
+      ) : null}
       {content(ink ?? keyTones[tone].ink)}
     </Key>
   );

@@ -64,12 +64,15 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 
 ## Design (DSN)
 
-| ID     | Story                                                                                                         | Status |
-| ------ | ------------------------------------------------------------------------------------------------------------- | ------ |
-| DSN-01 | Design system of keys: tokens, Anek Latin, light and dark ([design-system.md](architecture/design-system.md)) | done   |
-| DSN-02 | Every student, admin and public screen rebuilt on it                                                          | done   |
-| DSN-03 | App icon, adaptive icon, splash mark and favicon (the M key)                                                  | done   |
-| DSN-04 | Check the new look on 2–3 real Android phones, including a low-end one (with TST-02)                          | todo   |
+| ID     | Story                                                                                                                                                                                                      | Status |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| DSN-01 | Design system of keys: tokens, Anek Latin, light and dark ([design-system.md](architecture/design-system.md))                                                                                              | done   |
+| DSN-02 | Every student, admin and public screen rebuilt on it                                                                                                                                                       | done   |
+| DSN-03 | App icon, adaptive icon, splash mark and favicon (the M key)                                                                                                                                               | done   |
+| DSN-04 | Check the new look on 2–3 real Android phones, including a low-end one (with TST-02)                                                                                                                       | todo   |
+| DSN-05 | Light and motion ([ADR 0013](adr/0013-backlit-light-and-motion.md)): the stage, lit keys, the backlit keyboard that types the headline, arrivals, counting figures, shimmer, the live light, the key burst | done   |
+| DSN-06 | Check the motion on a low-end Android phone: smooth scrolling on Home and the public home page, no dropped frames while typing in a test                                                                   | todo   |
+| DSN-07 | Pictures on the stage: use a course's own cover in the home page's top section once covers exist                                                                                                           | todo   |
 
 ## Admin (ADM)
 

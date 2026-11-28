@@ -38,7 +38,8 @@ export function OptionKey({
         : state === 'wrong'
           ? 'danger'
           : 'neutral';
-  const ink = state === 'idle' ? colors.text : colors.onPrimary;
+  const ink =
+    state === 'idle' ? colors.text : state === 'chosen' ? colors.onPrimaryFace : colors.onPrimary;
   // The letter sits on a small tile so it reads as the key's legend, apart from the answer.
   const tile = state === 'idle' ? colors.surfaceMuted : 'rgba(255, 255, 255, 0.2)';
 

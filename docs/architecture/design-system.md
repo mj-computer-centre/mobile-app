@@ -4,11 +4,11 @@ Everything visual comes from `apps/mobile/src/ui`: tokens in `theme.ts`, compone
 
 ## The idea
 
-Students come to the centre to learn the keyboard, so **the things you press are keys**. A key has a face and a darker edge below it, and the face goes down onto the edge when pressed. Buttons, course tiles, answer options, the question grid of a test and the days of the date picker are all the same shape (`Key`).
+Students come to the centre to learn the keyboard, so **the things you press are keys**, and the keyboard is **switched on**. A key has a face and a darker edge below it, the face goes down onto the edge when pressed, and filled keys are lit from behind. Buttons, course tiles, answer options, the question grid of a test and the days of the date picker are all the same shape (`Key`).
 
-- **Ink blue** (`hero`) is the brand surface: the website's top section, the sign-in panel, the next-test card, the footer.
-- **Cobalt** (`primary`) is what can be chosen: links, selected tabs, ordinary buttons.
-- **Marigold** (`accent`) is the Enter key: the one action a screen most wants taken.
+- **The stage** (`hero`, `Stage`) is where a page opens: a dark area lit by the keyboard's backlight, the same in both themes. The website's top section and top bar, the sign-in panel, the Home greeting, a test's result, the footer.
+- **Cobalt running into violet** (`primary`, `gradients.primary`) is what can be chosen: links, selected tabs, ordinary buttons.
+- **Marigold** (`accent`, `gradients.accent`) is the Enter key: the one action a screen most wants taken.
 - The page is a cool paper white (`background`); dark mode is a deep ink night. Both sets live side by side in `theme.ts`.
 
 The centre has not supplied a logo or colours yet (backlog OPS-07). Until it does, the mark is the **M key** (`BrandMark`). To rebrand: change the palette in `theme.ts`, `BRAND_INK` in `app.config.ts` and the colours in `public/index.html`, and replace the pictures in `apps/mobile/assets/images` (icon, adaptive icon layers, splash mark, favicon).
@@ -17,11 +17,36 @@ The centre has not supplied a logo or colours yet (backlog OPS-07). Until it doe
 
 1. **One accent button per screen**, for its main action (Start learning, Start test, Submit). `primary` for ordinary confirming actions (Save, Add), `secondary` for the rest, `danger` for deleting, `ghost` for cancel and close. Admin screens do not use `accent`.
 2. **Keys for actions, ruled lists for content.** Rows that belong together sit on one surface with hairlines between them (`ListGroup` + `ListRow`). Not a card per row, and no card inside a card. Most page content sits straight on the background.
-3. **Only keys move.** A key goes down when pressed; a row changes its background. No entrance animations, no scaling of rows.
+3. **Motion has a reason.** See [Light and motion](#light-and-motion): things move because they were pressed, because they have just arrived, or because they are live. Ambient motion belongs to the stage only.
 4. **Real numbers only.** The website's counts come from the database (`public_site_stats`). No invented figures or testimonials.
 5. **Plain words.** Sentence case. No all-capitals labels above headings, no jargon, no emoji as icons. A button says what it does ("Save changes", not "Submit"); an empty screen says what will appear and why it is empty.
 6. **Both themes.** Every colour is a theme token (`useTheme().colors`). The only literals are white on pictures and on a course's own tint.
 7. **Loading has a shape.** First loads of lists and grids show skeletons (`SkeletonRows`, `CourseGridSkeleton`) in the layout that is coming. A refetch keeps the old content on screen.
+
+## Light and motion
+
+Decided in [ADR 0013](../adr/0013-backlit-light-and-motion.md). Tokens are in `ui/theme.ts` (`gradients`, `glows`) and `ui/motion.ts` (`motion`, `keyframes`, `useMotion`).
+
+| What moves                                                         | When                                                                    | With                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------ |
+| The backlit keyboard types a headline; its light crosses in a wave | The home page and sign-in, on the stage                                 | `BacklitKeyboard`, `useTypewriter`               |
+| Three soft lights drift                                            | On a stage                                                              | `Stage`                                          |
+| Light spreads across a key                                         | It is pressed                                                           | `Key` (built in)                                 |
+| A band of light crosses a surface, then rests                      | The screen's one accent button; a course panel with no picture          | `Shine` (built into `Button`)                    |
+| Content comes up into view                                         | A screen opens; cards in a grid, in order; a public section scrolled to | `Screen` (built in), `Reveal`, `Section arrives` |
+| A number counts up; a bar fills                                    | A figure arrives from the database                                      | `Stat`, `useCountUp`, `ProgressBar`              |
+| A band of light crosses a placeholder                              | Something is loading                                                    | `Skeleton`                                       |
+| A small light breathes                                             | A test can be taken now                                                 | `PulseDot`                                       |
+| A handful of keys fly out                                          | The student passed a test                                               | `KeyBurst` (tests)                               |
+| The chosen tab pops into its pill                                  | A tab is chosen                                                         | `TabIcon` (app shell)                            |
+
+Rules for anything new that moves:
+
+1. **Give it a resting state.** Ask `useMotion()` and render the still version when `reduced` is true. Check it with the browser's "reduce motion" setting.
+2. **Transform and opacity only**, as a keyframe animation from `ui/motion.ts` on a Reanimated view. Nothing is measured or laid out again while it moves, so it stays smooth on a cheap phone and becomes plain CSS on the web. A distance that depends on size is written as a percentage of the moving thing.
+3. **Ambient motion lives on the stage**, and stops when the screen is not in front: pass `paused={!useIsFocused()}` to `Stage` and `BacklitKeyboard`.
+4. **One thing shines per screen:** the accent button. Do not add a second `Shine` next to it.
+5. **Light is a token.** Gradients and glows come from `gradients` and `glows`; a clear end of a gradient is the same colour at zero alpha, never `transparent` (Android fades that through grey).
 
 ## Type
 
@@ -38,6 +63,7 @@ Each weight is its own family (`fonts.display`, `fonts.heading`, `fonts.label`),
 | Need                          | Use                                                                       |
 | ----------------------------- | ------------------------------------------------------------------------- |
 | A page                        | `Screen` (`width="wide"` for grids; `bottomBar` for pinned actions)       |
+| The lit top of a page         | `Stage`; on a public page `PageStage` from `features/site`                |
 | A public web page             | `SiteBody` / `SitePage` and `Section` from `features/site`                |
 | An action                     | `Button`; `IconButton` for icon-only tools (always with a `label`)        |
 | A key that is not a button    | `Key` (any content), `KeyCap` (a legend: option letter, number, the mark) |
@@ -55,7 +81,7 @@ Each weight is its own family (`fonts.display`, `fonts.heading`, `fonts.label`),
 | Pictures                      | `Thumbnail` (16:9, optional corner caption), `CourseCover` (in catalog)   |
 | The centre's mark and name    | `BrandMark`, `BrandLockup`                                                |
 
-Feature-specific pieces live in their feature: `CourseCard`, `UnitList`, `LessonRow` (catalog); `CalendarLeaf`, `TestRow`, `NextTestCard`, `OptionKey`, `Scorecard`, `ReviewQuestionCard` (tests); `CourseKeyboard`, `SiteTopBar`, `SiteFooter` (site).
+Feature-specific pieces live in their feature: `CourseCard`, `UnitList`, `LessonRow` (catalog); `CalendarLeaf`, `TestRow`, `NextTestCard`, `OptionKey`, `Scorecard`, `KeyBurst`, `ReviewQuestionCard` (tests); `PageStage`, `SiteTopBar`, `SiteFooter` (site).
 
 ## Layout
 
@@ -63,4 +89,4 @@ Feature-specific pieces live in their feature: `CourseCard`, `UnitList`, `Lesson
 
 ## Accessibility
 
-Tap targets are at least 44 points high. Icon-only buttons carry a label. Keys used as choices announce `radio` and their selected state. Focus is visible on the web (keys draw an outline). Text scales with the system setting; rows grow instead of clipping.
+Everything that moves by itself stands still for people who have asked their phone or browser for less motion, and nothing flashes. Tap targets are at least 44 points high. Icon-only buttons carry a label. Keys used as choices announce `radio` and their selected state. Focus is visible on the web (keys draw an outline). Text scales with the system setting; rows grow instead of clipping.

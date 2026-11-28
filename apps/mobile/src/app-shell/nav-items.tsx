@@ -1,15 +1,33 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { Icon, radius, useTheme, type IconName } from '@/ui';
+import { Icon, keyframes, motion, radius, useMotion, useTheme, type IconName } from '@/ui';
 
-/** A tab's icon. The chosen tab sits on a soft pill, as Android's own bottom bars do. */
+/**
+ * A tab's icon. The chosen tab sits on a soft pill, as Android's own bottom bars do, and pops
+ * into it at the moment it is chosen.
+ */
 export function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
   const { colors } = useTheme();
+  const { reduced } = useMotion();
   return (
-    <View style={[styles.pill, focused && { backgroundColor: colors.primarySoft }]}>
+    <Animated.View
+      // A new view when the tab is chosen, so the pop plays each time.
+      key={focused ? 'chosen' : 'idle'}
+      style={[
+        styles.pill,
+        focused && { backgroundColor: colors.primarySoft },
+        focused && !reduced
+          ? {
+              animationName: keyframes.pop,
+              animationDuration: motion.base,
+              animationTimingFunction: motion.out,
+            }
+          : null,
+      ]}>
       <Icon name={name} size={22} color={focused ? 'primary' : 'textMuted'} />
-    </View>
+    </Animated.View>
   );
 }
 

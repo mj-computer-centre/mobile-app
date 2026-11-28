@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
@@ -12,7 +13,19 @@ import { ContactActions, useSettings } from '@/features/contact';
 import { useMyProfile } from '@/features/profile';
 import { NextTestCard, pickFeaturedTest, useMyTests, useServerNow } from '@/features/tests';
 import { routes } from '@/lib/routes';
-import { AppText, EmptyState, ErrorState, Screen, SectionHeader, spacing, useLayout } from '@/ui';
+import {
+  AppText,
+  BacklitKeyboard,
+  EmptyState,
+  ErrorState,
+  radius,
+  Reveal,
+  Screen,
+  SectionHeader,
+  spacing,
+  Stage,
+  useLayout,
+} from '@/ui';
 
 import { BannerCarousel } from './banner-carousel';
 
@@ -24,6 +37,9 @@ export function HomeScreen() {
   const settings = useSettings();
   const { isWide } = useLayout();
   const now = useServerNow(tests.data?.clockOffsetMs ?? 0);
+  const [boardWidth, setBoardWidth] = useState(0);
+  // What moves by itself stops while another screen is in front of Home.
+  const inFront = useIsFocused();
 
   const firstName = profile.data?.full_name?.split(' ')[0];
   const featured = tests.data ? pickFeaturedTest(tests.data.tests, now) : null;
@@ -31,10 +47,10 @@ export function HomeScreen() {
 
   const greeting = (
     <View style={styles.greeting}>
-      <AppText variant="display" accessibilityRole="header">
+      <AppText variant={isWide ? 'hero' : 'display'} color="onHero" accessibilityRole="header">
         {firstName ? `Namaste, ${firstName}` : 'Namaste'}
       </AppText>
-      <AppText color="textMuted">
+      <AppText color="onHeroMuted">
         {courseCount > 0
           ? `${courseCount} course${courseCount === 1 ? '' : 's'} with video lessons, PDF notes and tests.`
           : 'Video lessons, PDF notes and tests from the centre.'}
@@ -55,17 +71,29 @@ export function HomeScreen() {
         void banners.refetch();
         void tests.refetch();
       }}>
-      {isWide && nextTest ? (
-        <View style={styles.topRow}>
-          <View style={styles.topText}>{greeting}</View>
-          <View style={styles.topCard}>{nextTest}</View>
-        </View>
-      ) : (
-        <>
-          {greeting}
-          {nextTest}
-        </>
-      )}
+      {/* The page opens on the stage: the greeting, and the test to know about first. */}
+      <Stage paused={!inFront} style={[styles.stage, isWide && styles.stageWide]}>
+        {isWide ? (
+          <View style={styles.topRow}>
+            <View style={styles.topText}>{greeting}</View>
+            {nextTest ? (
+              <View style={styles.topCard}>{nextTest}</View>
+            ) : (
+              // With no test to show, the keyboard keeps the greeting company.
+              <View
+                style={styles.topBoard}
+                onLayout={(event) => setBoardWidth(event.nativeEvent.layout.width)}>
+                {boardWidth > 0 ? <BacklitKeyboard width={boardWidth} paused={!inFront} /> : null}
+              </View>
+            )}
+          </View>
+        ) : (
+          <>
+            {greeting}
+            {nextTest}
+          </>
+        )}
+      </Stage>
 
       {banners.data && banners.data.length > 0 ? <BannerCarousel banners={banners.data} /> : null}
 
@@ -100,13 +128,15 @@ export function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             style={styles.strip}
             contentContainerStyle={styles.stripRow}>
-            {courses.data.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                width={268}
-                onPress={() => router.push(routes.course(course.id))}
-              />
+            {courses.data.map((course, index) => (
+              // The cards arrive one after another, from the left.
+              <Reveal key={course.id} index={index + 1}>
+                <CourseCard
+                  course={course}
+                  width={268}
+                  onPress={() => router.push(routes.course(course.id))}
+                />
+              </Reveal>
             ))}
           </ScrollView>
         )}
@@ -127,10 +157,13 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  stage: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.lg },
+  stageWide: { padding: spacing.xxl },
   greeting: { gap: spacing.xs },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxl },
   topText: { flex: 1, minWidth: 0 },
   topCard: { flex: 1, minWidth: 0, maxWidth: 520 },
+  topBoard: { flex: 1, minWidth: 0, maxWidth: 420 },
   section: { gap: spacing.md },
   // react-native-web gives ScrollView flexGrow: 1, which stretches a horizontal strip (and
   // its cards) to the screen's full height. The strip also reaches the screen's edges, so

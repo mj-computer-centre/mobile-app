@@ -23,6 +23,7 @@ export function CourseCard({ course, onPress, width, stretch, showDraftBadge }: 
       tone="neutral"
       depth={keyDepth.lg}
       cornerRadius={radius.lg}
+      lifts
       onPress={onPress}
       accessibilityLabel={course.title}
       accessibilityHint="Opens the course"

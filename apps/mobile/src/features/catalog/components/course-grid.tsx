@@ -2,7 +2,7 @@ import type { CourseSummary } from '@mcc/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { radius, Skeleton, spacing, useLayout } from '@/ui';
+import { radius, Reveal, Skeleton, spacing, useLayout } from '@/ui';
 
 import { CourseCard } from './course-card';
 
@@ -35,17 +35,18 @@ export function CourseGrid({ courses, onOpen, showDraftBadge }: CourseGridProps)
 
   return (
     <View style={styles.grid} onLayout={(event) => onLayout(event.nativeEvent.layout.width)}>
-      {chunk(courses, columns).map((row) => (
+      {chunk(courses, columns).map((row, rowIndex) => (
         <View key={row.map((course) => course.id).join()} style={styles.row}>
-          {row.map((course) => (
-            <View key={course.id} style={styles.cell}>
+          {row.map((course, column) => (
+            // The cards arrive one after another, in reading order.
+            <Reveal key={course.id} index={rowIndex * columns + column} fills style={styles.cell}>
               <CourseCard
                 course={course}
                 stretch
                 showDraftBadge={showDraftBadge}
                 onPress={() => onOpen(course)}
               />
-            </View>
+            </Reveal>
           ))}
           {/* Empty cells keep the last row's cards the same width as the rows above. */}
           {Array.from({ length: columns - row.length }, (_, index) => (
