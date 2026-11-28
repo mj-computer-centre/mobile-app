@@ -48,7 +48,7 @@ Set `EXPO_PUBLIC_DEV_AUTH_BYPASS` in `apps/mobile/.env.local` to `visitor`, `stu
 The demo tests are timed from the moment the page loads: one is open, one is being taken (its clock is running), one is coming up, one was missed and can be taken late, and one is finished with a score, a rank and answers to review.
 
 - Nothing is read from or saved to Supabase: saving shows "Dev bypass is on, so nothing is saved".
-- Change role by editing `.env.local` and restarting; a shell variable does not override it on the web.
+- Change role by editing `.env.local` and restarting; a shell variable does not override it on the web. On the web you can also add `?as=visitor` (or `student`, `admin`, `owner`) to the address for one page load, so two tabs can show two roles. It only works while the bypass is on.
 - Development bundles only. Release builds (`pnpm build:web`, EAS production) refuse to run while it is set: empty it first.
 
 ## Where things are

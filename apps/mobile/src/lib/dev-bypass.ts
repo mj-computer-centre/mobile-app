@@ -17,10 +17,26 @@ export type DevBypassRole = 'visitor' | 'student' | StaffRole;
 /** A fixed id for the pretend user, so demo data can refer to them. */
 export const DEV_USER_ID = '00000000-0000-4000-8000-0000000000d1';
 
+function isRole(value: string | null | undefined): value is DevBypassRole {
+  return value === 'visitor' || value === 'student' || value === 'admin' || value === 'owner';
+}
+
+/**
+ * On the web, `?as=visitor` (or student, admin, owner) in the address chooses the role for that
+ * page load, so two browser tabs can show two roles without editing the env file. It only
+ * chooses among roles while the bypass is already on; it can never switch the bypass on.
+ */
+function roleFromAddress(): string | null {
+  const search = typeof window === 'undefined' ? undefined : window.location?.search;
+  return search ? new URLSearchParams(search).get('as') : null;
+}
+
 function readRole(): DevBypassRole | null {
   const raw = process.env.EXPO_PUBLIC_DEV_AUTH_BYPASS?.trim().toLowerCase();
   if (!raw || raw === 'off' || raw === 'false') return null;
-  if (raw === 'visitor' || raw === 'student' || raw === 'admin' || raw === 'owner') return raw;
+  const asked = roleFromAddress()?.trim().toLowerCase();
+  if (isRole(asked)) return asked;
+  if (isRole(raw)) return raw;
   console.warn(
     `EXPO_PUBLIC_DEV_AUTH_BYPASS="${raw}" is not visitor, student, admin or owner; ignoring it.`,
   );
