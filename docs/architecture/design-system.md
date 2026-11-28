@@ -11,7 +11,7 @@ Students come to the centre to learn the keyboard, so **the things you press are
 - **Marigold** (`accent`, `gradients.accent`) is the Enter key: the one action a screen most wants taken.
 - The page is a cool paper white (`background`); dark mode is a deep ink night. Both sets live side by side in `theme.ts`.
 
-The centre has not supplied a logo or colours yet (backlog OPS-07). Until it does, the mark is the **M key** (`BrandMark`). To rebrand: change the palette in `theme.ts`, `BRAND_INK` in `app.config.ts` and the colours in `public/index.html`, and replace the pictures in `apps/mobile/assets/images` (icon, adaptive icon layers, splash mark, favicon).
+The centre has not supplied a logo or colours yet (backlog OPS-07). Until it does, the mark is the **MJCC key** (`BrandMark`). To rebrand: change the palette in `theme.ts`, `BRAND_INK` in `app.config.ts` and the colours in `public/index.html`, and replace the pictures in `apps/mobile/assets/images` (icon, adaptive icon layers, splash mark, favicon).
 
 ## Rules
 

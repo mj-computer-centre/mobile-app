@@ -7,9 +7,9 @@ import { KeyCap } from './key-cap';
 export const CENTRE_NAME = 'Mishra Ji Computer Centre';
 export const CENTRE_PLACE = 'Makhdumpur, Jehanabad';
 
-/** The centre's mark: the M key, in the Enter key's colour. */
+/** The centre's mark: the MJCC key (Mishra Ji Computer Centre), in the Enter key's colour. */
 export function BrandMark({ size = 40 }: { size?: number }) {
-  return <KeyCap legend="M" size={size} tone="accent" accessibilityLabel={CENTRE_NAME} />;
+  return <KeyCap legend="MJCC" size={size} tone="accent" accessibilityLabel={CENTRE_NAME} />;
 }
 
 /** The mark with the centre's name beside it. `onHero` for use on the dark brand colour. */

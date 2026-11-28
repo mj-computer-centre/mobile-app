@@ -20,4 +20,4 @@ Web-only component catalogues were considered for the public pages and set aside
 
 - Rebranding is a palette change in `ui/theme.ts`, three colours in `app.config.ts` and `public/index.html`, and new pictures in `assets/images`.
 - Three font files (about 110 KB each) ship in the app and load after the page on the website, where text shows in the system font first.
-- The app icon, splash mark and favicon are the M key until the centre has a logo.
+- The app icon, splash mark and favicon are the M key until the centre has a logo (the MJCC key since 28 Nov 2026).

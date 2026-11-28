@@ -10,7 +10,7 @@ const ANDROID_PACKAGE = 'in.mjcccomputercentre.app';
 
 // The brand's ink blue (src/ui/theme.ts, `hero`): behind the icon, the splash screen and the
 // browser's toolbar. The icon and splash pictures in assets/images are the design system's
-// M key on this colour; replace them when the centre has its own logo (backlog OPS-07).
+// MJCC key on this colour; replace them when the centre has its own logo (backlog OPS-07).
 const BRAND_INK = '#121640';
 
 // The dev auth bypass (src/lib/dev-bypass.ts) is ignored outside development bundles anyway;

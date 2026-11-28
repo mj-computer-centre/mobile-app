@@ -45,7 +45,7 @@ After the first deployment:
 
 ## Icon and splash
 
-`apps/mobile/assets/images` holds the store icon (`icon.png`), the Android adaptive icon layers, the splash mark and the favicon: the design system's M key on ink blue ([design-system.md](../architecture/design-system.md)). Replace the pictures, keeping their sizes, when the centre has its own logo (OPS-07); `BRAND_INK` in `app.config.ts` is the colour behind them.
+`apps/mobile/assets/images` holds the store icon (`icon.png`), the Android adaptive icon layers, the splash mark and the favicon: the design system's MJCC key on ink blue ([design-system.md](../architecture/design-system.md)). Replace the pictures, keeping their sizes, when the centre has its own logo (OPS-07); `BRAND_INK` in `app.config.ts` is the colour behind them.
 
 ## Play Console checklist
 
