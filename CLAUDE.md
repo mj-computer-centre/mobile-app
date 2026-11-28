@@ -33,6 +33,7 @@ One Expo codebase is three things:
 | Cloudinary and Cloudflare keys, the picture functions                          | [docs/operations/supabase.md](docs/operations/supabase.md), sections 4 and 5   |
 | Builds, the website, Play Store, closed testing                                | [docs/operations/release.md](docs/operations/release.md)                       |
 | What to paste into Play Console (listing, data safety, app access)             | [docs/operations/play-store-listing.md](docs/operations/play-store-listing.md) |
+| Managing Play Console from the terminal (`pnpm play`), its key, revoking it    | [docs/operations/play-console.md](docs/operations/play-console.md)             |
 
 ## Commands
 
@@ -47,6 +48,7 @@ pnpm functions:check         # deno check for the edge functions
 pnpm images:verify           # proves the Cloudinary and Cloudflare keys work (real requests, prints no key)
 pnpm check                   # everything above, as CI runs it
 pnpm build:web               # the static website in apps/mobile/dist
+pnpm play status             # Play Console: tracks and releases (`pnpm play` lists every command)
 ```
 
 To see screens without a backend, set `EXPO_PUBLIC_DEV_AUTH_BYPASS` in `apps/mobile/.env.local` to `visitor`, `student`, `admin` or `owner` (README, "Try it without a backend").
@@ -85,7 +87,7 @@ dev/         Demo data for the dev bypass.
 5. **Contracts are shared.** Form schemas, mappers and the edge functions' request and response schemas (`youtube-meta`, `course-image`, `upload-image`, `remove-images`) live in `@mcc/shared`. The edge function's YouTube parser is a copy; `youtube-url-parity.test.ts` keeps them identical. The functions' plain TypeScript in `supabase/functions/_shared` (the AI prompt, the Cloudinary code) is unit-tested from `packages/shared`.
 6. **Database types match migrations.** After a migration, regenerate `packages/shared/src/db/generated/database.types.ts` (or update it by hand when you cannot reach the project) in the same change.
 7. **Money is integer paise**; format with `formatInr`.
-8. **No secrets in the app.** Only `EXPO_PUBLIC_*` public values in `apps/mobile` (its `.env.local` included); the service-role key, the YouTube API key, the Cloudinary keys and the Cloudflare token live in Supabase secrets, and on a developer's machine in the git-ignored `supabase/functions/.env`. Secret names are `UPPER_SNAKE_CASE`, prefixed with the service (`CLOUDINARY_API_SECRET`). Never print a key.
+8. **No secrets in the app.** Only `EXPO_PUBLIC_*` public values in `apps/mobile` (its `.env.local` included); the service-role key, the YouTube API key, the Cloudinary keys and the Cloudflare token live in Supabase secrets, and on a developer's machine in the git-ignored `supabase/functions/.env`. The Play Console key lives outside the repo, in `~/.config/mjcc/`. Secret names are `UPPER_SNAKE_CASE`, prefixed with the service (`CLOUDINARY_API_SECRET`). Never print a key.
 9. **Personal data stays out of logs and the on-device cache.** Only `catalog` queries are persisted to disk (`lib/query-persister.ts`); profiles, test attempts and scores never are.
 10. **File size.** No code file over **600 lines** (`.ts .tsx .js .jsx .mjs .cjs .css .sql`). See below.
 11. **The dev bypass stays dev-only.** `EXPO_PUBLIC_DEV_AUTH_BYPASS` (`src/lib/dev-bypass.ts`) is read only when `__DEV__`; `supabase()` throws `demo_mode` while it is on; `app.config.ts` fails release builds while it is set; demo data lives only in `src/dev/` and the query cache. Keep all four guards. New screens that need data in demo mode get fixtures in `src/dev/`.

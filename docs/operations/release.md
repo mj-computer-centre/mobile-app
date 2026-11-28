@@ -17,6 +17,8 @@ npx eas-cli@latest build --profile production --platform android
 npx eas-cli@latest submit --profile production --platform android
 ```
 
+To upload the bundle, move it between tracks and manage the listing from the terminal, use `pnpm play` ([play-console.md](play-console.md)).
+
 This release adds fonts and a new icon and splash screen, so it needs a **new build** (development builds too); it cannot go out as an over-the-air update.
 
 ## Website
