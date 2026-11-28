@@ -46,13 +46,13 @@ function demoProfile(role: DevBypassRole): Profile {
   };
 }
 
-// The numbers are made up (98765 43210 is the usual placeholder), so the Contact screen and the
-// website show their Call and WhatsApp keys in demo mode.
+// The centre's real number, so the Contact screen and the website show their Call and WhatsApp
+// keys in demo mode with nothing made up. The address and timings below are still examples.
 const demoSettings: CentreSettings = {
   id: 1,
   centre_name: 'Mishra Computer Centre (demo)',
-  phone: '9876543210',
-  whatsapp: '9876543210',
+  phone: '7992476501',
+  whatsapp: '7992476501',
   email: null,
   address: 'Near Government School, Makhdumpur, Jehanabad, Bihar',
   map_url: 'https://maps.google.com/?q=Makhdumpur',

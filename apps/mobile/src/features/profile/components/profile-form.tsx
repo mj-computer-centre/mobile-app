@@ -50,7 +50,7 @@ export function ProfileForm({
         keyboardType="phone-pad"
         autoComplete="tel"
         textContentType="telephoneNumber"
-        placeholder="98765 43210"
+        placeholder="10-digit mobile number"
       />
       <FormTextField
         control={control}
