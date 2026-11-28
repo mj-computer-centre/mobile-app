@@ -49,6 +49,8 @@ After the first deployment:
 
 ## Play Console checklist
 
+The text, answers and pictures to paste are in [play-store-listing.md](play-store-listing.md).
+
 - [ ] Developer account in the owner's name ($25). A new personal account must run **closed testing with at least 12 testers for 14 days** before production.
 - [ ] Confirm the Android package name before the first upload: it can never change (OPS-03). `app.config.ts` and the package named in `apps/mobile/.env.example` must agree, and the Google Cloud Android OAuth client must use the same one, or Google sign-in fails in the app.
 - [ ] Store listing: name, short and full description, icon (`assets/images/icon.png`, 512 px export), feature graphic, 4–8 screenshots.

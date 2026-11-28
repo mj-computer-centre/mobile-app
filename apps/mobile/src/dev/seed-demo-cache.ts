@@ -37,7 +37,7 @@ const NOW = '2026-10-24T09:00:00.000Z';
 function demoProfile(role: DevBypassRole): Profile {
   return {
     id: DEV_USER_ID,
-    full_name: role === 'owner' ? 'Dev Owner' : role === 'admin' ? 'Dev Admin' : 'Dev Student',
+    full_name: role === 'owner' ? 'Dev Owner' : role === 'admin' ? 'Dev Admin' : 'Priya Kumari',
     email: 'dev@example.com',
     phone: null,
     city: 'Makhdumpur',

@@ -307,7 +307,7 @@ export function buildDemoTests(now: number): DemoTestData {
     },
     results: [
       { name: 'Demo Student 1', score: 6, correct: 5, seconds: 14 * 60 + 40, late: false },
-      { name: 'Dev Student', score: 4, correct: 4, seconds: 18 * 60 + 12, late: false },
+      { name: 'Priya Kumari', score: 4, correct: 4, seconds: 18 * 60 + 12, late: false },
       { name: 'Demo Student 2', score: 3, correct: 3, seconds: 25 * 60, late: true },
     ].map((row, index) => ({
       attemptId: index === 1 ? doneAttempt.id : demoId(610 + index),
