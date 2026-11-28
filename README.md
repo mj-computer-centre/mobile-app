@@ -1,6 +1,6 @@
-# Mishra Computer Centre app
+# Mishra Ji Computer Centre app
 
-Computer courses for the students of Mishra Computer Centre, Makhdumpur: YouTube video lessons and PDF notes that open **inside the app**, organised as course → unit → lessons, with **timed tests**, all managed by the owner from an admin panel in the app or on the web. The same code is the centre's **public website**: anyone can read what it teaches, and students can sign in there too.
+Computer courses for the students of Mishra Ji Computer Centre, Makhdumpur: YouTube video lessons and PDF notes that open **inside the app**, organised as course → unit → lessons, with **timed tests**, all managed by the owner from an admin panel in the app or on the web. The same code is the centre's **public website**: anyone can read what it teaches, and students can sign in there too.
 
 |          |                                                                                            |
 | -------- | ------------------------------------------------------------------------------------------ |

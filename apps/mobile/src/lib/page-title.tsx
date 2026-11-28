@@ -1,6 +1,6 @@
 import Head from 'expo-router/head';
 
-const SITE_NAME = 'Mishra Computer Centre';
+const SITE_NAME = 'Mishra Ji Computer Centre';
 
 /**
  * The browser tab's title and the page's description, for the website. Renders nothing on a

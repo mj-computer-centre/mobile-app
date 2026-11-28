@@ -141,7 +141,7 @@ export function ProfileScreen() {
           leading={<IconChip name="share-variant-outline" />}
           onPress={() =>
             void Share.share({
-              message: `Learn computer courses with Mishra Computer Centre.${playStoreUrl ? ` ${playStoreUrl}` : ''}`,
+              message: `Learn computer courses with Mishra Ji Computer Centre.${playStoreUrl ? ` ${playStoreUrl}` : ''}`,
             })
           }
           navigates

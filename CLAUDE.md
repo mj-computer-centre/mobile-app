@@ -4,7 +4,7 @@ Guidance for Claude Code (and any engineer) working in this repository. Read thi
 
 ## What this is
 
-A learning app for **Mishra Computer Centre** (Makhdumpur, Jehanabad, Bihar). Students sign in with Google and follow the centre's courses (ADCA, DCA, Tally…): YouTube videos that play **inside the app**, PDF notes read **inside the app**, and **timed tests**. The owner manages courses → units → videos and PDFs, and tests, from an admin panel, and gives each course a cover picture: uploaded, or drawn by AI. Free now; paid courses are planned (backlog PAY-\*).
+A learning app for **Mishra Ji Computer Centre** (Makhdumpur, Jehanabad, Bihar). Students sign in with Google and follow the centre's courses (ADCA, DCA, Tally…): YouTube videos that play **inside the app**, PDF notes read **inside the app**, and **timed tests**. The owner manages courses → units → videos and PDFs, and tests, from an admin panel, and gives each course a cover picture: uploaded, or drawn by AI. Free now; paid courses are planned (backlog PAY-\*).
 
 One Expo codebase is three things:
 

@@ -11,7 +11,7 @@ import { AppText, Button, KeyCap, spacing } from '@/ui';
 import { LegalPage } from './legal-page';
 
 const STEPS = [
-  'Open the Mishra Computer Centre app, or this website, and sign in with your Google account.',
+  'Open the Mishra Ji Computer Centre app, or this website, and sign in with your Google account.',
   'Open Profile.',
   'Press “Delete my account” and confirm.',
 ];
@@ -36,15 +36,15 @@ export function DeleteAccountInfoScreen() {
     <LegalPage>
       <PageTitle
         title="Delete your account"
-        description="How to delete your Mishra Computer Centre account and everything kept with it."
+        description="How to delete your Mishra Ji Computer Centre account and everything kept with it."
       />
       <View style={styles.heading}>
         <AppText variant="display" accessibilityRole="header">
           Delete your account
         </AppText>
         <AppText color="textMuted">
-          For the Mishra Computer Centre app and website, from Mishra Computer Centre, Makhdumpur,
-          Jehanabad.
+          For the Mishra Ji Computer Centre app and website, from Mishra Ji Computer Centre,
+          Makhdumpur, Jehanabad.
         </AppText>
       </View>
 

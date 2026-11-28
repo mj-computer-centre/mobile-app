@@ -12,7 +12,7 @@ export function SiteContactScreen() {
     <SiteBody>
       <PageTitle
         title="Contact"
-        description="Address, timings, phone and WhatsApp of Mishra Computer Centre, Makhdumpur, Jehanabad."
+        description="Address, timings, phone and WhatsApp of Mishra Ji Computer Centre, Makhdumpur, Jehanabad."
       />
       <PageStage
         width="narrow"

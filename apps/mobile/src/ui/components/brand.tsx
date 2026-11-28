@@ -4,7 +4,7 @@ import { spacing } from '../theme';
 import { AppText } from './app-text';
 import { KeyCap } from './key-cap';
 
-export const CENTRE_NAME = 'Mishra Computer Centre';
+export const CENTRE_NAME = 'Mishra Ji Computer Centre';
 export const CENTRE_PLACE = 'Makhdumpur, Jehanabad';
 
 /** The centre's mark: the M key, in the Enter key's colour. */
@@ -26,7 +26,8 @@ export function BrandLockup({
     <View style={styles.row} accessible accessibilityLabel={CENTRE_NAME}>
       <BrandMark size={size} />
       <View style={styles.text}>
-        <AppText variant="subheading" color={onHero ? 'onHero' : 'text'} numberOfLines={1}>
+        {/* Two lines where the name does not fit on one: a sidebar, a phone's top bar. */}
+        <AppText variant="subheading" color={onHero ? 'onHero' : 'text'} numberOfLines={2}>
           {CENTRE_NAME}
         </AppText>
         {showPlace ? (

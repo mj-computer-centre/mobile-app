@@ -1,7 +1,7 @@
 {
   "name": "mishra-computer-centre-app",
   "private": true,
-  "description": "Learning app for Mishra Computer Centre: courses, YouTube lessons and PDF notes, managed from an admin panel.",
+  "description": "Learning app for Mishra Ji Computer Centre: courses, YouTube lessons and PDF notes, managed from an admin panel.",
   "packageManager": "pnpm@12.14.0",
   "engines": {
     "node": ">=24"

@@ -98,7 +98,7 @@ export function PrivacyScreen() {
     <LegalPage>
       <PageTitle
         title="Privacy policy"
-        description="What Mishra Computer Centre keeps about the students who use its app and website, why, and how to have it deleted."
+        description="What Mishra Ji Computer Centre keeps about the students who use its app and website, why, and how to have it deleted."
       />
       <View style={styles.heading}>
         <AppText variant="display" accessibilityRole="header">
@@ -109,8 +109,8 @@ export function PrivacyScreen() {
         </AppText>
       </View>
       <AppText>
-        This policy covers the Mishra Computer Centre app for Android and this website. It explains
-        what we keep about you, why we keep it, and how you can have it deleted.
+        This policy covers the Mishra Ji Computer Centre app for Android and this website. It
+        explains what we keep about you, why we keep it, and how you can have it deleted.
       </AppText>
 
       <View style={styles.section}>
@@ -118,7 +118,7 @@ export function PrivacyScreen() {
           Who we are
         </AppText>
         <AppText>
-          The app and the website belong to Mishra Computer Centre, Makhdumpur, Jehanabad, Bihar,
+          The app and the website belong to Mishra Ji Computer Centre, Makhdumpur, Jehanabad, Bihar,
           India. The centre is responsible for the information described on this page.
         </AppText>
       </View>
@@ -171,7 +171,7 @@ export function PrivacyScreen() {
           Contact
         </AppText>
         <AppText>
-          {centre?.centre_name ?? 'Mishra Computer Centre'}
+          {centre?.centre_name ?? 'Mishra Ji Computer Centre'}
           {centre?.address ? `, ${centre.address}` : ', Makhdumpur, Jehanabad, Bihar, India'}
         </AppText>
         {centre?.phone ? <AppText>Phone: {formatIndianMobile(centre.phone)}</AppText> : null}

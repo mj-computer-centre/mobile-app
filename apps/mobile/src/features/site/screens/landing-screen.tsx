@@ -69,7 +69,7 @@ const INSIDE: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'school-outline',
     title: 'Taught by your own centre',
-    text: 'The lessons come from Mishra Computer Centre, arranged unit by unit as the course is taught.',
+    text: 'The lessons come from Mishra Ji Computer Centre, arranged unit by unit as the course is taught.',
   },
 ];
 
@@ -115,7 +115,7 @@ export function LandingScreen() {
     <SiteBody>
       <PageTitle
         title="Computer courses in Makhdumpur, Jehanabad"
-        description="Video lessons, PDF notes and timed tests for ADCA, DCA, Tally and more from Mishra Computer Centre, Makhdumpur, Jehanabad, Bihar."
+        description="Video lessons, PDF notes and timed tests for ADCA, DCA, Tally and more from Mishra Ji Computer Centre, Makhdumpur, Jehanabad, Bihar."
       />
       <Stage paused={!inFront}>
         <Section style={styles.hero}>
@@ -125,7 +125,7 @@ export function LandingScreen() {
               <View
                 accessible
                 accessibilityRole="header"
-                accessibilityLabel="Computer courses from Mishra Computer Centre, on your phone">
+                accessibilityLabel="Computer courses from Mishra Ji Computer Centre, on your phone">
                 <View
                   style={[
                     styles.typedLine,
@@ -153,7 +153,7 @@ export function LandingScreen() {
                   />
                 </View>
                 <AppText variant={isWide ? 'hero' : 'display'} color="onHero">
-                  from Mishra Computer Centre, on your phone
+                  from Mishra Ji Computer Centre, on your phone
                 </AppText>
               </View>
               <AppText color="onHeroMuted" style={styles.lead}>

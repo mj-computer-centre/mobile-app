@@ -78,7 +78,7 @@ export function SiteFooter() {
       <View style={[styles.rule, { backgroundColor: colors.onHeroSubtle }]} />
       <View style={[styles.inner, styles.bottom, isWide && styles.innerWide]}>
         <AppText variant="caption" color="onHeroMuted">
-          © {YEAR} Mishra Computer Centre, Makhdumpur, Jehanabad, Bihar
+          © {YEAR} Mishra Ji Computer Centre, Makhdumpur, Jehanabad, Bihar
         </AppText>
       </View>
     </View>

@@ -23,7 +23,7 @@ if (process.env.NODE_ENV === 'production' && process.env.EXPO_PUBLIC_DEV_AUTH_BY
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: isDevelopmentBuild ? 'MCC Dev' : 'Mishra Computer Centre',
+  name: isDevelopmentBuild ? 'MCC Dev' : 'Mishra Ji Computer Centre',
   slug: 'mishra-computer-centre',
   version: '1.0.0',
   orientation: 'portrait',
@@ -58,9 +58,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Each page sets its own title and description when it opens (src/lib/page-title.tsx).
     output: 'single',
     favicon: './assets/images/favicon.png',
-    name: 'Mishra Computer Centre',
+    name: 'Mishra Ji Computer Centre',
     description:
-      'Computer courses from Mishra Computer Centre, Makhdumpur, Jehanabad: video lessons, PDF notes and timed tests.',
+      'Computer courses from Mishra Ji Computer Centre, Makhdumpur, Jehanabad: video lessons, PDF notes and timed tests.',
     themeColor: BRAND_INK,
     lang: 'en',
   },

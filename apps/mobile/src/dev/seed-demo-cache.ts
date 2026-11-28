@@ -50,7 +50,7 @@ function demoProfile(role: DevBypassRole): Profile {
 // keys in demo mode with nothing made up. The address and timings below are still examples.
 const demoSettings: CentreSettings = {
   id: 1,
-  centre_name: 'Mishra Computer Centre (demo)',
+  centre_name: 'Mishra Ji Computer Centre (demo)',
   phone: '7992476501',
   whatsapp: '7992476501',
   email: null,

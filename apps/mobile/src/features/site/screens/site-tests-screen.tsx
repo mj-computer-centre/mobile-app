@@ -52,11 +52,11 @@ export function SiteTestsScreen() {
     <SiteBody>
       <PageTitle
         title="Tests"
-        description="How timed tests work at Mishra Computer Centre, and the tests that are coming up."
+        description="How timed tests work at Mishra Ji Computer Centre, and the tests that are coming up."
       />
       <PageStage
         title="Tests"
-        lead="Timed tests set by Mishra Computer Centre: questions with one right answer each, taken in the app or on this website."
+        lead="Timed tests set by Mishra Ji Computer Centre: questions with one right answer each, taken in the app or on this website."
       />
       <Section>
         <View style={styles.rules}>

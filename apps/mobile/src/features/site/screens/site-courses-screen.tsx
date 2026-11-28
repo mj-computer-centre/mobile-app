@@ -16,7 +16,7 @@ export function SiteCoursesScreen() {
     <SiteBody>
       <PageTitle
         title="Courses"
-        description="The computer courses of Mishra Computer Centre: units, video lessons and PDF notes."
+        description="The computer courses of Mishra Ji Computer Centre: units, video lessons and PDF notes."
       />
       <PageStage
         title="Courses"

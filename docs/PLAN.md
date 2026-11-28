@@ -1,10 +1,10 @@
-# Mishra Computer Centre App — Plan
+# Mishra Ji Computer Centre App — Plan
 
-Prepared for Mishra Computer Centre · 24 October 2026
+Prepared for Mishra Ji Computer Centre · 24 October 2026
 
 ## 1. Summary
 
-We will build a free Android app for Mishra Computer Centre. Students watch the centre's YouTube lessons and read PDF notes without ever leaving the app.
+We will build a free Android app for Mishra Ji Computer Centre. Students watch the centre's YouTube lessons and read PDF notes without ever leaving the app.
 
 You control everything. You create courses, add units, paste YouTube links and upload PDFs, from your phone or a computer. Students see each change straight away, with no app update.
 

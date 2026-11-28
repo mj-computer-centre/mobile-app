@@ -11,18 +11,18 @@ Everything Play Console asks for, ready to copy. The pictures are made from the 
 
 ## Store listing
 
-**App name** (30 characters at most): `Mishra Computer Centre`
+**App name** (30 characters at most): `Mishra Ji Computer Centre`
 
 **Short description** (80 at most):
 
 ```
-Computer courses from Mishra Computer Centre: videos, PDF notes and timed tests.
+Computer courses from Mishra Ji Computer Centre: videos, notes and timed tests.
 ```
 
 **Full description:**
 
 ```
-Learn computers with Mishra Computer Centre, Makhdumpur, Jehanabad, on your own phone.
+Learn computers with Mishra Ji Computer Centre, Makhdumpur, Jehanabad, on your own phone.
 
 The centre's courses, such as ADCA, DCA and Tally, are arranged unit by unit, the way they are taught in class. Each unit has short video lessons and PDF notes.
 

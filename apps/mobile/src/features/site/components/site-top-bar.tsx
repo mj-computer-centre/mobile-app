@@ -68,7 +68,7 @@ export function SiteTopBar({ current, onNavigate = goToSitePage, topInset = 0 }:
       <View style={[styles.inner, isWide && styles.innerWide]}>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel="Mishra Computer Centre, home"
+          accessibilityLabel="Mishra Ji Computer Centre, home"
           onPress={() => onNavigate('home')}
           style={styles.brand}>
           <BrandLockup size={isWide ? 40 : 34} showPlace={isWide} onHero />
