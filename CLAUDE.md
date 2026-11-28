@@ -17,21 +17,22 @@ One Expo codebase is three things:
 
 ## Docs map
 
-| Need                                                                           | Read                                                                         |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| The plan agreed with the owner, and what was added since                       | [docs/PLAN.md](docs/PLAN.md)                                                 |
-| How it is built, module boundaries, who sees what on the website               | [docs/architecture/overview.md](docs/architecture/overview.md)               |
-| Tables, relationships, access rules                                            | [docs/architecture/data-model.md](docs/architecture/data-model.md)           |
-| How tests behave (window, deadline, late attempts, answers)                    | [docs/architecture/tests.md](docs/architecture/tests.md)                     |
-| The look: tokens, components, and the rules that keep it                       | [docs/architecture/design-system.md](docs/architecture/design-system.md)     |
-| Why videos can never leave the app                                             | [docs/architecture/video-playback.md](docs/architecture/video-playback.md)   |
-| Why it is built that way                                                       | [docs/adr/](docs/adr/README.md)                                              |
-| Stories and status                                                             | [docs/BACKLOG.md](docs/BACKLOG.md)                                           |
-| Open questions for the owner (never block on them: use the default and log it) | [docs/QUESTIONS.md](docs/QUESTIONS.md)                                       |
-| Tests and the manual QA checklist                                              | [docs/TESTING.md](docs/TESTING.md)                                           |
-| Setting up Supabase, Google sign-in, YouTube API; pushing migrations           | [docs/operations/supabase.md](docs/operations/supabase.md)                   |
-| Cloudinary and Cloudflare keys, the picture functions                          | [docs/operations/supabase.md](docs/operations/supabase.md), sections 4 and 5 |
-| Builds, the website, Play Store, closed testing                                | [docs/operations/release.md](docs/operations/release.md)                     |
+| Need                                                                           | Read                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| The plan agreed with the owner, and what was added since                       | [docs/PLAN.md](docs/PLAN.md)                                                   |
+| How it is built, module boundaries, who sees what on the website               | [docs/architecture/overview.md](docs/architecture/overview.md)                 |
+| Tables, relationships, access rules                                            | [docs/architecture/data-model.md](docs/architecture/data-model.md)             |
+| How tests behave (window, deadline, late attempts, answers)                    | [docs/architecture/tests.md](docs/architecture/tests.md)                       |
+| The look: tokens, components, and the rules that keep it                       | [docs/architecture/design-system.md](docs/architecture/design-system.md)       |
+| Why videos can never leave the app                                             | [docs/architecture/video-playback.md](docs/architecture/video-playback.md)     |
+| Why it is built that way                                                       | [docs/adr/](docs/adr/README.md)                                                |
+| Stories and status                                                             | [docs/BACKLOG.md](docs/BACKLOG.md)                                             |
+| Open questions for the owner (never block on them: use the default and log it) | [docs/QUESTIONS.md](docs/QUESTIONS.md)                                         |
+| Tests and the manual QA checklist                                              | [docs/TESTING.md](docs/TESTING.md)                                             |
+| Setting up Supabase, Google sign-in, YouTube API; pushing migrations           | [docs/operations/supabase.md](docs/operations/supabase.md)                     |
+| Cloudinary and Cloudflare keys, the picture functions                          | [docs/operations/supabase.md](docs/operations/supabase.md), sections 4 and 5   |
+| Builds, the website, Play Store, closed testing                                | [docs/operations/release.md](docs/operations/release.md)                       |
+| What to paste into Play Console (listing, data safety, app access)             | [docs/operations/play-store-listing.md](docs/operations/play-store-listing.md) |
 
 ## Commands
 
