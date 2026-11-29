@@ -67,6 +67,15 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Student: the new cover shows on the course card and the course page, also after closing and reopening the app without internet.
 - [ ] A course whose picture was uploaded before Cloudinary still shows it.
 
+### Courses, units, lessons and chapters
+
+- [ ] Admin: build ADCA from the courses DCA and DDTP; in DCA a unit with a lesson holding a chapter with two videos and a PDF; a video straight in a unit; a test in a chapter.
+- [ ] Admin: try to put a unit inside a chapter, or ADCA inside DCA: each is refused with a plain message. Change a group's level when it would break the order: refused.
+- [ ] Student: ADCA shows DCA and DDTP in order; open a chapter two levels down; the breadcrumb leads back up.
+- [ ] Student: Notes tab on a unit lists every PDF below it, including notes attached to videos, under the chapter they sit in. Tests tab lists the chapter's test.
+- [ ] Student: finishing the last video of a chapter offers the first video of the next chapter.
+- [ ] A phone with the build from before this change still shows every course, each unit with all its videos and PDFs.
+
 ### Light and motion
 
 - [ ] On a low-end Android phone: Home scrolls smoothly while the stage's lights drift; the sign-in keyboard types without stutter; answering a question in a test is instant.

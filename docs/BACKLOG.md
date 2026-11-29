@@ -105,6 +105,17 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | IMG-07 | Move the pictures still in the `media` bucket to Cloudinary, then empty the bucket                                                                                                          | todo   |
 | IMG-08 | AI pictures for home banners                                                                                                                                                                | todo   |
 
+## Content tree (TREE)
+
+| ID      | Story                                                                                                                                                                                               | Status |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| TREE-01 | Courses, units, lessons and chapters, any level skippable, courses inside courses; `course_items`, `section_items`, levels and loops checked in the database ([ADR 0014](adr/0014-content-tree.md)) | done   |
+| TREE-02 | Tests at any level, placed in order with videos and notes                                                                                                                                           | done   |
+| TREE-03 | Every course, unit, lesson and chapter page with tabs: everything in order, notes only, tests only                                                                                                  | done   |
+| TREE-04 | Admin: build any block from new or existing blocks, reorder, change a group's level                                                                                                                 | done   |
+| TREE-05 | Older builds keep working: `course_sections` and `section_lessons` rebuilt from the tree                                                                                                            | done   |
+| TREE-06 | Drop the older tables and functions once no installed build uses them                                                                                                                               | todo   |
+
 ## Operations (OPS) — needs the owner
 
 | ID     | Story                                                                                                                                                                                                               | Status  |
