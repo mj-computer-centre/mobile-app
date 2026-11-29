@@ -1,6 +1,14 @@
 /** What screens work with. Repositories map database rows into these (see mappers.ts). */
 import type { GroupLevel } from '../db';
 
+/**
+ * The phone keeps these shapes on disk between app updates (apps/mobile/src/lib/query-persister.ts).
+ * Add one whenever a shape below changes, so an update drops the old copies instead of reading
+ * them as the new shape. Version 1 held a course's `units`; version 2 holds its `contents` tree,
+ * and a build that read a version 1 copy as version 2 closed the moment a course opened.
+ */
+export const CATALOG_CACHE_VERSION = 2;
+
 export interface CourseSummary {
   id: string;
   title: string;

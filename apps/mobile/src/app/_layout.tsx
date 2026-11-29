@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { AppProviders } from '@/app-shell/app-providers';
 import { useAppFonts } from '@/app-shell/fonts';
 import { useHeaderOptions } from '@/app-shell/header-options';
+import { ScreenError } from '@/app-shell/screen-error';
 import { SetupRequiredScreen } from '@/app-shell/setup-required-screen';
 import { SplashView } from '@/app-shell/splash-view';
 import { useAccess } from '@/features/auth';
@@ -71,7 +72,10 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const signInFirst = signedOut ? routes.signIn : home;
 
   return (
-    <Stack screenOptions={{ ...header, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack
+      screenOptions={{ ...header, contentStyle: { backgroundColor: colors.background } }}
+      // Every screen below, tabs included: a screen that fails shows an error, not a closed app.
+      unstable_screenErrorBoundary={ScreenError}>
       <Stack.Protected guard={signedOut} redirectTo={home}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       </Stack.Protected>

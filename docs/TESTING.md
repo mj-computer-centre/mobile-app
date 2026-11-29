@@ -20,6 +20,15 @@
 
 ## Manual checks on a real phone (each release)
 
+### Updating over the last build
+
+The phone keeps course content between updates, so a fresh install hides problems that students
+updating from the Play Store will meet (build 5 closed on opening any course this way).
+
+- [ ] Install the new build over the previous one, without clearing its data or uninstalling.
+- [ ] Open the home page, the courses list and a course that was opened on the previous build.
+- [ ] Changed a shape in `packages/shared/src/catalog/types.ts`? `CATALOG_CACHE_VERSION` went up.
+
 ### No-exit checklist (player)
 
 Play a video, then try each of these. Nothing may open YouTube, Chrome or another app:

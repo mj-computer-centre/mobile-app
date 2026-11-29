@@ -1,3 +1,4 @@
+import { CATALOG_CACHE_VERSION } from '@mcc/shared';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { Query } from '@tanstack/react-query';
 import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
@@ -18,8 +19,8 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> | nu
   : {
       persister: createAsyncStoragePersister({ storage: Storage, key: 'mcc-query-cache' }),
       maxAge: ONE_WEEK_MS,
-      // Bump when cached shapes change, so old caches are dropped instead of misread.
-      buster: 'catalog-v1',
+      // A copy written under another version is dropped instead of misread (see the constant).
+      buster: `catalog-v${CATALOG_CACHE_VERSION}`,
       dehydrateOptions: {
         shouldDehydrateQuery: (query: Query) =>
           query.queryKey[0] === 'catalog' && query.state.status === 'success',
