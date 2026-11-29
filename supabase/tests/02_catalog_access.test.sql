@@ -12,7 +12,7 @@ values ('00000000-0000-0000-0000-0000000000c1', 'ADCA', true, 1499900),
 insert into public.sections (id, title)
 values ('00000000-0000-0000-0000-0000000000a1', 'MS Word'),
        ('00000000-0000-0000-0000-0000000000a2', 'Tally Prime');
-insert into public.course_sections (course_id, section_id, position)
+insert into public.course_items (course_id, section_id, position)
 values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 0),
        ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a2', 0);
 insert into public.lessons (id, kind, title, pdf_path)
@@ -22,7 +22,7 @@ insert into public.lessons (id, kind, title, youtube_video_id, notes_lesson_id)
 values ('00000000-0000-0000-0000-0000000000b1', 'video', 'Mail merge', 'dQw4w9WgXcQ',
         '00000000-0000-0000-0000-0000000000f1'),
        ('00000000-0000-0000-0000-0000000000b2', 'video', 'Vouchers', 'aaaaaaaaaaa', null);
-insert into public.section_lessons (section_id, lesson_id, position)
+insert into public.section_items (section_id, lesson_id, position)
 values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 0),
        ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000f2', 1),
        ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000b2', 0);
@@ -73,6 +73,9 @@ select tests.check_equal(
 select tests.check_raises(
   $$insert into public.course_sections values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', 5)$$,
   'permission denied', 'nobody writes course-unit links directly');
+select tests.check_raises(
+  $$insert into public.course_items (course_id, section_id, position) values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', 5)$$,
+  'permission denied', 'nobody writes a course''s contents directly');
 
 -- Before sign-in -------------------------------------------------------------------------------
 select tests.act_as_anon();

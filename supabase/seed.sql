@@ -21,7 +21,7 @@ values
   ('00000000-0000-4000-8000-00000000a004', 'Tally Prime')
 on conflict (id) do nothing;
 
-insert into public.course_sections (course_id, section_id, position)
+insert into public.course_items (course_id, section_id, position)
 values
   ('00000000-0000-4000-8000-00000000c001', '00000000-0000-4000-8000-00000000a001', 0),
   ('00000000-0000-4000-8000-00000000c001', '00000000-0000-4000-8000-00000000a002', 1),

@@ -12,7 +12,7 @@ insert into public.sections (id, title)
 values ('00000000-0000-0000-0000-0000000000a1', 'MS Word'),
        ('00000000-0000-0000-0000-0000000000a2', 'MS Excel'),
        ('00000000-0000-0000-0000-0000000000a3', 'Tally Prime');
-insert into public.course_sections (course_id, section_id, position)
+insert into public.course_items (course_id, section_id, position)
 values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 0),
        ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', 1),
        ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a3', 0);
@@ -24,7 +24,7 @@ insert into public.lessons (id, kind, title, youtube_video_id, duration_seconds,
 values ('00000000-0000-0000-0000-0000000000b1', 'video', 'Mail merge', 'dQw4w9WgXcQ', 300,
         '00000000-0000-0000-0000-0000000000f1'),
        ('00000000-0000-0000-0000-0000000000b2', 'video', 'Vouchers', 'aaaaaaaaaaa', 200, null);
-insert into public.section_lessons (section_id, lesson_id, position)
+insert into public.section_items (section_id, lesson_id, position)
 values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 0),
        ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000f2', 1),
        ('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-0000000000b2', 0);
