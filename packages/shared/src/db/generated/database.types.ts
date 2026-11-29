@@ -167,6 +167,13 @@ export type Database = {
             foreignKeyName: 'course_items_lesson_id_fkey';
             columns: ['lesson_id'];
             isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
+          },
+          {
+            foreignKeyName: 'course_items_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
             referencedRelation: 'lessons';
             referencedColumns: ['id'];
           },
@@ -174,8 +181,22 @@ export type Database = {
             foreignKeyName: 'course_items_section_id_fkey';
             columns: ['section_id'];
             isOneToOne: false;
+            referencedRelation: 'section_usage';
+            referencedColumns: ['section_id'];
+          },
+          {
+            foreignKeyName: 'course_items_section_id_fkey';
+            columns: ['section_id'];
+            isOneToOne: false;
             referencedRelation: 'sections';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'course_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'test_usage';
+            referencedColumns: ['test_id'];
           },
           {
             foreignKeyName: 'course_items_test_id_fkey';
@@ -408,8 +429,22 @@ export type Database = {
             foreignKeyName: 'section_items_child_section_id_fkey';
             columns: ['child_section_id'];
             isOneToOne: false;
+            referencedRelation: 'section_usage';
+            referencedColumns: ['section_id'];
+          },
+          {
+            foreignKeyName: 'section_items_child_section_id_fkey';
+            columns: ['child_section_id'];
+            isOneToOne: false;
             referencedRelation: 'sections';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'section_items_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
           },
           {
             foreignKeyName: 'section_items_lesson_id_fkey';
@@ -422,8 +457,22 @@ export type Database = {
             foreignKeyName: 'section_items_section_id_fkey';
             columns: ['section_id'];
             isOneToOne: false;
+            referencedRelation: 'section_usage';
+            referencedColumns: ['section_id'];
+          },
+          {
+            foreignKeyName: 'section_items_section_id_fkey';
+            columns: ['section_id'];
+            isOneToOne: false;
             referencedRelation: 'sections';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'section_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'test_usage';
+            referencedColumns: ['test_id'];
           },
           {
             foreignKeyName: 'section_items_test_id_fkey';
@@ -751,12 +800,30 @@ export type Database = {
           lesson_id: string | null;
           section_count: number | null;
         };
+        Insert: {
+          attached_to_video_count?: never;
+          lesson_id?: string | null;
+          section_count?: never;
+        };
+        Update: {
+          attached_to_video_count?: never;
+          lesson_id?: string | null;
+          section_count?: never;
+        };
         Relationships: [];
       };
       section_usage: {
         Row: {
           course_count: number | null;
           section_id: string | null;
+        };
+        Insert: {
+          course_count?: never;
+          section_id?: string | null;
+        };
+        Update: {
+          course_count?: never;
+          section_id?: string | null;
         };
         Relationships: [];
       };
@@ -995,13 +1062,17 @@ export type Database = {
           title: string;
         }[];
       };
-      remove_staff: { Args: { p_user_id: string }; Returns: undefined };
       remove_content: {
         Args: { p_entry_id: string; p_parent_id: string; p_parent_type: string };
         Returns: undefined;
       };
+      remove_staff: { Args: { p_user_id: string }; Returns: undefined };
       reorder_content: {
-        Args: { p_entry_ids: string[]; p_parent_id: string; p_parent_type: string };
+        Args: {
+          p_entry_ids: string[];
+          p_parent_id: string;
+          p_parent_type: string;
+        };
         Returns: undefined;
       };
       reorder_course_sections: {
