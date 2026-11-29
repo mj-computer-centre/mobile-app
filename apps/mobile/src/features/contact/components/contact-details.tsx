@@ -1,19 +1,21 @@
-import { formatIndianMobile } from '@mcc/shared';
+import { formatIndianMobile, type Centre } from '@mcc/shared';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Icon, ListGroup, ListRow, IconChip, spacing, type IconName } from '@/ui';
 
 import type { CentreSettings } from '../api';
+import { CentreList } from './centre-list';
 
 const open = (url: string) => void Linking.openURL(url);
 
 /**
- * Call, WhatsApp and Directions as keys. These are the only things in the app that open
- * another app, and only when the person presses them.
+ * Call and WhatsApp as keys, the same for every branch (each branch has its own Directions key,
+ * in CentreList). These are the only things in the app that open another app, and only when the
+ * person presses them.
  */
 export function ContactActions({ settings }: { settings: CentreSettings }) {
-  const { phone, whatsapp, map_url: mapUrl } = settings;
-  if (!phone && !whatsapp && !mapUrl) return null;
+  const { phone, whatsapp } = settings;
+  if (!phone && !whatsapp) return null;
   return (
     <View style={styles.actions}>
       {phone ? (
@@ -35,16 +37,6 @@ export function ContactActions({ settings }: { settings: CentreSettings }) {
           style={styles.action}
         />
       ) : null}
-      {mapUrl ? (
-        <Button
-          label="Directions"
-          icon="map-marker-outline"
-          variant="secondary"
-          accessibilityHint="Opens the centre in Maps"
-          onPress={() => open(mapUrl)}
-          style={styles.action}
-        />
-      ) : null}
     </View>
   );
 }
@@ -63,8 +55,14 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
   );
 }
 
-/** Everything the centre has filled in about itself: where, when, and how to reach it. */
-export function ContactDetails({ settings }: { settings: CentreSettings }) {
+/** Everything the centre has filled in about itself: its branches, when, and how to reach it. */
+export function ContactDetails({
+  settings,
+  centres,
+}: {
+  settings: CentreSettings;
+  centres: readonly Centre[];
+}) {
   const s = settings;
   const links: { key: string; icon: IconName; title: string; subtitle: string; url: string }[] = [
     s.email && {
@@ -97,16 +95,23 @@ export function ContactDetails({ settings }: { settings: CentreSettings }) {
     },
   ].filter((link): link is NonNullable<typeof link> & object => Boolean(link));
 
-  const hasFacts = Boolean(s.address || s.timings || s.phone || s.whatsapp);
-  if (!hasFacts && !s.map_url && links.length === 0) {
+  const hasFacts = Boolean(s.timings || s.phone || s.whatsapp);
+  if (!hasFacts && centres.length === 0 && links.length === 0) {
     return <AppText color="textMuted">The centre’s contact details will appear here soon.</AppText>;
   }
 
   return (
     <View style={styles.root}>
+      {centres.length > 0 ? (
+        <View style={styles.centres}>
+          <AppText variant="heading" accessibilityRole="header">
+            {centres.length === 1 ? 'Our centre' : 'Our centres'}
+          </AppText>
+          <CentreList centres={centres} />
+        </View>
+      ) : null}
       {hasFacts ? (
         <View style={styles.facts}>
-          {s.address ? <Fact icon="map-marker-outline" label="Address" value={s.address} /> : null}
           {s.timings ? <Fact icon="clock-outline" label="Open" value={s.timings} /> : null}
           {s.phone ? (
             <Fact icon="phone-outline" label="Phone" value={formatIndianMobile(s.phone)} />
@@ -137,6 +142,7 @@ export function ContactDetails({ settings }: { settings: CentreSettings }) {
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
+  centres: { gap: spacing.md },
   facts: { gap: spacing.lg },
   fact: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   factText: { flex: 1, gap: 1 },

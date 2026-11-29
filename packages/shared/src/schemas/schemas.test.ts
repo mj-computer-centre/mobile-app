@@ -85,8 +85,6 @@ describe('settings form', () => {
       phone: '098765 43210',
       whatsapp: '',
       email: '',
-      address: 'Near Government School, Makhdumpur',
-      mapUrl: '',
       timings: '',
       youtubeUrl: '',
       facebookUrl: '',
@@ -100,6 +98,9 @@ describe('settings form', () => {
       email: null,
       play_store_url: 'https://play.google.com/store/apps/details?id=in.example.app',
     });
+    // Each branch has its own address now; older builds' columns are left as they are.
+    expect(settingsFormToRow(values)).not.toHaveProperty('address');
+    expect(settingsFormToRow(values)).not.toHaveProperty('map_url');
   });
 
   it('rejects links without https', () => {
@@ -108,10 +109,8 @@ describe('settings form', () => {
       phone: '',
       whatsapp: '',
       email: '',
-      address: '',
-      mapUrl: 'maps.google.com',
       timings: '',
-      youtubeUrl: '',
+      youtubeUrl: 'youtube.com/@centre',
       facebookUrl: '',
       instagramUrl: '',
       playStoreUrl: '',

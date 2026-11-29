@@ -91,6 +91,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-11 | Centre details form, with the Play Store link                                                                                                                          | done   |
 | ADM-12 | Staff management (owner only)                                                                                                                                          | done   |
 | ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test | done   |
+| ADM-14 | Several centres (branches) on the Contact page, with Directions each; add, change, reorder and remove them in Centre details                                           | done   |
 
 ## Pictures (IMG)
 

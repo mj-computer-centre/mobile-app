@@ -1,4 +1,10 @@
-import { IMAGE_WIDTHS, settingsFormToRow, type SettingsFormValues } from '@mcc/shared';
+import {
+  centreFormToRow,
+  IMAGE_WIDTHS,
+  settingsFormToRow,
+  type CentreFormValues,
+  type SettingsFormValues,
+} from '@mcc/shared';
 
 import { run, runVoid } from '@/lib/data';
 import { fileUrls } from '@/lib/file-urls';
@@ -75,4 +81,27 @@ export async function deleteBanner(banner: Pick<AdminBanner, 'id' | 'imagePath'>
 
 export async function saveSettings(values: SettingsFormValues): Promise<void> {
   await runVoid(supabase().from('app_settings').update(settingsFormToRow(values)).eq('id', 1));
+}
+
+// The centre's branches. Row-level security lets only staff change them.
+
+export async function addCentre(values: CentreFormValues, position: number): Promise<void> {
+  await runVoid(
+    supabase()
+      .from('centres')
+      .insert({ ...centreFormToRow(values), position }),
+  );
+}
+
+export async function updateCentre(centreId: string, values: CentreFormValues): Promise<void> {
+  await runVoid(supabase().from('centres').update(centreFormToRow(values)).eq('id', centreId));
+}
+
+export async function deleteCentre(centreId: string): Promise<void> {
+  await runVoid(supabase().from('centres').delete().eq('id', centreId));
+}
+
+/** Every branch's id, in the new order (the first is the main branch). */
+export async function saveCentreOrder(centreIds: string[]): Promise<void> {
+  await runVoid(supabase().rpc('reorder_centres', { p_ids: centreIds }));
 }

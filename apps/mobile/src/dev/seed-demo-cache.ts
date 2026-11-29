@@ -1,7 +1,7 @@
 // Fills the React Query cache with demo data for the dev-bypass mode, so every screen renders
 // without a backend. Reads come from the cache; anything not seeded, and every save, fails with
 // the "demo_mode" message because src/lib/supabase.ts refuses to create a client.
-import type { SiteStats } from '@mcc/shared';
+import type { Centre, SiteStats } from '@mcc/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import { adminKeys, type DashboardStats, type StaffMember, type Student } from '@/features/admin';
@@ -31,8 +31,8 @@ function demoProfile(role: DevBypassRole): Profile {
   };
 }
 
-// The centre's real number, so the Contact screen and the website show their Call and WhatsApp
-// keys in demo mode with nothing made up. The address and timings below are still examples.
+// The centre's real number and branches, so the Contact screen and the website show their keys
+// and addresses in demo mode with nothing made up. The timings below are still an example.
 const demoSettings: CentreSettings = {
   id: 1,
   centre_name: 'Mishra Ji Computer Centre (demo)',
@@ -48,6 +48,30 @@ const demoSettings: CentreSettings = {
   play_store_url: null,
   updated_at: NOW,
 };
+
+const demoCentres: Centre[] = [
+  {
+    id: demoId(951),
+    name: 'Makhdumpur Centre',
+    address: 'Near Sakari Hospital, opposite road, Station jane ka rasta, Makhdumpur, Jehanabad',
+    map_url: null,
+    position: 0,
+  },
+  {
+    id: demoId(952),
+    name: 'Paibigha Centre',
+    address: 'Tinmuhani–Surya Mandir Road, Kanha Kids Play School ke niche, Paibigha (Gaya)',
+    map_url: null,
+    position: 1,
+  },
+  {
+    id: demoId(953),
+    name: 'Kespa (Allipur) Centre',
+    address: 'Near Tara Mai Koyripatti More, Kespa, Allipur, Tekari, Gaya',
+    map_url: null,
+    position: 2,
+  },
+];
 
 const demoStudents: Student[] = [1, 2, 3].map((n) => ({
   id: demoId(900 + n),
@@ -82,6 +106,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
     tests: tests.myTests.length,
   };
   set(settingsKeys.all, demoSettings);
+  set(settingsKeys.centres, demoCentres);
   set(catalogKeys.courses(false), published.map(toSummary));
   set(siteKeys.stats, stats);
   set(siteKeys.upcomingTests, tests.publicTests);

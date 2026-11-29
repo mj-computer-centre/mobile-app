@@ -7,7 +7,7 @@ courses ──< course_items >── a course │ a section │ a lesson │ a t
 sections ──< section_items >── a section │ a lesson │ a test              (one run of positions)
   sections.level: unit │ lesson │ chapter      lessons: video │ pdf, notes_lesson_id → lessons (a PDF)
 course_sections, section_lessons: the older shape, rebuilt from the two above for older builds
-banners (→ courses)                 app_settings (single row)
+banners (→ courses)                 app_settings (single row)      centres (the branches)
 
 tests (→ courses) ──< test_questions ──1:1── test_answer_keys
   └──< test_attempts (→ auth.users) ──< test_answers >── test_questions
@@ -25,7 +25,8 @@ tests (→ courses) ──< test_questions ──1:1── test_answer_keys
 | `lessons`          | Reusable library items: `video` (YouTube id, unique) or `pdf` (storage path). A video may point to a PDF lesson as its topic-wise notes. (In the app's code a "lesson" row is a video or PDF; the "Lesson" level is a group.) |
 | `section_lessons`  | The older unit ↔ video/PDF list, rebuilt from the tree: every video and PDF below a group, in order. Never written directly.                                                                                                  |
 | `banners`          | Home screen pictures (`image_path`, see Pictures below), optionally linked to a course.                                                                                                                                       |
-| `app_settings`     | The centre's contact details and the app's Play Store link (exactly one row).                                                                                                                                                 |
+| `app_settings`     | The centre's contact details and the app's Play Store link (exactly one row). `address` and `map_url` are kept for builds before the branches (version code 6 and older) and hold the main branch.                            |
+| `centres`          | The centre's branches (Makhdumpur, Paibigha, Kespa): name, address, optional Maps link, `position` (the first is the main branch). Phone, WhatsApp and timings stay in `app_settings`, shared by all.                         |
 | `tests`            | A timed multiple-choice test: name, instructions, optional course, minutes allowed, the window students can start in (`starts_at`–`ends_at`), late attempts, review, pass mark, draft.                                        |
 | `test_questions`   | A question: prompt, two to six options, marks, gap-free `position` per test.                                                                                                                                                  |
 | `test_answer_keys` | The correct option and an explanation, one row per question. A table of its own so row-level security can hide it from students (a policy hides rows, not columns).                                                           |
@@ -68,6 +69,7 @@ The app reads a course with `course_tree(course_id)`: one row per place, any dep
 | Courses                        | published only                                                                                                                                          | all, write                                                                  | published only, read                              |
 | Groups, videos, PDFs, contents | everything reachable from a published course, at any depth, including a draft course inside a published one (and notes PDFs attached to visible videos) | all; write groups and videos/PDFs directly, contents only through functions | titles only, through `public_course_tree`         |
 | Banners                        | active only                                                                                                                                             | all, write                                                                  | none                                              |
+| Branches (`centres`)           | read                                                                                                                                                    | read, write; reorder through `reorder_centres`                              | read                                              |
 | Contact details                | read                                                                                                                                                    | read, update                                                                | read                                              |
 | Profiles                       | own row: read, update                                                                                                                                   | read all                                                                    | none                                              |
 | Staff                          | own row                                                                                                                                                 | read all; change through owner-only functions                               | none                                              |
@@ -87,6 +89,7 @@ A visitor never reads lessons, units or tests from the tables: YouTube ids and P
 | Function                                                                           | Who                     | What                                                                                          |
 | ---------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
 | `add_content`, `remove_content`, `reorder_content`, `create_group`                 | staff                   | what a course or group holds, and in what order; checks levels and loops                      |
+| `reorder_centres`                                                                  | staff                   | puts the branches in the order given (every branch, once each)                                |
 | `attach_section`, `detach_section`, `reorder_course_sections`                      | staff                   | the older names, kept for older builds, now working on the tree                               |
 | `attach_lesson`, `attach_lessons`, `detach_lesson`, `reorder_section_lessons`      | staff                   | the older names for a group's videos and PDFs, now on the tree                                |
 | `course_tree`                                                                      | signed in               | a course's tree, as the caller may see it                                                     |

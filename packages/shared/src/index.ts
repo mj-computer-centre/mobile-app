@@ -38,5 +38,6 @@ export * from './schemas/profile';
 export * from './schemas/course';
 export * from './schemas/content';
 export * from './schemas/settings';
+export * from './schemas/centre';
 export * from './schemas/staff';
 export * from './schemas/test';

@@ -5,7 +5,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { CourseGrid, useCourses } from '@/features/catalog';
-import { ContactActions, useSettings } from '@/features/contact';
+import { CentreList, ContactActions, useCentres, useSettings } from '@/features/contact';
 import { CalendarLeaf, testSize } from '@/features/tests';
 import { PageTitle } from '@/lib/page-title';
 import { routes } from '@/lib/routes';
@@ -91,6 +91,7 @@ export function LandingScreen() {
   const stats = useSiteStats();
   const tests = useUpcomingTests();
   const settings = useSettings();
+  const centres = useCentres();
   const [boardWidth, setBoardWidth] = useState(0);
 
   const signIn = () => router.push(routes.signIn);
@@ -301,18 +302,16 @@ export function LandingScreen() {
         </Section>
       ) : null}
 
-      {settings.data && (settings.data.address || settings.data.phone) ? (
+      {settings.data && (centres.data?.length || settings.data.phone) ? (
         <Section arrives>
           <SectionHeader
             large
-            title="Visit the centre"
+            title={centres.data && centres.data.length > 1 ? 'Visit a centre' : 'Visit the centre'}
             action={{ label: 'Contact', onPress: () => router.navigate(routes.contact) }}
           />
           <View style={[styles.visit, isWide && styles.row]}>
             <View style={styles.visitText}>
-              {settings.data.address ? (
-                <Fact icon="map-marker-outline" text={settings.data.address} />
-              ) : null}
+              <CentreList centres={centres.data ?? []} />
               {settings.data.timings ? (
                 <Fact icon="clock-outline" text={settings.data.timings} />
               ) : null}

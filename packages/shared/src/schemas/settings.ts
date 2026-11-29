@@ -27,8 +27,6 @@ export const settingsFormSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === '' || z.email().safeParse(value).success, 'Enter a valid email'),
-  address: z.string().trim().max(500),
-  mapUrl: optionalLink,
   timings: z.string().trim().max(200),
   youtubeUrl: optionalLink,
   facebookUrl: optionalLink,
@@ -40,6 +38,9 @@ export type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 type SettingsRow = Omit<TableRow<'app_settings'>, 'id' | 'updated_at'>;
 
+// `address` and `map_url` are no longer edited here: each branch has its own (centre.ts). The
+// columns stay for older builds, which show them; the database keeps them on the main branch.
+
 const orNull = (value: string) => value.trim() || null;
 
 export function settingsFormToRow(values: SettingsFormValues): TableUpdate<'app_settings'> {
@@ -48,8 +49,6 @@ export function settingsFormToRow(values: SettingsFormValues): TableUpdate<'app_
     phone: values.phone ? normalizeIndianMobile(values.phone) : null,
     whatsapp: values.whatsapp ? normalizeIndianMobile(values.whatsapp) : null,
     email: orNull(values.email),
-    address: orNull(values.address),
-    map_url: orNull(values.mapUrl),
     timings: orNull(values.timings),
     youtube_url: orNull(values.youtubeUrl),
     facebook_url: orNull(values.facebookUrl),
@@ -64,8 +63,6 @@ export function settingsRowToForm(row: SettingsRow): SettingsFormValues {
     phone: row.phone ?? '',
     whatsapp: row.whatsapp ?? '',
     email: row.email ?? '',
-    address: row.address ?? '',
-    mapUrl: row.map_url ?? '',
     timings: row.timings ?? '',
     youtubeUrl: row.youtube_url ?? '',
     facebookUrl: row.facebook_url ?? '',

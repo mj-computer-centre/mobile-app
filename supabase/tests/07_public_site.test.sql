@@ -94,6 +94,9 @@ select tests.check_equal(
 
 select tests.check_equal((select count(*) from public.app_settings), 1::bigint,
   'contact details and the Play Store link are readable before sign-in');
+-- The owner asked for every branch on the website's Contact page (11_centres.test.sql has more).
+select tests.check_equal((select count(*) from public.centres), 3::bigint,
+  'the centre''s branches and their addresses are readable before sign-in');
 
 -- Staff set the Play Store link.
 select tests.act_as(:'owner_id');

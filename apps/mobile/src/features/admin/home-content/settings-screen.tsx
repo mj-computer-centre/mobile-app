@@ -17,6 +17,7 @@ import {
 
 import { AdminSection } from '../shared/admin-section';
 import { ErrorNotice } from '../shared/error-notice';
+import { CentresSection } from './centres-section';
 import { useSaveSettings } from './hooks';
 
 type SaveSettings = ReturnType<typeof useSaveSettings>;
@@ -72,20 +73,16 @@ function SettingsForm({ settings, save }: { settings: CentreSettings; save: Save
         </View>
       </AdminSection>
 
-      <AdminSection title="Where and when">
+      {/* Saves each change itself, through its own sheet; the Save key below is for the rest. */}
+      <CentresSection />
+
+      <AdminSection title="Timings">
         <View style={styles.fields}>
-          <FormTextField control={control} name="address" label="Address" multiline />
-          <FormTextField
-            control={control}
-            name="mapUrl"
-            label="Google Maps link"
-            autoCapitalize="none"
-            keyboardType="url"
-          />
           <FormTextField
             control={control}
             name="timings"
             label="Timings"
+            hint="The same for every centre."
             placeholder="Mon–Sat, 8 am – 6 pm"
           />
         </View>

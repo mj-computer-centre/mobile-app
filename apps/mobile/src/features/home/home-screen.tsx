@@ -1,3 +1,4 @@
+import { centrePlaces } from '@mcc/shared';
 import { router, useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -9,7 +10,7 @@ import {
   useBanners,
   useCourses,
 } from '@/features/catalog';
-import { ContactActions, useSettings } from '@/features/contact';
+import { ContactActions, useCentres, useSettings } from '@/features/contact';
 import { useMyProfile } from '@/features/profile';
 import { NextTestCard, pickFeaturedTest, useMyTests, useServerNow } from '@/features/tests';
 import { routes } from '@/lib/routes';
@@ -35,6 +36,8 @@ export function HomeScreen() {
   const courses = useCourses();
   const tests = useMyTests();
   const settings = useSettings();
+  const centres = useCentres();
+  const places = centrePlaces(centres.data ?? []);
   const { isWide } = useLayout();
   const now = useServerNow(tests.data?.clockOffsetMs ?? 0);
   const [boardWidth, setBoardWidth] = useState(0);
@@ -146,7 +149,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <SectionHeader
             title="The centre"
-            description={settings.data.timings ?? settings.data.address ?? undefined}
+            description={settings.data.timings ?? (places ? `Centres in ${places}` : undefined)}
             action={{ label: 'Contact', onPress: () => router.push(routes.contact) }}
           />
           <ContactActions settings={settings.data} />

@@ -117,6 +117,36 @@ export type Database = {
           },
         ];
       };
+      centres: {
+        Row: {
+          address: string;
+          created_at: string;
+          id: string;
+          map_url: string | null;
+          name: string;
+          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          address: string;
+          created_at?: string;
+          id?: string;
+          map_url?: string | null;
+          name: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          id?: string;
+          map_url?: string | null;
+          name?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       course_items: {
         Row: {
           child_course_id: string | null;
@@ -1067,6 +1097,7 @@ export type Database = {
         Returns: undefined;
       };
       remove_staff: { Args: { p_user_id: string }; Returns: undefined };
+      reorder_centres: { Args: { p_ids: string[] }; Returns: undefined };
       reorder_content: {
         Args: {
           p_entry_ids: string[];

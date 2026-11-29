@@ -1,4 +1,4 @@
-import type { SettingsFormValues } from '@mcc/shared';
+import type { CentreFormValues, SettingsFormValues } from '@mcc/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { settingsKeys } from '@/features/contact';
@@ -7,11 +7,15 @@ import type { PickedFile } from '@/lib/platform/picked-file';
 import { adminKeys, useRefreshContent } from '../shared/keys';
 import {
   addBanner,
+  addCentre,
   deleteBanner,
+  deleteCentre,
   fetchAllBanners,
   saveBannerOrder,
+  saveCentreOrder,
   saveSettings,
   updateBanner,
+  updateCentre,
 } from './api';
 
 export function useAllBanners() {
@@ -48,4 +52,24 @@ export function useSaveSettings() {
     mutationFn: (values: SettingsFormValues) => saveSettings(values),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKeys.all }),
   });
+}
+
+/** Add, change, reorder and remove the centre's branches; the Contact page follows each change. */
+export function useCentreActions() {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: settingsKeys.centres });
+  return {
+    add: useMutation({
+      mutationFn: ({ values, position }: { values: CentreFormValues; position: number }) =>
+        addCentre(values, position),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, values }: { id: string; values: CentreFormValues }) =>
+        updateCentre(id, values),
+      onSuccess: refresh,
+    }),
+    reorder: useMutation({ mutationFn: saveCentreOrder, onSuccess: refresh }),
+    remove: useMutation({ mutationFn: deleteCentre, onSuccess: refresh }),
+  };
 }

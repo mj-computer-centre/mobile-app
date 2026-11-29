@@ -1,8 +1,9 @@
+import { centrePlaces } from '@mcc/shared';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useSettings } from '@/features/contact';
+import { useCentres } from '@/features/contact';
 import { routes } from '@/lib/routes';
 import { AppText, BrandLockup, MAX_WIDE_CONTENT_WIDTH, spacing, useLayout, useTheme } from '@/ui';
 
@@ -40,17 +41,17 @@ const YEAR = new Date().getFullYear();
 export function SiteFooter() {
   const { colors } = useTheme();
   const { isWide } = useLayout();
-  const settings = useSettings();
-  const address = settings.data?.address;
+  const centres = useCentres();
+  const places = centrePlaces(centres.data ?? []);
 
   return (
     <View style={[styles.band, { backgroundColor: colors.hero }]} accessibilityRole="summary">
       <View style={[styles.inner, isWide && styles.innerWide]}>
         <View style={styles.about}>
           <BrandLockup onHero />
-          {address ? (
+          {places ? (
             <AppText variant="caption" color="onHeroMuted" style={styles.address}>
-              {address}
+              {`Centres in ${places}`}
             </AppText>
           ) : null}
         </View>
