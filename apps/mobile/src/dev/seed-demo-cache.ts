@@ -1,18 +1,10 @@
 // Fills the React Query cache with demo data for the dev-bypass mode, so every screen renders
 // without a backend. Reads come from the cache; anything not seeded, and every save, fails with
 // the "demo_mode" message because src/lib/supabase.ts refuses to create a client.
-import type { CourseOutline, SiteStats } from '@mcc/shared';
+import type { SiteStats } from '@mcc/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import {
-  adminKeys,
-  type DashboardStats,
-  type LibraryLesson,
-  type LibrarySection,
-  type SectionDetail,
-  type StaffMember,
-  type Student,
-} from '@/features/admin';
+import { adminKeys, type DashboardStats, type StaffMember, type Student } from '@/features/admin';
 import { catalogKeys } from '@/features/catalog';
 import { settingsKeys, type CentreSettings } from '@/features/contact';
 import { profileKeys, type Profile } from '@/features/profile';
@@ -20,15 +12,8 @@ import { siteKeys } from '@/features/site';
 import { testsKeys, type MyTestsResult, type TestPaper } from '@/features/tests';
 import { DEV_USER_ID, type DevBypassRole } from '@/lib/dev-bypass';
 
-import {
-  demoCourses,
-  demoId,
-  demoLessons,
-  demoSections,
-  toDetail,
-  toSummary,
-  type DemoCourse,
-} from './demo-content';
+import { seedAdminContentCache } from './demo-admin-content';
+import { demoCourses, demoId, demoLessons, outlineOf, toDetail, toSummary } from './demo-content';
 import { buildDemoTests, demoQuestions } from './demo-tests';
 
 const TEN_YEARS_MS = 10 * 365 * 24 * 60 * 60 * 1000;
@@ -63,49 +48,6 @@ const demoSettings: CentreSettings = {
   play_store_url: null,
   updated_at: NOW,
 };
-
-function courseCount(sectionId: string): number {
-  return demoCourses.filter((c) => c.units.some((unit) => unit.id === sectionId)).length;
-}
-
-function libraryLessons(): LibraryLesson[] {
-  return demoLessons.map((lesson) => ({
-    id: lesson.id,
-    kind: lesson.kind,
-    title: lesson.title,
-    youtubeVideoId: lesson.kind === 'video' ? lesson.youtubeVideoId : null,
-    pdfPath: lesson.kind === 'pdf' ? `${lesson.id}.pdf` : null,
-    sectionCount: demoSections.filter((s) => s.lessons.some((l) => l.id === lesson.id)).length,
-    attachedToVideoCount: demoLessons.filter((l) => l.kind === 'video' && l.notes?.id === lesson.id)
-      .length,
-  }));
-}
-
-/** What the public website may show of a course: titles only, as the database function returns. */
-function outlineOf(demo: DemoCourse): CourseOutline {
-  const detail = toDetail(demo);
-  const lessons = detail.units.flatMap((unit) => unit.lessons);
-  const videos = lessons.filter((lesson) => lesson.kind === 'video');
-  return {
-    units: detail.units.map((unit) => ({
-      position: unit.position,
-      title: unit.title,
-      description: unit.description,
-      label: unit.label,
-      lessons: unit.lessons.map((lesson) => ({
-        title: lesson.title,
-        kind: lesson.kind,
-        durationSeconds: lesson.kind === 'video' ? lesson.durationSeconds : null,
-      })),
-    })),
-    videoCount: videos.length,
-    pdfCount: lessons.length - videos.length,
-    totalVideoSeconds: videos.reduce(
-      (sum, lesson) => sum + (lesson.kind === 'video' ? (lesson.durationSeconds ?? 0) : 0),
-      0,
-    ),
-  };
-}
 
 const demoStudents: Student[] = [1, 2, 3].map((n) => ({
   id: demoId(900 + n),
@@ -144,7 +86,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(siteKeys.stats, stats);
   set(siteKeys.upcomingTests, tests.publicTests);
   for (const demo of published) {
-    set(siteKeys.outline(demo.record.id), outlineOf(demo));
+    set(siteKeys.outline(demo.record.id), outlineOf(demo, tests.records));
     set(siteKeys.course(demo.record.id), {
       ...toSummary(demo),
       aboutPoints: demo.record.about_points,
@@ -160,7 +102,10 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
     catalogKeys.courseOptions,
     published.map((c) => ({ id: c.record.id, title: c.record.title })),
   );
-  for (const demo of demoCourses) set(catalogKeys.course(demo.record.id), toDetail(demo));
+  // Staff see draft tests inside a course; students do not (as row-level security decides).
+  const staffView = role === 'owner' || role === 'admin';
+  for (const demo of demoCourses)
+    set(catalogKeys.course(demo.record.id), toDetail(demo, tests.records, staffView));
 
   const myTests: MyTestsResult = { tests: tests.myTests, clockOffsetMs: 0 };
   const paper: TestPaper = {
@@ -199,29 +144,13 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
       email: 'dev@example.com',
     },
   ];
-  const librarySections: LibrarySection[] = demoSections.map((s) => ({
-    id: s.id,
-    title: s.title,
-    description: s.description,
-    courseCount: courseCount(s.id),
-  }));
-
   set(adminKeys.dashboard, dashboard);
   set(adminKeys.students, demoStudents);
   set(adminKeys.staff, staff);
   set(adminKeys.banners, []);
-  set(adminKeys.sections, librarySections);
-  set(adminKeys.lessons, libraryLessons());
   for (const demo of demoCourses) set(adminKeys.course(demo.record.id), demo.record);
-  for (const section of demoSections) {
-    const detail: SectionDetail = {
-      id: section.id,
-      title: section.title,
-      description: section.description,
-      lessons: section.lessons,
-    };
-    set(adminKeys.section(section.id), detail);
-  }
+  // The library and what each course, unit, lesson and chapter holds, from the same demo trees.
+  seedAdminContentCache(queryClient);
 
   set(adminKeys.tests, tests.adminTests);
   for (const record of tests.records) {

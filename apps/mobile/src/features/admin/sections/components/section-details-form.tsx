@@ -1,5 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { sectionFormSchema, type SectionFormValues } from '@mcc/shared';
+import {
+  LEVEL_NAMES,
+  sectionFormSchema,
+  type GroupLevel,
+  type SectionFormValues,
+} from '@mcc/shared';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
@@ -10,9 +15,11 @@ import { useUpdateSection } from '../hooks';
 
 export function SectionDetailsForm({
   sectionId,
+  level,
   initialValues,
 }: {
   sectionId: string;
+  level: GroupLevel;
   initialValues: SectionFormValues;
 }) {
   const update = useUpdateSection(sectionId);
@@ -23,7 +30,12 @@ export function SectionDetailsForm({
 
   return (
     <View style={{ gap: spacing.lg }}>
-      <FormTextField control={control} name="title" label="Unit name" placeholder="MS Word" />
+      <FormTextField
+        control={control}
+        name="title"
+        label={`${LEVEL_NAMES[level]} name`}
+        placeholder="MS Word"
+      />
       <FormTextField
         control={control}
         name="description"

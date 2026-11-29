@@ -22,7 +22,8 @@ import {
 
 import { useSaveVideoLessons, useYoutubeLookup } from '../../lessons/hooks';
 import { ErrorNotice } from '../../shared/error-notice';
-import { useSectionLessons } from '../hooks';
+import type { ContentParent } from '../api';
+import { useContentActions } from '../hooks';
 
 /** "12 videos found in the playlist “MS Word”", or "1 video found" for a single link. */
 function summary(result: YoutubeMetaResponse): string {
@@ -34,17 +35,24 @@ function summary(result: YoutubeMetaResponse): string {
  * Paste a YouTube video or playlist link → see what YouTube has → choose which videos to add.
  * Videos that cannot play inside the app (Private, embedding off) are flagged and left unticked.
  */
-export function AddYoutubePanel({ sectionId }: { sectionId: string }) {
+export function AddYoutubePanel({
+  parent,
+  onAdded,
+}: {
+  parent: ContentParent;
+  /** Called once the videos are in, for a sheet to close. */
+  onAdded?: () => void;
+}) {
   const { colors } = useTheme();
   const [url, setUrl] = useState('');
   const [result, setResult] = useState<YoutubeMetaResponse | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const lookup = useYoutubeLookup();
   const save = useSaveVideoLessons();
-  const { attach } = useSectionLessons(sectionId);
+  const { add } = useContentActions(parent);
 
   const linkLooksValid = parseYouTubeUrl(url) !== null;
-  const error = lookup.error ?? save.error ?? attach.error;
+  const error = lookup.error ?? save.error ?? add.error;
 
   const find = () =>
     lookup.mutate(url, {
@@ -68,9 +76,10 @@ export function AddYoutubePanel({ sectionId }: { sectionId: string }) {
     if (!result) return;
     const videos = result.items.filter((item) => selected.has(item.videoId));
     const lessonIds = await save.mutateAsync(videos);
-    await attach.mutateAsync(lessonIds);
+    await add.mutateAsync({ itemType: 'lesson', ids: lessonIds });
     setResult(null);
     setUrl('');
+    onAdded?.();
   };
 
   return (
@@ -153,10 +162,10 @@ export function AddYoutubePanel({ sectionId }: { sectionId: string }) {
             })}
           </View>
           <Button
-            label={`Add ${selected.size} video${selected.size === 1 ? '' : 's'} to this unit`}
+            label={`Add ${selected.size} video${selected.size === 1 ? '' : 's'}`}
             icon="plus"
             disabled={selected.size === 0}
-            loading={save.isPending || attach.isPending}
+            loading={save.isPending || add.isPending}
             onPress={() => void addSelected().catch(() => undefined)}
           />
         </View>

@@ -1,18 +1,14 @@
-import type { CourseFormValues, SectionFormValues } from '@mcc/shared';
+import type { CourseFormValues } from '@mcc/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import type { PickedFile } from '@/lib/platform/picked-file';
 
 import { adminKeys, useRefreshContent } from '../shared/keys';
 import {
-  attachSection,
   clearCourseImage,
   createCourseWithCover,
-  createSectionInCourse,
   deleteCourse,
-  detachSection,
   fetchCourseRecord,
-  reorderSections,
   replaceCourseImage,
   saveCourseOrder,
   updateCourse,
@@ -76,27 +72,4 @@ export function useClearCourseImage(
 export function useSaveCourseOrder() {
   const refresh = useRefreshContent();
   return useMutation({ mutationFn: saveCourseOrder, onSuccess: refresh });
-}
-
-/** Unit membership of one course: add new, add existing, remove, reorder. */
-export function useCourseUnits(courseId: string) {
-  const refresh = useRefreshContent();
-  return {
-    createUnit: useMutation({
-      mutationFn: (values: SectionFormValues) => createSectionInCourse(courseId, values),
-      onSuccess: refresh,
-    }),
-    attachUnit: useMutation({
-      mutationFn: (sectionId: string) => attachSection(courseId, sectionId),
-      onSuccess: refresh,
-    }),
-    detachUnit: useMutation({
-      mutationFn: (sectionId: string) => detachSection(courseId, sectionId),
-      onSuccess: refresh,
-    }),
-    reorderUnits: useMutation({
-      mutationFn: (sectionIds: string[]) => reorderSections(courseId, sectionIds),
-      onSuccess: refresh,
-    }),
-  };
 }

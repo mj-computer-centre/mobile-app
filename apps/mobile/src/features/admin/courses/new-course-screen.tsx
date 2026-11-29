@@ -20,8 +20,8 @@ export function NewCourseScreen() {
   return (
     <Screen edges={[]}>
       <AppText color="textMuted">
-        Start with the details and, if you like, a cover picture. After saving you can add the
-        course’s units.
+        Start with the details and, if you like, a cover picture. After saving you can add what the
+        course holds: units, videos, PDFs, tests, or other courses.
       </AppText>
       <Card>
         <CourseDetailsForm

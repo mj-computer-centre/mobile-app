@@ -1,16 +1,24 @@
 // Demo course content for the dev-bypass mode (see src/lib/dev-bypass.ts). Mirrors how the centre
-// will set things up: three courses sharing units, videos with topic notes, and unit-wise PDFs.
+// sets things up: courses made of units, lessons and chapters; videos with topic notes; PDFs;
+// tests placed at any level; and a course made of other courses (ADCA = DCA + DFA + DDTP).
+// The trees are turned into the same rows the database's `course_tree` and `public_course_tree`
+// return and mapped with the app's own mappers, so demo screens behave like real ones.
 // Development only; never used in a release bundle.
 import {
   formatInr,
-  unitLabel,
-  youtubeThumbnailUrl,
+  toCourseDetail,
+  toCourseOutline,
+  type ContentTreeRow,
   type CourseDetail,
+  type CourseOutline,
   type CourseSummary,
+  type GroupLevel,
   type Lesson,
   type PdfLesson,
+  type PublicTreeRow,
   type TableRow,
   type VideoLesson,
+  youtubeThumbnailUrl,
 } from '@mcc/shared';
 
 // Public videos that allow embedding: Google's own embed demo, and Blender's Big Buck Bunny.
@@ -44,54 +52,91 @@ function video(
   };
 }
 
-const computerNotes = pdf(301, 'What is a computer – notes');
+const notes = {
+  computer: pdf(301, 'What is a computer – notes'),
+  fundamentals: pdf(302, 'Fundamentals – complete notes'),
+  parts: pdf(303, 'Parts of a computer – notes'),
+  wordShortcuts: pdf(304, 'MS Word shortcuts'),
+  partsDiagram: pdf(305, 'Parts of a computer – diagram'),
+};
 
 const lessons = {
-  whatIsComputer: video(201, 'What is a computer?', VIDEO_A, 296, computerNotes),
+  whatIsComputer: video(201, 'What is a computer?', VIDEO_A, 296, notes.computer),
   inputOutput: video(202, 'Input and output devices', VIDEO_B, 444),
-  fundamentalsNotes: pdf(302, 'Fundamentals – complete notes'),
   wordIntro: video(203, 'Getting started with MS Word', VIDEO_A, 362),
   mailMerge: video(204, 'Mail merge step by step', VIDEO_B, 512),
   excelBasics: video(205, 'Excel basics: rows, columns and cells', VIDEO_A, 410),
+  parts: video(206, 'CPU, RAM and storage', VIDEO_B, 380, notes.parts),
+  keyboard: video(207, 'Using the keyboard and mouse', VIDEO_A, 250),
+  layers: video(208, 'Photoshop: working with layers', VIDEO_B, 420),
+  corel: video(209, 'CorelDRAW basics', VIDEO_A, 360),
+  tally: video(210, 'Tally Prime: creating a company', VIDEO_B, 300),
 };
 
-/** Every lesson in the library, including notes attached to videos. */
-export const demoLessons: Lesson[] = [...Object.values(lessons), computerNotes];
+/** Every video and PDF in the library, including notes attached to videos. */
+export const demoLessons: Lesson[] = [...Object.values(lessons), ...Object.values(notes)];
 
-export interface DemoSection {
+/** What a course or group holds, in order. */
+export type DemoItem =
+  | { type: 'course'; id: string }
+  | { type: 'group'; id: string }
+  | { type: 'lesson'; lesson: Lesson }
+  | { type: 'test'; testId: string };
+
+export interface DemoGroup {
   id: string;
   title: string;
   description: string;
-  lessons: Lesson[];
+  level: GroupLevel;
+  items: DemoItem[];
 }
 
-const sections = {
-  fundamentals: {
-    id: demoId(101),
-    title: 'Fundamentals of Computer',
-    description: 'Start here.',
-    lessons: [lessons.whatIsComputer, lessons.inputOutput, lessons.fundamentalsNotes],
-  },
-  word: {
-    id: demoId(102),
-    title: 'MS Word',
-    description: '',
-    lessons: [lessons.wordIntro, lessons.mailMerge],
-  },
-  excel: { id: demoId(103), title: 'MS Excel', description: '', lessons: [lessons.excelBasics] },
-  tally: {
-    id: demoId(104),
-    title: 'Tally Prime',
-    description: 'Lessons coming soon.',
-    lessons: [],
-  },
-} satisfies Record<string, DemoSection>;
+const v = (lesson: Lesson): DemoItem => ({ type: 'lesson', lesson });
+const g = (n: number): DemoItem => ({ type: 'group', id: demoId(n) });
+const c = (n: number): DemoItem => ({ type: 'course', id: demoId(n) });
+const t = (n: number): DemoItem => ({ type: 'test', testId: demoId(n) });
 
-export const demoSections: DemoSection[] = Object.values(sections);
+function group(
+  n: number,
+  level: GroupLevel,
+  title: string,
+  description: string,
+  items: DemoItem[],
+) {
+  return { id: demoId(n), level, title, description, items };
+}
+
+export const demoGroups: DemoGroup[] = [
+  group(101, 'unit', 'Fundamentals of Computer', 'Start here.', [
+    v(lessons.whatIsComputer),
+    g(111),
+    v(lessons.inputOutput),
+    v(notes.fundamentals),
+  ]),
+  group(111, 'lesson', 'Hardware', 'The parts you can touch.', [g(121), v(lessons.keyboard)]),
+  group(121, 'chapter', 'Parts of a computer', '', [v(lessons.parts), v(notes.partsDiagram)]),
+  group(102, 'unit', 'MS Word', '', [
+    v(lessons.wordIntro),
+    v(lessons.mailMerge),
+    v(notes.wordShortcuts),
+    t(401),
+  ]),
+  group(103, 'unit', 'MS Excel', '', [v(lessons.excelBasics), t(405)]),
+  group(104, 'unit', 'Tally Prime', 'Accounting with GST.', [v(lessons.tally), t(406)]),
+  group(105, 'unit', 'Photoshop', '', [v(lessons.layers)]),
+  group(106, 'unit', 'CorelDRAW', '', [v(lessons.corel)]),
+  // The simple shape: a unit of videos and notes, as most courses start.
+  group(107, 'unit', 'Computer basics', '', [
+    v(lessons.whatIsComputer),
+    v(lessons.inputOutput),
+    v(notes.fundamentals),
+    t(403),
+  ]),
+];
 
 export interface DemoCourse {
   record: TableRow<'courses'>;
-  units: DemoSection[];
+  items: DemoItem[];
 }
 
 function course(
@@ -101,7 +146,7 @@ function course(
   durationText: string,
   originalPricePaise: number,
   isPublished: boolean,
-  units: DemoSection[],
+  items: DemoItem[],
 ): DemoCourse {
   return {
     record: {
@@ -123,27 +168,31 @@ function course(
       created_at: CREATED_AT,
       updated_at: CREATED_AT,
     },
-    units,
+    items,
   };
 }
 
 export const demoCourses: DemoCourse[] = [
   course(1, 'Basic Computer', 'Computer basics for beginners', '3 months', 299900, true, [
-    sections.fundamentals,
-    sections.word,
+    g(107),
+    g(102),
   ]),
   course(2, 'DCA', 'Diploma in Computer Applications', '6 months', 799900, true, [
-    sections.fundamentals,
-    sections.word,
-    sections.excel,
+    g(101),
+    g(102),
+    g(103),
   ]),
-  // A draft: staff see it, students do not.
-  course(3, 'ADCA', 'Advanced Diploma in Computer Applications', '12 months', 1499900, false, [
-    sections.fundamentals,
-    sections.word,
-    sections.excel,
-    sections.tally,
+  course(3, 'ADCA', 'Advanced Diploma in Computer Applications', '12 months', 1499900, true, [
+    c(2),
+    c(5),
+    c(4),
+    t(402),
+    // A draft test: staff see it here, students do not.
+    t(407),
   ]),
+  course(4, 'DDTP', 'Diploma in Desktop Publishing', '6 months', 699900, true, [g(105), g(106)]),
+  // A draft: staff see it in the course list, students do not; inside ADCA everyone sees it.
+  course(5, 'DFA', 'Diploma in Financial Accounting', '6 months', 599900, false, [g(104)]),
 ];
 
 export function toSummary({ record }: DemoCourse): CourseSummary {
@@ -160,17 +209,144 @@ export function toSummary({ record }: DemoCourse): CourseSummary {
   };
 }
 
-export function toDetail(demo: DemoCourse): CourseDetail {
-  return {
-    ...toSummary(demo),
-    aboutPoints: demo.record.about_points,
-    units: demo.units.map((section, position) => ({
-      sectionId: section.id,
-      title: section.title,
-      description: section.description,
-      position,
-      label: unitLabel(position, section.title),
-      lessons: section.lessons,
-    })),
-  };
+/** The tests the tree refers to, as the demo builds them for "now". */
+export type DemoTestRecord = Pick<
+  TableRow<'tests'>,
+  'id' | 'title' | 'description' | 'duration_minutes' | 'starts_at' | 'ends_at' | 'is_published'
+>;
+
+const EMPTY_ROW: Omit<
+  ContentTreeRow,
+  'key' | 'parent_key' | 'depth' | 'position' | 'item_type' | 'item_id' | 'title'
+> = {
+  description: '',
+  level: null,
+  lesson_kind: null,
+  youtube_video_id: null,
+  duration_seconds: null,
+  thumbnail_url: null,
+  pdf_path: null,
+  pdf_size_bytes: null,
+  notes_id: null,
+  notes_title: null,
+  notes_pdf_path: null,
+  notes_size_bytes: null,
+  test_duration_minutes: null,
+  test_starts_at: null,
+  test_ends_at: null,
+};
+
+/**
+ * The rows `course_tree` would return for this course: one per place, keyed by the path of ids.
+ * Draft tests are left out unless `includeDrafts` (staff see them; students do not).
+ */
+function treeRows(
+  items: readonly DemoItem[],
+  tests: readonly DemoTestRecord[],
+  includeDrafts: boolean,
+  parentKey: string | null = null,
+  depth = 0,
+): ContentTreeRow[] {
+  if (depth > 8) return [];
+  return items.flatMap((item, position): ContentTreeRow[] => {
+    const id =
+      item.type === 'lesson' ? item.lesson.id : item.type === 'test' ? item.testId : item.id;
+    const key = parentKey ? `${parentKey}.${id}` : id;
+    const base = { key, parent_key: parentKey, depth, position, item_id: id };
+    if (item.type === 'course') {
+      const child = demoCourses.find((candidate) => candidate.record.id === item.id);
+      if (!child) return [];
+      return [
+        {
+          ...EMPTY_ROW,
+          ...base,
+          item_type: 'course',
+          title: child.record.title,
+          description: child.record.short_description,
+        },
+        ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
+      ];
+    }
+    if (item.type === 'group') {
+      const child = demoGroups.find((candidate) => candidate.id === item.id);
+      if (!child) return [];
+      return [
+        {
+          ...EMPTY_ROW,
+          ...base,
+          item_type: 'section',
+          title: child.title,
+          description: child.description,
+          level: child.level,
+        },
+        ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
+      ];
+    }
+    if (item.type === 'test') {
+      const test = tests.find((candidate) => candidate.id === item.testId);
+      if (!test || (!test.is_published && !includeDrafts)) return [];
+      return [
+        {
+          ...EMPTY_ROW,
+          ...base,
+          item_type: 'test',
+          title: test.title,
+          description: test.description,
+          test_duration_minutes: test.duration_minutes,
+          test_starts_at: test.starts_at,
+          test_ends_at: test.ends_at,
+        },
+      ];
+    }
+    const { lesson } = item;
+    return [
+      {
+        ...EMPTY_ROW,
+        ...base,
+        item_type: 'lesson',
+        title: lesson.title,
+        lesson_kind: lesson.kind,
+        ...(lesson.kind === 'video'
+          ? {
+              youtube_video_id: lesson.youtubeVideoId,
+              duration_seconds: lesson.durationSeconds,
+              thumbnail_url: lesson.thumbnailUrl,
+              notes_id: lesson.notes?.id ?? null,
+              notes_title: lesson.notes?.title ?? null,
+              notes_pdf_path: lesson.notes ? 'sample.pdf' : null,
+              notes_size_bytes: lesson.notes?.sizeBytes ?? null,
+            }
+          : { pdf_path: 'sample.pdf', pdf_size_bytes: lesson.sizeBytes }),
+      },
+    ];
+  });
+}
+
+// Demo PDFs all open the same public sample file.
+const DEMO_URLS = { mediaUrl: (stored: string) => stored, notesUrl: () => SAMPLE_PDF };
+
+export function toDetail(
+  demo: DemoCourse,
+  tests: readonly DemoTestRecord[],
+  includeDrafts: boolean,
+): CourseDetail {
+  return toCourseDetail(demo.record, treeRows(demo.items, tests, includeDrafts), DEMO_URLS);
+}
+
+/** What the public website may show of a course: titles only, as `public_course_tree` returns. */
+export function outlineOf(demo: DemoCourse, tests: readonly DemoTestRecord[]): CourseOutline {
+  const rows: PublicTreeRow[] = treeRows(demo.items, tests, false).map((row) => ({
+    key: row.key,
+    parent_key: row.parent_key,
+    depth: row.depth,
+    position: row.position,
+    item_type: row.item_type,
+    title: row.title,
+    level: row.level,
+    lesson_kind: row.lesson_kind,
+    duration_seconds: row.duration_seconds,
+    has_notes: row.notes_id !== null,
+    test_duration_minutes: row.test_duration_minutes,
+  }));
+  return toCourseOutline(rows);
 }

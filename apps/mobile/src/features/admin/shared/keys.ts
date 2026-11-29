@@ -9,6 +9,9 @@ export const adminKeys = {
   course: (courseId: string) => ['admin', 'course', courseId] as const,
   section: (sectionId: string) => ['admin', 'section', sectionId] as const,
   sections: ['admin', 'sections'] as const,
+  /** What a course or a unit, lesson or chapter holds. */
+  content: (parentType: 'course' | 'section', parentId: string) =>
+    ['admin', 'content', parentType, parentId] as const,
   lessons: ['admin', 'lessons'] as const,
   tests: ['admin', 'tests'] as const,
   test: (testId: string) => ['admin', 'test', testId] as const,

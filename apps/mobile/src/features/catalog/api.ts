@@ -1,12 +1,10 @@
 import {
   IMAGE_WIDTHS,
-  notesLessonIds,
   toCourseDetail,
   toCourseSummary,
+  type ContentTreeRow,
   type CourseDetail,
   type CourseSummary,
-  type CourseTreeRow,
-  type LessonRow,
 } from '@mcc/shared';
 
 import { run } from '@/lib/data';
@@ -30,28 +28,19 @@ export async function fetchCourses(
 }
 
 /**
- * A course with its units and lessons, in two round trips: the tree, then the notes PDFs its
- * videos point to (a self-reference PostgREST cannot embed in the same request).
+ * A course with everything in it, to any depth: the course row and its tree (`course_tree`,
+ * one row per place, with each video's notes) side by side. Row-level security leaves out what
+ * the viewer may not see.
  */
 export async function fetchCourseDetail(courseId: string): Promise<CourseDetail> {
   const db = supabase();
-  const tree = (await run(
-    db
-      .from('courses')
-      .select(
-        `${COURSE_FIELDS}, about_points,
-         course_sections(position, sections(id, title, description,
-           section_lessons(position, lessons(${LESSON_FIELDS}))))`,
-      )
-      .eq('id', courseId)
-      .single(),
-  )) as unknown as CourseTreeRow; // nested embed: shape asserted here, mapped and unit-tested in @mcc/shared
-
-  const ids = notesLessonIds(tree);
-  const notes: LessonRow[] = ids.length
-    ? await run(db.from('lessons').select(LESSON_FIELDS).in('id', ids))
-    : [];
-  return toCourseDetail(tree, new Map(notes.map((row) => [row.id, row])), fileUrls());
+  const [course, tree] = await Promise.all([
+    run(db.from('courses').select(`${COURSE_FIELDS}, about_points`).eq('id', courseId).single()),
+    run(db.rpc('course_tree', { p_course_id: courseId })),
+  ]);
+  // The generated types call every column of a function's result non-null; ContentTreeRow says
+  // which can be null, and the mapper (unit-tested in @mcc/shared) handles them.
+  return toCourseDetail(course, tree as unknown as ContentTreeRow[], fileUrls());
 }
 
 export interface Banner {

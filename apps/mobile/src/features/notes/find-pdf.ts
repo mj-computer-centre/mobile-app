@@ -1,10 +1,6 @@
-import { lessonsInOrder, type CourseDetail, type PdfLesson } from '@mcc/shared';
+import { notesIn, type CourseDetail, type PdfLesson } from '@mcc/shared';
 
-/** A PDF in a course, whether it is a unit's notes or the notes attached to a video. */
+/** A PDF anywhere in a course: notes on their own, or the notes attached to a video. */
 export function findPdf(course: CourseDetail, lessonId: string): PdfLesson | null {
-  for (const { lesson } of lessonsInOrder(course)) {
-    if (lesson.kind === 'pdf' && lesson.id === lessonId) return lesson;
-    if (lesson.kind === 'video' && lesson.notes?.id === lessonId) return lesson.notes;
-  }
-  return null;
+  return notesIn(course.contents).find((note) => note.pdf.id === lessonId)?.pdf ?? null;
 }

@@ -11,7 +11,7 @@ export default function ManageLayout() {
     <Stack screenOptions={{ ...header, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="course/new" options={{ title: 'New course' }} />
       <Stack.Screen name="course/[courseId]" options={{ title: 'Edit course' }} />
-      <Stack.Screen name="section/[sectionId]" options={{ title: 'Edit unit' }} />
+      <Stack.Screen name="section/[sectionId]" options={{ title: 'Edit' }} />
       <Stack.Screen name="library" options={{ title: 'Library' }} />
       <Stack.Screen name="tests" options={{ title: 'Tests' }} />
       <Stack.Screen name="test/new" options={{ title: 'New test' }} />

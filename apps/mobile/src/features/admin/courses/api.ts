@@ -4,7 +4,6 @@ import {
   courseImageResponseSchema,
   type CourseFormValues,
   type CourseImageRequest,
-  type SectionFormValues,
   type TableRow,
 } from '@mcc/shared';
 
@@ -123,36 +122,4 @@ export async function saveCourseOrder(courseIds: string[]): Promise<void> {
       runVoid(db.from('courses').update({ sort_order: index }).eq('id', id)),
     ),
   );
-}
-
-export async function attachSection(courseId: string, sectionId: string): Promise<void> {
-  await run(supabase().rpc('attach_section', { p_course_id: courseId, p_section_id: sectionId }));
-}
-
-export async function detachSection(courseId: string, sectionId: string): Promise<void> {
-  await runVoid(
-    supabase().rpc('detach_section', { p_course_id: courseId, p_section_id: sectionId }),
-  );
-}
-
-export async function reorderSections(courseId: string, sectionIds: string[]): Promise<void> {
-  await runVoid(
-    supabase().rpc('reorder_course_sections', { p_course_id: courseId, p_section_ids: sectionIds }),
-  );
-}
-
-/** Creates a new unit and adds it at the end of the course. Returns the unit's id. */
-export async function createSectionInCourse(
-  courseId: string,
-  values: SectionFormValues,
-): Promise<string> {
-  const section = await run(
-    supabase()
-      .from('sections')
-      .insert({ title: values.title.trim(), description: values.description.trim() })
-      .select('id')
-      .single(),
-  );
-  await attachSection(courseId, section.id);
-  return section.id;
 }

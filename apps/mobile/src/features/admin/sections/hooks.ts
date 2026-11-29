@@ -1,15 +1,13 @@
-import type { SectionFormValues } from '@mcc/shared';
+import type { GroupLevel, SectionFormValues } from '@mcc/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { adminKeys, useRefreshContent } from '../shared/keys';
 import {
-  attachLessons,
+  createLibraryGroup,
   deleteSection,
-  detachLesson,
   fetchLibrarySections,
   fetchSectionDetail,
-  reorderLessons,
-  setVideoNotes,
+  setSectionLevel,
   updateSection,
 } from './api';
 
@@ -32,31 +30,24 @@ export function useUpdateSection(sectionId: string) {
   });
 }
 
+export function useSetSectionLevel(sectionId: string) {
+  const refresh = useRefreshContent();
+  return useMutation({
+    mutationFn: (level: GroupLevel) => setSectionLevel(sectionId, level),
+    onSuccess: refresh,
+  });
+}
+
+export function useCreateLibraryGroup() {
+  const refresh = useRefreshContent();
+  return useMutation({
+    mutationFn: ({ level, title }: { level: GroupLevel; title: string }) =>
+      createLibraryGroup(level, title),
+    onSuccess: refresh,
+  });
+}
+
 export function useDeleteSection() {
   const refresh = useRefreshContent();
   return useMutation({ mutationFn: deleteSection, onSuccess: refresh });
-}
-
-/** Lesson membership of one unit, plus topic-wise notes on its videos. */
-export function useSectionLessons(sectionId: string) {
-  const refresh = useRefreshContent();
-  return {
-    attach: useMutation({
-      mutationFn: (lessonIds: string[]) => attachLessons(sectionId, lessonIds),
-      onSuccess: refresh,
-    }),
-    detach: useMutation({
-      mutationFn: (lessonId: string) => detachLesson(sectionId, lessonId),
-      onSuccess: refresh,
-    }),
-    reorder: useMutation({
-      mutationFn: (lessonIds: string[]) => reorderLessons(sectionId, lessonIds),
-      onSuccess: refresh,
-    }),
-    setNotes: useMutation({
-      mutationFn: ({ videoId, notesId }: { videoId: string; notesId: string | null }) =>
-        setVideoNotes(videoId, notesId),
-      onSuccess: refresh,
-    }),
-  };
 }

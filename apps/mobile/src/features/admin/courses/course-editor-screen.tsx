@@ -1,14 +1,14 @@
-import { courseRowToForm, toAppError } from '@mcc/shared';
+import { courseRowToForm, IMAGE_WIDTHS, toAppError } from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 
-import { useCourseDetail } from '@/features/catalog';
+import { fileUrls } from '@/lib/file-urls';
 import { confirmAction, showMessage } from '@/lib/platform/confirm';
 import { routes } from '@/lib/routes';
 import { Button, ErrorState, LoadingState, Screen } from '@/ui';
 
+import { ContentEditor } from '../content/components/content-editor';
 import { AdminSection } from '../shared/admin-section';
 import { CourseDetailsForm } from './components/course-details-form';
-import { CourseUnitsEditor } from './components/course-units-editor';
 import { CoverPicker } from './components/cover-picker';
 import {
   useClearCourseImage,
@@ -20,18 +20,18 @@ import {
 
 export function CourseEditorScreen({ courseId }: { courseId: string }) {
   const record = useCourseRecord(courseId);
-  const detail = useCourseDetail(courseId);
   const update = useUpdateCourse(courseId);
   const replaceImage = useReplaceCourseImage(record.data);
   const clearImage = useClearCourseImage(record.data);
   const remove = useDeleteCourse();
 
-  if (record.isPending || detail.isPending) return <LoadingState />;
+  if (record.isPending) return <LoadingState />;
   if (record.isError)
     return <ErrorState error={record.error} onRetry={() => void record.refetch()} />;
-  if (detail.isError)
-    return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
   const course = record.data;
+  const imageUrl = course.thumbnail_path
+    ? fileUrls().mediaUrl(course.thumbnail_path, IMAGE_WIDTHS.cover)
+    : null;
 
   const confirmRemovePicture = async () => {
     const ok = await confirmAction({
@@ -49,7 +49,8 @@ export function CourseEditorScreen({ courseId }: { courseId: string }) {
   const confirmDelete = async () => {
     const ok = await confirmAction({
       title: `Delete ${course.title}?`,
-      message: 'Students will no longer see it. Its units and lessons stay in the library.',
+      message:
+        'Students will no longer see it. What it holds stays in the library and in other courses.',
       confirmLabel: 'Delete course',
       destructive: true,
     });
@@ -71,7 +72,7 @@ export function CourseEditorScreen({ courseId }: { courseId: string }) {
           title={course.title}
           description={course.short_description}
           // While a new picture is being stored, it is already shown.
-          imageUri={replaceImage.variables?.uri ?? detail.data.imageUrl}
+          imageUri={replaceImage.variables?.uri ?? imageUrl}
           busy={replaceImage.isPending || clearImage.isPending}
           onPick={(picture) =>
             replaceImage.mutate(picture, {
@@ -98,10 +99,10 @@ export function CourseEditorScreen({ courseId }: { courseId: string }) {
       </AdminSection>
 
       <AdminSection
-        title="Units"
-        description="Each unit holds videos and PDFs. Units can be shared between courses."
+        title="What this course holds"
+        description="In the order students see it: other courses, units, lessons, chapters, videos, PDFs and tests. Everything can be shared with other courses."
         bare>
-        <CourseUnitsEditor courseId={courseId} units={detail.data.units} />
+        <ContentEditor parent={{ type: 'course', id: courseId, title: course.title }} />
       </AdminSection>
 
       <Button

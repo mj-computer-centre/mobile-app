@@ -1,21 +1,26 @@
-import { findLessonContext, formatDuration, type Lesson } from '@mcc/shared';
+import {
+  findLessonContext,
+  formatDuration,
+  lessonsInOrder,
+  parentKeyOf,
+  type VideoLesson,
+} from '@mcc/shared';
 import { Redirect, router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { useCourseDetail, LessonRow } from '@/features/catalog';
+import { Breadcrumbs, contentRows, useCourseDetail, useTestLookup } from '@/features/catalog';
 import { routes } from '@/lib/routes';
 import {
   AppText,
   Button,
-  Divider,
   EmptyState,
   ErrorState,
+  ListGroup,
   LoadingState,
   radius,
   Screen,
   spacing,
   useLayout,
-  useTheme,
 } from '@/ui';
 
 import { LessonPlayer } from '../lesson-player';
@@ -23,19 +28,20 @@ import { LessonPlayer } from '../lesson-player';
 export interface LessonScreenProps {
   courseId: string;
   lessonId: string;
-  sectionId?: string;
+  /** The key of the place it was opened from, when the video sits in several. */
+  from?: string;
 }
 
-export function LessonScreen({ courseId, lessonId, sectionId }: LessonScreenProps) {
+export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
   const course = useCourseDetail(courseId);
+  const tests = useTestLookup();
   const { isWide } = useLayout();
-  const { colors } = useTheme();
 
   if (course.isPending) return <LoadingState />;
   if (course.isError)
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
 
-  const context = findLessonContext(course.data, lessonId, sectionId);
+  const context = findLessonContext(course.data, lessonId, from);
   if (!context) {
     return (
       <EmptyState
@@ -51,17 +57,15 @@ export function LessonScreen({ courseId, lessonId, sectionId }: LessonScreenProp
   }
   if (context.lesson.kind === 'pdf') return <Redirect href={routes.notes(courseId, lessonId)} />;
 
-  const { lesson, unit, nextVideo } = context;
+  const { lesson, parent, siblings, trail, nextVideo } = context;
   const notes = lesson.notes;
-  const playNext = nextVideo
-    ? () => router.replace(routes.lesson(courseId, nextVideo.id))
+  const placeName = parent ? parent.label : course.data.title;
+  const nextFrom = nextVideo
+    ? nextParentKey(course.data.contents, lesson, parent?.key, nextVideo)
     : undefined;
-  const open = (item: Lesson) =>
-    router.replace(
-      item.kind === 'video'
-        ? routes.lesson(courseId, item.id, unit.sectionId)
-        : routes.notes(courseId, item.id),
-    );
+  const playNext = nextVideo
+    ? () => router.replace(routes.lesson(courseId, nextVideo.id, nextFrom))
+    : undefined;
 
   const player = (
     <LessonPlayer
@@ -97,11 +101,12 @@ export function LessonScreen({ courseId, lessonId, sectionId }: LessonScreenProp
         <AppText variant="title" accessibilityRole="header">
           {lesson.title}
         </AppText>
-        <AppText variant="caption" color="textMuted">
-          {[unit.label, lesson.durationSeconds ? formatDuration(lesson.durationSeconds) : null]
-            .filter(Boolean)
-            .join(' · ')}
-        </AppText>
+        <Breadcrumbs courseId={courseId} courseTitle={course.data.title} trail={trail} />
+        {lesson.durationSeconds ? (
+          <AppText variant="caption" color="textMuted">
+            {formatDuration(lesson.durationSeconds)}
+          </AppText>
+        ) : null}
       </View>
       {playNext || notes ? (
         <View style={styles.actions}>
@@ -121,25 +126,27 @@ export function LessonScreen({ courseId, lessonId, sectionId }: LessonScreenProp
       ) : null}
     </View>
   );
+  // What sits beside the video: the other videos and notes, tests, and smaller groups.
   const playlist = (
     <View style={styles.playlist}>
       <AppText variant="heading" accessibilityRole="header">
-        {unit.label}
+        {`In ${placeName}`}
       </AppText>
-      <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {unit.lessons.map((item, index) => (
-          <View key={item.id}>
-            {index > 0 ? <Divider inset={0} /> : null}
-            <LessonRow lesson={item} active={item.id === lesson.id} onPress={() => open(item)} />
-          </View>
-        ))}
-      </View>
+      <ListGroup>
+        {contentRows(siblings, {
+          courseId,
+          parentKey: parent?.key,
+          tests,
+          activeLessonId: lesson.id,
+          replaceOnOpen: true,
+        })}
+      </ListGroup>
     </View>
   );
 
   return (
     <Screen edges={[]} padded={isWide} width="wide">
-      <Stack.Screen options={{ title: unit.label }} />
+      <Stack.Screen options={{ title: placeName }} />
       {isWide ? (
         <View style={styles.columns}>
           <View style={styles.main}>
@@ -170,9 +177,23 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   action: { flexGrow: 1, flexBasis: 150 },
   playlist: { gap: spacing.md },
-  list: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxl },
   main: { flex: 3, minWidth: 0, gap: spacing.xl },
   side: { flex: 2, minWidth: 0, maxWidth: 420 },
   rounded: { borderRadius: radius.lg, overflow: 'hidden' },
 });
+
+/** Where the next video sits, so its page lists what is beside it. */
+function nextParentKey(
+  contents: Parameters<typeof lessonsInOrder>[0],
+  current: { id: string },
+  currentParentKey: string | undefined,
+  next: VideoLesson,
+): string | undefined {
+  const ordered = lessonsInOrder(contents);
+  const here = ordered.findIndex(
+    (entry) => entry.item.id === current.id && parentKeyOf(entry.trail) === currentParentKey,
+  );
+  const after = ordered.slice(here + 1).find((entry) => entry.item.id === next.id);
+  return after ? parentKeyOf(after.trail) : undefined;
+}

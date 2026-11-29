@@ -13,22 +13,26 @@ function describe(lesson: Lesson): string {
 
 type RowState = PressableStateCallbackType & { hovered?: boolean };
 
-/** One lesson in a unit: a video with its thumbnail and length, or a PDF. */
+/** One video, with its thumbnail and length, or one PDF. */
 export function LessonRow({
   lesson,
   onPress,
   active,
+  caption,
 }: {
   lesson: Lesson;
   onPress: () => void;
   /** The lesson playing now, in the list under the player. */
   active?: boolean;
+  /** Replaces the line under the title ("With the video “Mail merge”"). */
+  caption?: string | undefined;
 }) {
   const { colors } = useTheme();
+  const line = caption ?? describe(lesson);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${lesson.title}, ${describe(lesson)}${active ? ', playing now' : ''}`}
+      accessibilityLabel={`${lesson.title}, ${line}${active ? ', playing now' : ''}`}
       accessibilityHint={lesson.kind === 'video' ? 'Plays the video' : 'Opens the notes'}
       accessibilityState={{ selected: Boolean(active) }}
       onPress={onPress}
@@ -55,7 +59,7 @@ export function LessonRow({
           {lesson.title}
         </AppText>
         <AppText variant="caption" color="textMuted" numberOfLines={1}>
-          {describe(lesson)}
+          {line}
         </AppText>
         {active ? <Badge label="Playing now" tone="primary" icon="play" /> : null}
       </View>

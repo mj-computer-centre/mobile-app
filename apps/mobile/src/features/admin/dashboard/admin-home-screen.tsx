@@ -46,7 +46,7 @@ export function AdminHomeScreen() {
   const coursesSection = (
     <AdminSection
       title="Courses"
-      description="Open a course to edit its details and units. The arrows change the order students see."
+      description="Open a course to edit its details and what it holds. The arrows change the order students see."
       bare>
       {courses.isPending ? (
         <SkeletonRows />
@@ -100,7 +100,7 @@ export function AdminHomeScreen() {
         <ManageRow
           icon="bookshelf"
           title="Library"
-          subtitle="Every unit, video and PDF"
+          subtitle="Every unit, lesson, chapter, video and PDF"
           onPress={() => router.push(routes.admin.library)}
         />
         <ManageRow

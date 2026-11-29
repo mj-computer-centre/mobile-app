@@ -89,6 +89,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       </Stack.Protected>
 
       <Stack.Protected guard={ready} redirectTo={signInFirst}>
+        <Stack.Screen name="part/[courseId]" options={{ title: 'Course' }} />
         <Stack.Screen name="lesson/[lessonId]" options={{ title: 'Lesson' }} />
         <Stack.Screen name="notes/[lessonId]" options={{ title: 'Notes' }} />
         <Stack.Screen name="test/[testId]/index" options={{ title: 'Test' }} />

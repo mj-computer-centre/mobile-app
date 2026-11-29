@@ -1,4 +1,4 @@
-import { toAppError } from '@mcc/shared';
+import { GROUP_LEVELS, LEVEL_NAMES, toAppError, type GroupLevel } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { confirmAction, showMessage } from '@/lib/platform/confirm';
 import { routes } from '@/lib/routes';
 import {
+  Button,
   EmptyState,
   ErrorState,
   IconButton,
@@ -19,16 +20,24 @@ import {
   type Segment,
 } from '@/ui';
 
+import { LEVEL_ICONS } from '../content/components/content-entry-row';
 import type { LibraryLesson } from '../lessons/api';
 import { useDeleteLesson, useLibraryLessons } from '../lessons/hooks';
 import { useDeleteSection, useLibrarySections } from '../sections/hooks';
+import { NewGroupSheet } from './new-group-sheet';
 import { RenameLessonSheet } from './rename-lesson-sheet';
 
-type Tab = 'units' | 'lessons';
+type Tab = 'groups' | 'lessons';
+type LevelFilter = 'all' | GroupLevel;
 
 const TABS: readonly Segment<Tab>[] = [
-  { value: 'units', label: 'Units' },
+  { value: 'groups', label: 'Units and more' },
   { value: 'lessons', label: 'Videos and PDFs' },
+];
+
+const LEVEL_FILTERS: readonly Segment<LevelFilter>[] = [
+  { value: 'all', label: 'All' },
+  ...GROUP_LEVELS.map((level) => ({ value: level, label: `${LEVEL_NAMES[level]}s` })),
 ];
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -36,7 +45,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 function lessonSubtitle(lesson: LibraryLesson): string {
   return [
     lesson.kind === 'video' ? 'Video' : 'PDF',
-    lesson.sectionCount ? `in ${plural(lesson.sectionCount, 'unit')}` : 'not in any unit',
+    lesson.sectionCount ? `used in ${plural(lesson.sectionCount, 'place')}` : 'not used yet',
     lesson.attachedToVideoCount
       ? `notes for ${plural(lesson.attachedToVideoCount, 'video')}`
       : null,
@@ -46,7 +55,9 @@ function lessonSubtitle(lesson: LibraryLesson): string {
 }
 
 export function LibraryScreen() {
-  const [tab, setTab] = useState<Tab>('units');
+  const [tab, setTab] = useState<Tab>('groups');
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
+  const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState('');
   const [renaming, setRenaming] = useState<LibraryLesson | null>(null);
   const sections = useLibrarySections();
@@ -55,13 +66,13 @@ export function LibraryScreen() {
   const deleteLesson = useDeleteLesson();
   const needle = search.trim().toLowerCase();
 
-  const confirmDeleteSection = async (id: string, title: string, courseCount: number) => {
+  const confirmDeleteSection = async (id: string, title: string, placeCount: number) => {
     const ok = await confirmAction({
       title: `Delete ${title}?`,
       message:
-        courseCount > 0
-          ? `It is in ${plural(courseCount, 'course')} and will disappear from them.`
-          : 'It is not in any course.',
+        placeCount > 0
+          ? `It is used in ${plural(placeCount, 'place')} and will disappear from them. What it holds stays in the library.`
+          : 'It is not used anywhere. What it holds stays in the library.',
       confirmLabel: 'Delete',
       destructive: true,
     });
@@ -88,9 +99,11 @@ export function LibraryScreen() {
       });
   };
 
-  const active = tab === 'units' ? sections : lessons;
+  const active = tab === 'groups' ? sections : lessons;
   const matches = (title: string) => !needle || title.toLowerCase().includes(needle);
-  const units = (sections.data ?? []).filter((section) => matches(section.title));
+  const groups = (sections.data ?? []).filter(
+    (section) => matches(section.title) && (levelFilter === 'all' || section.level === levelFilter),
+  );
   const items = (lessons.data ?? []).filter((lesson) => matches(lesson.title));
 
   return (
@@ -101,41 +114,59 @@ export function LibraryScreen() {
         value={tab}
         onChange={setTab}
       />
+      {tab === 'groups' ? (
+        <>
+          <SegmentedControl
+            accessibilityLabel="Which level"
+            segments={LEVEL_FILTERS}
+            value={levelFilter}
+            onChange={setLevelFilter}
+          />
+          <Button
+            label="New unit, lesson or chapter"
+            icon="plus"
+            variant="secondary"
+            onPress={() => setCreating(true)}
+          />
+        </>
+      ) : null}
       <TextField label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />
 
       {active.isPending ? (
         <SkeletonRows count={5} />
       ) : active.isError ? (
         <ErrorState error={active.error} onRetry={() => void active.refetch()} />
-      ) : tab === 'units' ? (
-        units.length === 0 ? (
+      ) : tab === 'groups' ? (
+        groups.length === 0 ? (
           <EmptyState
             icon="view-list-outline"
-            title={needle ? 'No unit matches' : 'No units yet'}
+            title={needle || levelFilter !== 'all' ? 'Nothing matches' : 'Nothing here yet'}
             message={
-              needle ? undefined : 'Units are made inside a course: open a course and add one.'
+              needle || levelFilter !== 'all'
+                ? undefined
+                : 'Units, lessons and chapters are made inside a course, or here with the button above.'
             }
           />
         ) : (
           <ListGroup>
-            {units.map((unit) => (
+            {groups.map((group) => (
               <ListRow
-                key={unit.id}
-                title={unit.title}
-                subtitle={
-                  unit.courseCount
-                    ? `In ${plural(unit.courseCount, 'course')}`
-                    : 'Not in any course'
-                }
-                leading={<IconChip name="view-list-outline" tone="neutral" size={40} />}
-                onPress={() => router.push(routes.admin.section(unit.id))}
-                accessibilityHint="Opens the unit to edit its lessons"
+                key={group.id}
+                title={group.title}
+                subtitle={`${LEVEL_NAMES[group.level]} · ${
+                  group.placeCount ? `used in ${plural(group.placeCount, 'place')}` : 'not used yet'
+                }`}
+                leading={<IconChip name={LEVEL_ICONS[group.level]} tone="primary" size={40} />}
+                onPress={() => router.push(routes.admin.section(group.id))}
+                accessibilityHint="Opens it to edit what it holds"
                 trailing={
                   <IconButton
                     icon="delete-outline"
-                    label={`Delete ${unit.title}`}
+                    label={`Delete ${group.title}`}
                     color="danger"
-                    onPress={() => void confirmDeleteSection(unit.id, unit.title, unit.courseCount)}
+                    onPress={() =>
+                      void confirmDeleteSection(group.id, group.title, group.placeCount)
+                    }
                   />
                 }
               />
@@ -146,7 +177,7 @@ export function LibraryScreen() {
         <EmptyState
           icon="play-box-multiple-outline"
           title={needle ? 'Nothing matches' : 'No videos or PDFs yet'}
-          message={needle ? undefined : 'They are added inside a unit: open a course, then a unit.'}
+          message={needle ? undefined : 'They are added inside a course, unit, lesson or chapter.'}
         />
       ) : (
         <ListGroup>
@@ -182,6 +213,7 @@ export function LibraryScreen() {
         </ListGroup>
       )}
       <RenameLessonSheet lesson={renaming} onClose={() => setRenaming(null)} />
+      <NewGroupSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );
 }

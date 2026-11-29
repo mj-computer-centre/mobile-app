@@ -42,7 +42,7 @@ const STEPS: { title: string; text: string }[] = [
   },
   {
     title: 'Pick a course',
-    text: 'Every course is split into units, and every unit into short lessons.',
+    text: 'Every course is split into units, lessons and chapters, each with short videos and notes.',
   },
   {
     title: 'Watch, read, take the test',

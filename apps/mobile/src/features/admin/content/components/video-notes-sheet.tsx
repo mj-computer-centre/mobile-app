@@ -7,17 +7,19 @@ import { Button, Notice, Sheet } from '@/ui';
 import { useCreatePdfLesson, useLibraryLessons } from '../../lessons/hooks';
 import { ErrorNotice } from '../../shared/error-notice';
 import { PickFromListModal } from '../../shared/pick-from-list-modal';
-import { useSectionLessons } from '../hooks';
+import { useSetVideoNotes } from '../hooks';
 
 export interface VideoNotesSheetProps {
-  sectionId: string;
   video: VideoLesson | null;
   onClose: () => void;
 }
 
-/** Topic-wise notes for one video: upload a new PDF, reuse one from the library, or remove it. */
-export function VideoNotesSheet({ sectionId, video, onClose }: VideoNotesSheetProps) {
-  const { setNotes } = useSectionLessons(sectionId);
+/**
+ * Topic-wise notes for one video: upload a new PDF, reuse one from the library, or remove it.
+ * The notes belong to the video, so they show wherever the video is used.
+ */
+export function VideoNotesSheet({ video, onClose }: VideoNotesSheetProps) {
+  const setNotes = useSetVideoNotes();
   const create = useCreatePdfLesson();
   const library = useLibraryLessons();
   const [choosing, setChoosing] = useState(false);

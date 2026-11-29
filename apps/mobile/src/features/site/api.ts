@@ -1,10 +1,10 @@
 import {
-  groupCourseOutline,
+  toCourseOutline,
   toCourseSummary,
   toPublicTest,
   type CourseOutline,
-  type CourseOutlineRow,
   type CourseSummary,
+  type PublicTreeRow,
   type PublicTest,
   type PublicTestRow,
   type SiteStats,
@@ -16,7 +16,8 @@ import { fileUrls } from '@/lib/file-urls';
 import { supabase } from '@/lib/supabase';
 
 // Everything here works without signing in: the `public_*` database functions return only
-// titles and counts (supabase/migrations/20261128000400_public_site.sql).
+// titles and counts (supabase/migrations/20261128000400_public_site.sql and
+// 20261129000200_content_tree_access.sql).
 
 /** What students can open today. Real counts; the website never shows invented numbers. */
 export async function fetchSiteStats(): Promise<SiteStats> {
@@ -36,12 +37,12 @@ export async function fetchUpcomingTests(): Promise<PublicTest[]> {
   return rows.map(toPublicTest);
 }
 
-/** Unit and lesson titles of a published course. */
+/** The titles of everything in a published course, at every depth. Nothing that plays. */
 export async function fetchCourseOutline(courseId: string): Promise<CourseOutline> {
   const rows = (await run(
-    supabase().rpc('public_course_outline', { p_course_id: courseId }),
-  )) as unknown as CourseOutlineRow[];
-  return groupCourseOutline(rows);
+    supabase().rpc('public_course_tree', { p_course_id: courseId }),
+  )) as unknown as PublicTreeRow[];
+  return toCourseOutline(rows);
 }
 
 export interface PublicCourse extends CourseSummary {

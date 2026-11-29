@@ -1,4 +1,5 @@
-// The admin panel: staff manage courses, units, lessons, banners, contact details and staff.
+// The admin panel: staff manage courses and what they hold (units, lessons, chapters, videos,
+// PDFs, tests), banners, contact details and staff.
 // The same screens run inside the app (Admin tab) and on the admin website.
 export { AdminHomeScreen } from './dashboard/admin-home-screen';
 export { CourseEditorScreen } from './courses/course-editor-screen';
@@ -19,6 +20,7 @@ export { TestsAdminScreen } from './tests/tests-admin-screen';
 export { adminKeys } from './shared/keys';
 export type { CourseRecord } from './courses/api';
 export type { SectionDetail, LibrarySection } from './sections/api';
+export type { ContentEntry } from './content/api';
 export type { LibraryLesson } from './lessons/api';
 export type { DashboardStats, StaffMember, Student } from './people/api';
 export type { AdminBanner } from './home-content/api';

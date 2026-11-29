@@ -15,10 +15,14 @@ export const routes = {
   privacy: '/privacy' as Href,
   deleteAccountInfo: '/delete-account' as Href,
   course: (courseId: string) => ({ pathname: '/course/[courseId]', params: { courseId } }) as Href,
-  lesson: (courseId: string, lessonId: string, sectionId?: string) =>
+  /** A unit, lesson or chapter (or a course inside the course), by its key in the course's tree. */
+  coursePart: (courseId: string, key: string) =>
+    ({ pathname: '/part/[courseId]', params: { courseId, key } }) as Href,
+  /** `from` is the key of the place the lesson was opened from, when it sits in several. */
+  lesson: (courseId: string, lessonId: string, from?: string) =>
     ({
       pathname: '/lesson/[lessonId]',
-      params: { lessonId, courseId, ...(sectionId ? { sectionId } : {}) },
+      params: { lessonId, courseId, ...(from ? { from } : {}) },
     }) as Href,
   notes: (courseId: string, lessonId: string) =>
     ({ pathname: '/notes/[lessonId]', params: { lessonId, courseId } }) as Href,

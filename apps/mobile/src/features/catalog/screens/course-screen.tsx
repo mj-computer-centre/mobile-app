@@ -1,35 +1,25 @@
-import {
-  firstVideo,
-  formatDuration,
-  totalVideoSeconds,
-  type CourseDetail,
-  type Lesson,
-  type Unit,
-} from '@mcc/shared';
+import { firstVideo, lessonsInOrder, parentKeyOf, type CourseDetail } from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { StaffActions } from '@/features/auth';
-import { TestRow, useMyTests, useServerNow } from '@/features/tests';
 import { routes } from '@/lib/routes';
 import {
   AppText,
   Button,
-  EmptyState,
   ErrorState,
   Icon,
-  ListGroup,
   LoadingState,
   Screen,
   SectionHeader,
   spacing,
   useLayout,
-  type IconName,
 } from '@/ui';
 
+import { ContentFacts } from '../components/content-facts';
+import { ContentTabs } from '../components/content-tabs';
 import { CourseCover } from '../components/course-cover';
 import { PriceTag } from '../components/price-tag';
-import { UnitList } from '../components/unit-list';
 import { useCourseDetail } from '../hooks';
 
 export function CourseScreen({ courseId }: { courseId: string }) {
@@ -41,15 +31,13 @@ export function CourseScreen({ courseId }: { courseId: string }) {
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
 
   const detail = course.data;
-  const start = firstVideo(detail);
-
-  const openLesson = (lesson: Lesson, unit: Unit) => {
-    router.push(
-      lesson.kind === 'video'
-        ? routes.lesson(detail.id, lesson.id, unit.sectionId)
-        : routes.notes(detail.id, lesson.id),
-    );
-  };
+  const start = firstVideo(detail.contents);
+  // Where the first video sits, so the player lists what is beside it.
+  const startFrom = start
+    ? parentKeyOf(
+        lessonsInOrder(detail.contents).find((entry) => entry.item.id === start.id)?.trail ?? [],
+      )
+    : undefined;
 
   const heading = (
     <View style={styles.heading}>
@@ -59,7 +47,7 @@ export function CourseScreen({ courseId }: { courseId: string }) {
       {detail.shortDescription ? (
         <AppText color="textMuted">{detail.shortDescription}</AppText>
       ) : null}
-      <CourseFacts detail={detail} />
+      <ContentFacts nodes={detail.contents} durationText={detail.durationText} />
     </View>
   );
   const buy = (
@@ -74,7 +62,7 @@ export function CourseScreen({ courseId }: { courseId: string }) {
           label="Start learning"
           icon="play"
           variant="accent"
-          onPress={() => router.push(routes.lesson(detail.id, start.id))}
+          onPress={() => router.push(routes.lesson(detail.id, start.id, startFrom))}
         />
       ) : null}
     </View>
@@ -95,21 +83,17 @@ export function CourseScreen({ courseId }: { courseId: string }) {
       />
     </StaffActions>
   );
-  const units = (
+  const contents = (
     <View style={styles.section}>
       <SectionHeader
-        title="Units"
-        description={detail.units.length > 0 ? 'Open a unit to see its lessons.' : undefined}
+        title="What’s inside"
+        description={
+          detail.contents.length > 0
+            ? 'Everything in order, only the notes, or only the tests.'
+            : undefined
+        }
       />
-      {detail.units.length === 0 ? (
-        <EmptyState
-          icon="book-open-outline"
-          title="Lessons are being added"
-          message="The centre has not added lessons to this course yet. Check back soon."
-        />
-      ) : (
-        <UnitList units={detail.units} onOpenLesson={openLesson} />
-      )}
+      <ContentTabs courseId={detail.id} nodes={detail.contents} parentKey={undefined} />
     </View>
   );
 
@@ -124,8 +108,7 @@ export function CourseScreen({ courseId }: { courseId: string }) {
         <View style={styles.columns}>
           <View style={styles.main}>
             {heading}
-            <CourseTests courseId={detail.id} />
-            {units}
+            {contents}
           </View>
           <View style={styles.side}>
             <CourseCover title={detail.title} imageUrl={detail.imageUrl} rounded />
@@ -141,45 +124,10 @@ export function CourseScreen({ courseId }: { courseId: string }) {
           {buy}
           {staffKeys}
           <AboutList detail={detail} />
-          <CourseTests courseId={detail.id} />
-          {units}
+          {contents}
         </>
       )}
     </Screen>
-  );
-}
-
-/** Units, videos, notes and total video time at a glance. */
-function CourseFacts({ detail }: { detail: CourseDetail }) {
-  const lessons = detail.units.flatMap((unit) => unit.lessons);
-  const videos = lessons.filter((lesson) => lesson.kind === 'video').length;
-  const pdfs = lessons.length - videos;
-  const seconds = totalVideoSeconds(detail);
-  const facts: { icon: IconName; text: string }[] = [
-    {
-      icon: 'view-list-outline',
-      text: `${detail.units.length} unit${detail.units.length === 1 ? '' : 's'}`,
-    },
-  ];
-  if (videos)
-    facts.push({ icon: 'play-circle-outline', text: `${videos} video${videos === 1 ? '' : 's'}` });
-  if (pdfs) facts.push({ icon: 'file-document-outline', text: `${pdfs} PDF notes` });
-  if (seconds > 0)
-    facts.push({ icon: 'clock-outline', text: `${formatDuration(seconds)} of video` });
-  if (detail.durationText)
-    facts.push({ icon: 'calendar-month-outline', text: `${detail.durationText} course` });
-
-  return (
-    <View style={styles.facts}>
-      {facts.map((fact) => (
-        <View key={fact.text} style={styles.fact}>
-          <Icon name={fact.icon} size={17} color="textMuted" />
-          <AppText variant="caption" color="textMuted">
-            {fact.text}
-          </AppText>
-        </View>
-      ))}
-    </View>
   );
 }
 
@@ -203,33 +151,8 @@ function AboutList({ detail }: { detail: CourseDetail }) {
   );
 }
 
-/** Tests the centre attached to this course, with where each stands for this student. */
-function CourseTests({ courseId }: { courseId: string }) {
-  const tests = useMyTests();
-  const now = useServerNow(tests.data?.clockOffsetMs ?? 0);
-  const mine = tests.data?.tests.filter((test) => test.courseId === courseId) ?? [];
-  if (mine.length === 0) return null;
-  return (
-    <View style={styles.section}>
-      <SectionHeader title="Tests" description="Timed tests for this course." />
-      <ListGroup>
-        {mine.map((test) => (
-          <TestRow
-            key={test.id}
-            test={test}
-            now={now}
-            onPress={() => router.push(routes.test(test.id))}
-          />
-        ))}
-      </ListGroup>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   heading: { gap: spacing.sm },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.xs },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   buy: { gap: spacing.md },
   section: { gap: spacing.md },
   points: { gap: spacing.sm },
