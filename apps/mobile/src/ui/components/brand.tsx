@@ -1,15 +1,31 @@
+import brandMark from '@/assets/images/brand-mark.png';
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../theme';
 import { AppText } from './app-text';
-import { KeyCap } from './key-cap';
 
 export const CENTRE_NAME = 'Mishra Ji Computer Centre';
 export const CENTRE_PLACE = 'Makhdumpur, Jehanabad';
 
-/** The centre's mark: the MJCC key (Mishra Ji Computer Centre), in the Enter key's colour. */
+// The same mark as the app icon, drawn 288 wide (4x the largest use) so it stays sharp.
+/** Height over width: the graduation cap rises above the key. */
+const MARK_RATIO = 392 / 288;
+
+/**
+ * The centre's mark: the marigold MJCC key wearing a graduation cap, with a computer screen on it.
+ * `size` is the key's width; the cap makes the mark a little taller than wide.
+ */
 export function BrandMark({ size = 40 }: { size?: number }) {
-  return <KeyCap legend="MJCC" size={size} tone="accent" accessibilityLabel={CENTRE_NAME} />;
+  return (
+    <Image
+      source={brandMark}
+      style={{ width: size, height: Math.round(size * MARK_RATIO) }}
+      contentFit="contain"
+      accessibilityLabel={CENTRE_NAME}
+      accessible
+    />
+  );
 }
 
 /** The mark with the centre's name beside it. `onHero` for use on the dark brand colour. */

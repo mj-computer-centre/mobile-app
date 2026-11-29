@@ -41,8 +41,9 @@
     </style>
     <!--
       Shown until the app has loaded, which can take a while on a slow connection: the centre's
-      mark (the MJCC key) on the page colour. The app replaces everything inside #root when it
-      starts, and its own loading screen (app-shell/splash-view.tsx) looks the same.
+      mark on the page colour (public/brand-mark.png, a copy of assets/images/brand-mark.png). The
+      app replaces everything inside #root when it starts, and its own loading screen
+      (app-shell/splash-view.tsx) looks the same.
     -->
     <style>
       body {
@@ -54,17 +55,9 @@
         align-items: center;
         justify-content: center;
       }
-      .mcc-key {
+      .mcc-mark {
         width: 64px;
-        height: 58px;
-        border-radius: 16px;
-        background: #ffb61f;
-        box-shadow: 0 6px 0 #d08a00;
-        color: #121640;
-        font:
-          800 18px/58px system-ui,
-          sans-serif;
-        text-align: center;
+        height: 87px;
       }
       .mcc-noscript {
         max-width: 34rem;
@@ -103,7 +96,7 @@
     <!-- The root element for the app. -->
     <div id="root">
       <div class="mcc-loading" role="progressbar" aria-label="Loading">
-        <div class="mcc-key" aria-hidden="true">MJCC</div>
+        <img class="mcc-mark" src="/brand-mark.png" alt="" />
       </div>
     </div>
   </body>

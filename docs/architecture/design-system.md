@@ -11,7 +11,7 @@ Students come to the centre to learn the keyboard, so **the things you press are
 - **Marigold** (`accent`, `gradients.accent`) is the Enter key: the one action a screen most wants taken.
 - The page is a cool paper white (`background`); dark mode is a deep ink night. Both sets live side by side in `theme.ts`.
 
-The centre has not supplied a logo or colours yet (backlog OPS-07). Until it does, the mark is the **MJCC key** (`BrandMark`). To rebrand: change the palette in `theme.ts`, `BRAND_INK` in `app.config.ts` and the colours in `public/index.html`, and replace the pictures in `apps/mobile/assets/images` (icon, adaptive icon layers, splash mark, favicon).
+The mark (chosen by the owner, November 2026) is the marigold **MJCC key wearing a graduation cap, with a computer screen on it** that shows MJCC. It is one drawing, rendered to every picture in `apps/mobile/assets/images`: the icon, the adaptive icon layers (and the one-colour themed icon), the splash mark, the favicon, and `brand-mark.png`, which `BrandMark` shows in the app and on the website (a copy in `public/` is the website's loading mark). `BrandMark`'s `size` is the key's width; the cap makes it about 1.36 times as tall. To rebrand: change the palette in `theme.ts`, `BRAND_INK` in `app.config.ts` and the colours in `public/index.html`, and replace those pictures at the same sizes.
 
 ## Rules
 
