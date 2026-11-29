@@ -14,3 +14,4 @@ export type DbEnum<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'
 
 export type StaffRole = DbEnum<'staff_role'>;
 export type LessonKind = DbEnum<'lesson_kind'>;
+export type GroupLevel = DbEnum<'section_level'>;

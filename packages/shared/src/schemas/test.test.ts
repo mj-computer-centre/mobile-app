@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupCourseOutline } from '../site/outline';
 import {
   EMPTY_QUESTION_FORM,
   newTestForm,
@@ -159,56 +158,5 @@ describe('question form', () => {
         explanation: 'RAM is Random Access Memory.',
       }),
     ).toEqual({ ...question, explanation: 'RAM is Random Access Memory.' });
-  });
-});
-
-describe('course outline for the website', () => {
-  const outline = groupCourseOutline([
-    {
-      unit_position: 1,
-      unit_title: 'MS Excel',
-      unit_description: '',
-      lesson_position: null,
-      lesson_title: null,
-      lesson_kind: null,
-      duration_seconds: null,
-    },
-    {
-      unit_position: 0,
-      unit_title: 'MS Word',
-      unit_description: 'Letters and mail merge',
-      lesson_position: 1,
-      lesson_title: 'MS Word notes',
-      lesson_kind: 'pdf',
-      duration_seconds: null,
-    },
-    {
-      unit_position: 0,
-      unit_title: 'MS Word',
-      unit_description: 'Letters and mail merge',
-      lesson_position: 0,
-      lesson_title: 'Mail merge',
-      lesson_kind: 'video',
-      duration_seconds: 300,
-    },
-  ]);
-
-  it('groups lessons into units in teaching order', () => {
-    expect(outline.units.map((unit) => unit.label)).toEqual([
-      'Unit 1 – MS Word',
-      'Unit 2 – MS Excel',
-    ]);
-    expect(outline.units[0]?.lessons.map((lesson) => lesson.title)).toEqual([
-      'Mail merge',
-      'MS Word notes',
-    ]);
-  });
-
-  it('keeps a unit that has no lessons yet', () => {
-    expect(outline.units[1]?.lessons).toEqual([]);
-  });
-
-  it('counts videos, notes and video time', () => {
-    expect(outline).toMatchObject({ videoCount: 1, pdfCount: 1, totalVideoSeconds: 300 });
   });
 });

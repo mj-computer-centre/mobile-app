@@ -1,4 +1,5 @@
 /** What screens work with. Repositories map database rows into these (see mappers.ts). */
+import type { GroupLevel } from '../db';
 
 export interface CourseSummary {
   id: string;
@@ -32,28 +33,83 @@ export interface VideoLesson {
   notes: PdfLesson | null;
 }
 
+/** A video or a PDF: what the student actually opens. */
 export type Lesson = VideoLesson | PdfLesson;
 
-/** A section as it appears inside one course. The same section can be a unit of many courses. */
-export interface Unit {
-  sectionId: string;
+/** A test placed somewhere in a course. Its status for the student comes from `my_tests`. */
+export interface TestStub {
+  id: string;
+  title: string;
+  durationMinutes: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+/**
+ * One place in a course's tree. `key` is unique within the course (a group used twice gets two
+ * keys); `parentKey` is null for what sits straight in the course.
+ */
+interface NodeBase {
+  key: string;
+  parentKey: string | null;
+  position: number;
+}
+
+/** A course inside a course: ADCA holds DCA, DFA and DDTP. */
+export interface CourseNode extends NodeBase {
+  type: 'course';
+  id: string;
   title: string;
   description: string;
-  position: number;
-  /** "Unit 3 – MS Word", numbered by this course's order. */
+  /** Shown as is: "DCA". */
   label: string;
-  lessons: Lesson[];
+  children: ContentNode[];
 }
+
+/** A unit, lesson or chapter. */
+export interface GroupNode extends NodeBase {
+  type: 'group';
+  id: string;
+  level: GroupLevel;
+  title: string;
+  description: string;
+  /** 1 for the first unit among its parent's units, and so on. */
+  number: number;
+  /** "Unit 3 – MS Office", "Chapter 2 – Tables". */
+  label: string;
+  children: ContentNode[];
+}
+
+export interface LessonNode extends NodeBase {
+  type: 'lesson';
+  lesson: Lesson;
+}
+
+export interface TestNode extends NodeBase {
+  type: 'test';
+  test: TestStub;
+}
+
+/** Something that holds other things: a course inside the course, or a unit, lesson or chapter. */
+export type ContainerNode = CourseNode | GroupNode;
+export type ContentNode = ContainerNode | LessonNode | TestNode;
 
 export interface CourseDetail extends CourseSummary {
   aboutPoints: string[];
-  units: Unit[];
+  /** What the course holds, in the centre's order, to any depth. */
+  contents: ContentNode[];
 }
 
 export interface LessonContext {
   course: CourseDetail;
-  unit: Unit;
   lesson: Lesson;
+  /** The unit, lesson or chapter (or course inside the course) holding the lesson; null when it
+   * sits straight in the course. */
+  parent: ContainerNode | null;
+  /** What sits beside the lesson, in order: the parent's contents. */
+  siblings: ContentNode[];
+  /** From the top of the course down to the parent. */
+  trail: ContainerNode[];
   /** The next video in course order, for auto-play; null at the end of the course. */
   nextVideo: VideoLesson | null;
 }

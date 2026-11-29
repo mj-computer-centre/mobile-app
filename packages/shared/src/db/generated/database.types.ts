@@ -117,6 +117,75 @@ export type Database = {
           },
         ];
       };
+      course_items: {
+        Row: {
+          child_course_id: string | null;
+          course_id: string;
+          created_at: string;
+          id: string;
+          lesson_id: string | null;
+          position: number;
+          section_id: string | null;
+          test_id: string | null;
+        };
+        Insert: {
+          child_course_id?: string | null;
+          course_id: string;
+          created_at?: string;
+          id?: string;
+          lesson_id?: string | null;
+          position: number;
+          section_id?: string | null;
+          test_id?: string | null;
+        };
+        Update: {
+          child_course_id?: string | null;
+          course_id?: string;
+          created_at?: string;
+          id?: string;
+          lesson_id?: string | null;
+          position?: number;
+          section_id?: string | null;
+          test_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'course_items_child_course_id_fkey';
+            columns: ['child_course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'course_items_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'course_items_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'course_items_section_id_fkey';
+            columns: ['section_id'];
+            isOneToOne: false;
+            referencedRelation: 'sections';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'course_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'tests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       course_sections: {
         Row: {
           course_id: string;
@@ -306,6 +375,65 @@ export type Database = {
           },
         ];
       };
+      section_items: {
+        Row: {
+          child_section_id: string | null;
+          created_at: string;
+          id: string;
+          lesson_id: string | null;
+          position: number;
+          section_id: string;
+          test_id: string | null;
+        };
+        Insert: {
+          child_section_id?: string | null;
+          created_at?: string;
+          id?: string;
+          lesson_id?: string | null;
+          position: number;
+          section_id: string;
+          test_id?: string | null;
+        };
+        Update: {
+          child_section_id?: string | null;
+          created_at?: string;
+          id?: string;
+          lesson_id?: string | null;
+          position?: number;
+          section_id?: string;
+          test_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'section_items_child_section_id_fkey';
+            columns: ['child_section_id'];
+            isOneToOne: false;
+            referencedRelation: 'sections';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'section_items_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'section_items_section_id_fkey';
+            columns: ['section_id'];
+            isOneToOne: false;
+            referencedRelation: 'sections';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'section_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'tests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       section_lessons: {
         Row: {
           lesson_id: string;
@@ -358,6 +486,7 @@ export type Database = {
           created_at: string;
           description: string;
           id: string;
+          level: Database['public']['Enums']['section_level'];
           title: string;
           updated_at: string;
         };
@@ -365,6 +494,7 @@ export type Database = {
           created_at?: string;
           description?: string;
           id?: string;
+          level?: Database['public']['Enums']['section_level'];
           title: string;
           updated_at?: string;
         };
@@ -372,6 +502,7 @@ export type Database = {
           created_at?: string;
           description?: string;
           id?: string;
+          level?: Database['public']['Enums']['section_level'];
           title?: string;
           updated_at?: string;
         };
@@ -684,6 +815,15 @@ export type Database = {
       };
     };
     Functions: {
+      add_content: {
+        Args: {
+          p_item_ids: string[];
+          p_item_type: string;
+          p_parent_id: string;
+          p_parent_type: string;
+        };
+        Returns: number;
+      };
       add_staff_by_email: {
         Args: {
           p_email: string;
@@ -726,6 +866,43 @@ export type Database = {
       attach_section: {
         Args: { p_course_id: string; p_section_id: string };
         Returns: number;
+      };
+      course_tree: {
+        Args: { p_course_id: string };
+        Returns: {
+          depth: number;
+          description: string;
+          duration_seconds: number;
+          item_id: string;
+          item_type: string;
+          key: string;
+          lesson_kind: Database['public']['Enums']['lesson_kind'];
+          level: Database['public']['Enums']['section_level'];
+          notes_id: string;
+          notes_pdf_path: string;
+          notes_size_bytes: number;
+          notes_title: string;
+          parent_key: string;
+          pdf_path: string;
+          pdf_size_bytes: number;
+          position: number;
+          test_duration_minutes: number;
+          test_ends_at: string;
+          test_starts_at: string;
+          thumbnail_url: string;
+          title: string;
+          youtube_video_id: string;
+        }[];
+      };
+      create_group: {
+        Args: {
+          p_description?: string;
+          p_level: Database['public']['Enums']['section_level'];
+          p_parent_id: string;
+          p_parent_type: string;
+          p_title: string;
+        };
+        Returns: string;
       };
       delete_test_question: {
         Args: { p_question_id: string };
@@ -780,6 +957,22 @@ export type Database = {
           unit_title: string;
         }[];
       };
+      public_course_tree: {
+        Args: { p_course_id: string };
+        Returns: {
+          depth: number;
+          duration_seconds: number;
+          has_notes: boolean;
+          item_type: string;
+          key: string;
+          lesson_kind: Database['public']['Enums']['lesson_kind'];
+          level: Database['public']['Enums']['section_level'];
+          parent_key: string;
+          position: number;
+          test_duration_minutes: number;
+          title: string;
+        }[];
+      };
       public_site_stats: {
         Args: never;
         Returns: {
@@ -803,6 +996,14 @@ export type Database = {
         }[];
       };
       remove_staff: { Args: { p_user_id: string }; Returns: undefined };
+      remove_content: {
+        Args: { p_entry_id: string; p_parent_id: string; p_parent_type: string };
+        Returns: undefined;
+      };
+      reorder_content: {
+        Args: { p_entry_ids: string[]; p_parent_id: string; p_parent_type: string };
+        Returns: undefined;
+      };
       reorder_course_sections: {
         Args: { p_course_id: string; p_section_ids: string[] };
         Returns: undefined;
@@ -926,6 +1127,7 @@ export type Database = {
     };
     Enums: {
       lesson_kind: 'video' | 'pdf';
+      section_level: 'unit' | 'lesson' | 'chapter';
       staff_role: 'owner' | 'admin';
     };
     CompositeTypes: {
@@ -1049,6 +1251,7 @@ export const Constants = {
   public: {
     Enums: {
       lesson_kind: ['video', 'pdf'],
+      section_level: ['unit', 'lesson', 'chapter'],
       staff_role: ['owner', 'admin'],
     },
   },

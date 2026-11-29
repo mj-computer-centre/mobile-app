@@ -5,7 +5,7 @@ export * from './storage';
 export * from './db';
 
 export * from './catalog/types';
-export * from './catalog/units';
+export * from './catalog/tree';
 export * from './catalog/mappers';
 export * from './catalog/ordering';
 

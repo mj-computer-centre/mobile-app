@@ -2,11 +2,18 @@
  * Database rows → screen models. Kept free of Supabase so they can be unit-tested; the app's
  * repositories pass in the rows they fetched and a function that builds public file URLs.
  */
-import type { TableRow } from '../db';
+import type { Database, TableRow } from '../db';
 import { IMAGE_WIDTHS } from '../images/image-url';
-import { byPosition, unitLabel } from './units';
-import type { CourseDetail, CourseSummary, Lesson, PdfLesson, Unit } from './types';
 import { youtubeThumbnailUrl } from '../youtube/thumbnail';
+import { groupLabel } from './tree';
+import type {
+  ContainerNode,
+  ContentNode,
+  CourseDetail,
+  CourseSummary,
+  Lesson,
+  PdfLesson,
+} from './types';
 
 export type CourseRow = Pick<
   TableRow<'courses'>,
@@ -34,19 +41,18 @@ export type LessonRow = Pick<
   | 'notes_lesson_id'
 >;
 
-/** The nested shape the course query returns (see apps/mobile/src/features/catalog/api). */
-export interface CourseTreeRow extends CourseRow {
-  about_points: string[];
-  course_sections: {
-    position: number;
-    sections: {
-      id: string;
-      title: string;
-      description: string;
-      section_lessons: { position: number; lessons: LessonRow | null }[];
-    } | null;
-  }[];
-}
+type TreeReturn = Database['public']['Functions']['course_tree']['Returns'][number];
+
+/**
+ * A row of the `course_tree` function. The generated types call every column non-null; the
+ * columns of the kinds a row is not (a test row's video columns, for example) are null.
+ */
+export type ContentTreeRow = {
+  [K in keyof TreeReturn]: K extends
+    'key' | 'depth' | 'position' | 'item_type' | 'item_id' | 'title'
+    ? TreeReturn[K]
+    : TreeReturn[K] | null;
+};
 
 export interface UrlBuilders {
   /**
@@ -105,38 +111,145 @@ export function toLesson(
   };
 }
 
-/** Ids of notes PDFs the course's videos point to, so the caller can fetch them in one query. */
-export function notesLessonIds(tree: CourseTreeRow): string[] {
-  const ids = new Set<string>();
-  for (const link of tree.course_sections) {
-    for (const item of link.sections?.section_lessons ?? []) {
-      if (item.lessons?.notes_lesson_id) ids.add(item.lessons.notes_lesson_id);
+/** A tree row's video or PDF, with the notes the row carries. */
+function lessonFromRow(row: ContentTreeRow, urls: UrlBuilders): Lesson | null {
+  if (!row.lesson_kind) return null;
+  const notes =
+    row.notes_id && row.notes_title && row.notes_pdf_path
+      ? new Map([
+          [
+            row.notes_id,
+            {
+              id: row.notes_id,
+              kind: 'pdf' as const,
+              title: row.notes_title,
+              youtube_video_id: null,
+              duration_seconds: null,
+              thumbnail_url: null,
+              pdf_path: row.notes_pdf_path,
+              pdf_size_bytes: row.notes_size_bytes,
+              notes_lesson_id: null,
+            },
+          ],
+        ])
+      : new Map<string, LessonRow>();
+  return toLesson(
+    {
+      id: row.item_id,
+      kind: row.lesson_kind,
+      title: row.title,
+      youtube_video_id: row.youtube_video_id,
+      duration_seconds: row.duration_seconds,
+      thumbnail_url: row.thumbnail_url,
+      pdf_path: row.pdf_path,
+      pdf_size_bytes: row.pdf_size_bytes,
+      notes_lesson_id: row.notes_id,
+    },
+    notes,
+    urls,
+  );
+}
+
+function nodeFromRow(row: ContentTreeRow, urls: UrlBuilders): ContentNode | null {
+  const base = { key: row.key, parentKey: row.parent_key, position: row.position };
+  switch (row.item_type) {
+    case 'course':
+      return {
+        ...base,
+        type: 'course',
+        id: row.item_id,
+        title: row.title,
+        description: row.description ?? '',
+        label: row.title,
+        children: [],
+      };
+    case 'section':
+      return {
+        ...base,
+        type: 'group',
+        id: row.item_id,
+        level: row.level ?? 'unit',
+        title: row.title,
+        description: row.description ?? '',
+        number: 0,
+        label: row.title,
+        children: [],
+      };
+    case 'lesson': {
+      const lesson = lessonFromRow(row, urls);
+      return lesson ? { ...base, type: 'lesson', lesson } : null;
     }
+    case 'test':
+      if (!row.test_starts_at || !row.test_ends_at || row.test_duration_minutes === null)
+        return null;
+      return {
+        ...base,
+        type: 'test',
+        test: {
+          id: row.item_id,
+          title: row.title,
+          durationMinutes: row.test_duration_minutes,
+          startsAt: row.test_starts_at,
+          endsAt: row.test_ends_at,
+        },
+      };
+    default:
+      return null;
   }
-  return [...ids];
+}
+
+/**
+ * The flat rows of `course_tree` as a tree, each level in the centre's order, with groups
+ * numbered among their parent's groups of the same level ("Unit 1", "Unit 2", "Chapter 1").
+ * Rows whose parent is missing (hidden from this viewer) are left out with everything below.
+ */
+export function toContentTree(rows: readonly ContentTreeRow[], urls: UrlBuilders): ContentNode[] {
+  const byKey = new Map<string, ContentNode>();
+  const roots: ContentNode[] = [];
+  const ordered = [...rows].sort((a, b) => a.depth - b.depth || a.position - b.position);
+  for (const row of ordered) {
+    const node = nodeFromRow(row, urls);
+    if (!node) continue;
+    if (row.parent_key === null) {
+      roots.push(node);
+    } else {
+      const parent = byKey.get(row.parent_key);
+      if (!parent || (parent.type !== 'course' && parent.type !== 'group')) continue;
+      parent.children.push(node);
+    }
+    byKey.set(node.key, node);
+  }
+  numberGroups(roots);
+  return roots;
+}
+
+/** Numbers and labels groups level by level, within each parent. */
+function numberGroups(nodes: ContentNode[]): void {
+  nodes.sort((a, b) => a.position - b.position);
+  const counts = new Map<string, number>();
+  for (const node of nodes) {
+    if (node.type === 'group') {
+      const number = (counts.get(node.level) ?? 0) + 1;
+      counts.set(node.level, number);
+      node.number = number;
+      node.label = groupLabel(node.level, number, node.title);
+    }
+    if (isContainer(node)) numberGroups(node.children);
+  }
+}
+
+function isContainer(node: ContentNode): node is ContainerNode {
+  return node.type === 'course' || node.type === 'group';
 }
 
 export function toCourseDetail(
-  tree: CourseTreeRow,
-  notesById: ReadonlyMap<string, LessonRow>,
+  course: CourseRow & { about_points: string[] },
+  treeRows: readonly ContentTreeRow[],
   urls: UrlBuilders,
 ): CourseDetail {
-  const units: Unit[] = [...tree.course_sections].sort(byPosition).flatMap((link) => {
-    if (!link.sections) return [];
-    const lessons = [...link.sections.section_lessons]
-      .sort(byPosition)
-      .map((item) => (item.lessons ? toLesson(item.lessons, notesById, urls) : null))
-      .filter((lesson): lesson is Lesson => lesson !== null);
-    return [
-      {
-        sectionId: link.sections.id,
-        title: link.sections.title,
-        description: link.sections.description,
-        position: link.position,
-        label: unitLabel(link.position, link.sections.title),
-        lessons,
-      },
-    ];
-  });
-  return { ...toCourseSummary(tree, urls), aboutPoints: tree.about_points, units };
+  return {
+    ...toCourseSummary(course, urls),
+    aboutPoints: course.about_points,
+    contents: toContentTree(treeRows, urls),
+  };
 }
