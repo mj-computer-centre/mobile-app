@@ -368,6 +368,13 @@ export type Database = {
             foreignKeyName: 'lesson_progress_lesson_id_fkey';
             columns: ['lesson_id'];
             isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
+          },
+          {
+            foreignKeyName: 'lesson_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
             referencedRelation: 'lessons';
             referencedColumns: ['id'];
           },
@@ -915,24 +922,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      student_progress: {
-        Row: {
-          city: string | null;
-          courses_opened: number | null;
-          created_at: string | null;
-          email: string | null;
-          full_name: string | null;
-          id: string | null;
-          interested_course_title: string | null;
-          last_active_at: string | null;
-          pdfs_opened: number | null;
-          phone: string | null;
-          tests_taken: number | null;
-          videos_started: number | null;
-          videos_watched: number | null;
-        };
-        Relationships: [];
-      };
       student_directory: {
         Row: {
           city: string | null;
@@ -954,6 +943,24 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      student_progress: {
+        Row: {
+          city: string | null;
+          courses_opened: number | null;
+          created_at: string | null;
+          email: string | null;
+          full_name: string | null;
+          id: string | null;
+          interested_course_title: string | null;
+          last_active_at: string | null;
+          pdfs_opened: number | null;
+          phone: string | null;
+          tests_taken: number | null;
+          videos_started: number | null;
+          videos_watched: number | null;
+        };
+        Relationships: [];
       };
       test_usage: {
         Row: {
