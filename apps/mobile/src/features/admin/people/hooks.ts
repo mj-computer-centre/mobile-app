@@ -10,6 +10,12 @@ import {
   fetchStudents,
   removeStaff,
 } from './api';
+import {
+  fetchStudent,
+  fetchStudentActivity,
+  fetchStudentCourses,
+  fetchStudentTests,
+} from './student-api';
 
 export function useDashboardStats() {
   return useQuery({ queryKey: adminKeys.dashboard, queryFn: fetchDashboardStats });
@@ -17,6 +23,23 @@ export function useDashboardStats() {
 
 export function useStudents() {
   return useQuery({ queryKey: adminKeys.students, queryFn: fetchStudents });
+}
+
+/** One student's page. Personal data: under the admin key, so never kept on disk. */
+export function useStudent(userId: string) {
+  const key = adminKeys.student(userId);
+  return {
+    student: useQuery({ queryKey: [...key, 'summary'], queryFn: () => fetchStudent(userId) }),
+    courses: useQuery({
+      queryKey: [...key, 'courses'],
+      queryFn: () => fetchStudentCourses(userId),
+    }),
+    activity: useQuery({
+      queryKey: [...key, 'activity'],
+      queryFn: () => fetchStudentActivity(userId),
+    }),
+    tests: useQuery({ queryKey: [...key, 'tests'], queryFn: () => fetchStudentTests(userId) }),
+  };
 }
 
 export function useExportStudents() {

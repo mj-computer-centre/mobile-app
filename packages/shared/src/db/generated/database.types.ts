@@ -325,6 +325,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      lesson_progress: {
+        Row: {
+          completed_at: string | null;
+          course_id: string | null;
+          duration_seconds: number | null;
+          first_opened_at: string;
+          last_opened_at: string;
+          lesson_id: string;
+          position_seconds: number;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          course_id?: string | null;
+          duration_seconds?: number | null;
+          first_opened_at?: string;
+          last_opened_at?: string;
+          lesson_id: string;
+          position_seconds?: number;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          course_id?: string | null;
+          duration_seconds?: number | null;
+          first_opened_at?: string;
+          last_opened_at?: string;
+          lesson_id?: string;
+          position_seconds?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_progress_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_progress_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lessons: {
         Row: {
           created_at: string;
@@ -867,6 +915,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      student_progress: {
+        Row: {
+          city: string | null;
+          courses_opened: number | null;
+          created_at: string | null;
+          email: string | null;
+          full_name: string | null;
+          id: string | null;
+          interested_course_title: string | null;
+          last_active_at: string | null;
+          pdfs_opened: number | null;
+          phone: string | null;
+          tests_taken: number | null;
+          videos_started: number | null;
+          videos_watched: number | null;
+        };
+        Relationships: [];
+      };
       student_directory: {
         Row: {
           city: string | null;
@@ -1092,6 +1158,15 @@ export type Database = {
           title: string;
         }[];
       };
+      record_lesson_progress: {
+        Args: {
+          p_course_id?: string;
+          p_duration_seconds?: number;
+          p_lesson_id: string;
+          p_position_seconds?: number;
+        };
+        Returns: undefined;
+      };
       remove_content: {
         Args: { p_entry_id: string; p_parent_id: string; p_parent_type: string };
         Returns: undefined;
@@ -1151,6 +1226,18 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      student_course_progress: {
+        Args: { p_user_id: string };
+        Returns: {
+          course_id: string;
+          last_opened_at: string;
+          pdfs: number;
+          pdfs_opened: number;
+          title: string;
+          videos: number;
+          videos_watched: number;
+        }[];
       };
       submit_test: {
         Args: { p_answers?: Json; p_attempt_id: string };

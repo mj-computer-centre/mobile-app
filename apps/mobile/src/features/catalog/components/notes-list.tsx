@@ -1,4 +1,4 @@
-import { notesBySection, type ContentNode } from '@mcc/shared';
+import { notesBySection, type ContentNode, type LessonProgress } from '@mcc/shared';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,9 +14,12 @@ import { LessonRow } from './lesson-row';
 export function NotesList({
   courseId,
   nodes,
+  progress,
 }: {
   courseId: string;
   nodes: readonly ContentNode[];
+  /** The student's progress, by lesson id: an Opened badge on notes already read. */
+  progress?: ReadonlyMap<string, LessonProgress>;
 }) {
   const sections = notesBySection(nodes);
   if (sections.length === 0) {
@@ -42,6 +45,7 @@ export function NotesList({
               <LessonRow
                 key={note.pdf.id}
                 lesson={note.pdf}
+                progress={progress?.get(note.pdf.id)}
                 caption={note.video ? `With the video “${note.video.title}”` : undefined}
                 onPress={() => router.push(routes.notes(courseId, note.pdf.id))}
               />

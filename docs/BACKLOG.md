@@ -92,6 +92,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-12 | Staff management (owner only)                                                                                                                                          | done   |
 | ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test | done   |
 | ADM-14 | Several centres (branches) on the Contact page, with Directions each; add, change, reorder and remove them in Centre details                                           | done   |
+| ADM-15 | Students page with each student's progress (videos watched, PDFs, tests, last active) and a page per student: courses, recent lessons, test scores                     | done   |
 
 ## Pictures (IMG)
 
@@ -145,15 +146,15 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 
 ## After launch (LTR)
 
-| ID     | Story                                        | Status |
-| ------ | -------------------------------------------- | ------ |
-| LTR-01 | Push notification when a new lesson is added | todo   |
-| LTR-02 | Continue watching and progress tracking      | todo   |
-| LTR-03 | Search across courses and lessons            | todo   |
-| LTR-04 | Hindi / English switch                       | todo   |
-| LTR-05 | Certified students gallery                   | todo   |
-| LTR-06 | Topic quizzes (built as Tests, TEST-\*)      | done   |
-| LTR-07 | Recently added lessons on Home               | todo   |
+| ID     | Story                                                                            | Status |
+| ------ | -------------------------------------------------------------------------------- | ------ |
+| LTR-01 | Push notification when a new lesson is added                                     | todo   |
+| LTR-02 | Continue watching and progress tracking (resume videos, Continue, Watched ticks) | done   |
+| LTR-03 | Search across courses and lessons                                                | todo   |
+| LTR-04 | Hindi / English switch                                                           | todo   |
+| LTR-05 | Certified students gallery                                                       | todo   |
+| LTR-06 | Topic quizzes (built as Tests, TEST-\*)                                          | done   |
+| LTR-07 | Recently added lessons on Home                                                   | todo   |
 
 ## Paid courses (PAY)
 

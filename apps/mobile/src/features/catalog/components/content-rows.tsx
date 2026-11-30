@@ -1,4 +1,4 @@
-import type { ContentNode } from '@mcc/shared';
+import type { ContentNode, LessonProgress } from '@mcc/shared';
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 
@@ -18,6 +18,8 @@ export interface ContentRowsOptions {
   activeLessonId?: string | undefined;
   /** How a video opens: pushed from a course page, replacing the player under the player. */
   replaceOnOpen?: boolean;
+  /** The student's progress, by lesson id: Watched and Opened badges, how far into a video. */
+  progress?: ReadonlyMap<string, LessonProgress> | undefined;
 }
 
 /**
@@ -28,7 +30,7 @@ export function contentRows(
   nodes: readonly ContentNode[],
   options: ContentRowsOptions,
 ): ReactNode[] {
-  const { courseId, parentKey, tests, activeLessonId, replaceOnOpen = false } = options;
+  const { courseId, parentKey, tests, activeLessonId, replaceOnOpen = false, progress } = options;
   const go = (href: Href) => (replaceOnOpen ? router.replace(href) : router.push(href));
   return nodes.map((node) => {
     if (node.type === 'course' || node.type === 'group') {
@@ -56,6 +58,7 @@ export function contentRows(
         key={node.key}
         lesson={lesson}
         active={lesson.id === activeLessonId}
+        progress={progress?.get(lesson.id)}
         onPress={() =>
           lesson.kind === 'video'
             ? go(routes.lesson(courseId, lesson.id, parentKey))

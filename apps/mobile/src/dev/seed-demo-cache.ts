@@ -4,7 +4,7 @@
 import type { Centre, SiteStats } from '@mcc/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import { adminKeys, type DashboardStats, type StaffMember, type Student } from '@/features/admin';
+import { adminKeys, type DashboardStats, type StaffMember } from '@/features/admin';
 import { catalogKeys } from '@/features/catalog';
 import { settingsKeys, type CentreSettings } from '@/features/contact';
 import { profileKeys, type Profile } from '@/features/profile';
@@ -14,6 +14,11 @@ import { DEV_USER_ID, type DevBypassRole } from '@/lib/dev-bypass';
 
 import { seedAdminContentCache } from './demo-admin-content';
 import { demoCourses, demoId, demoLessons, outlineOf, toDetail, toSummary } from './demo-content';
+import {
+  demoStudentsWithProgress,
+  seedDemoStudentPages,
+  seedMyDemoProgress,
+} from './demo-progress';
 import { buildDemoTests, demoQuestions } from './demo-tests';
 
 const TEN_YEARS_MS = 10 * 365 * 24 * 60 * 60 * 1000;
@@ -73,18 +78,6 @@ const demoCentres: Centre[] = [
   },
 ];
 
-const demoStudents: Student[] = [1, 2, 3].map((n) => ({
-  id: demoId(900 + n),
-  full_name: `Demo Student ${n}`,
-  email: `student${n}@example.com`,
-  phone: null,
-  city: n === 1 ? 'Makhdumpur' : 'Jehanabad',
-  interested_course_id: demoId(n === 3 ? 1 : 2),
-  interested_course_title: n === 3 ? 'Basic Computer' : 'DCA',
-  profile_completed_at: NOW,
-  created_at: NOW,
-}));
-
 export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): void {
   // Seeded data never goes stale or gets garbage-collected, so it is never refetched.
   queryClient.setDefaultOptions({
@@ -131,6 +124,10 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   const staffView = role === 'owner' || role === 'admin';
   for (const demo of demoCourses)
     set(catalogKeys.course(demo.record.id), toDetail(demo, tests.records, staffView));
+  // Progress in the first course: one video watched, the next half-way (Continue, ticks).
+  const firstCourse = published[0] ? toDetail(published[0], tests.records, staffView) : undefined;
+  const now = Date.now();
+  seedMyDemoProgress(set, firstCourse, now);
 
   const myTests: MyTestsResult = { tests: tests.myTests, clockOffsetMs: 0 };
   const paper: TestPaper = {
@@ -149,6 +146,8 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
 
   if (role === 'student') return;
+  const demoStudents = demoStudentsWithProgress(NOW, now);
+  seedDemoStudentPages(set, demoStudents, firstCourse, now);
 
   const dashboard: DashboardStats = {
     studentsTotal: demoStudents.length,

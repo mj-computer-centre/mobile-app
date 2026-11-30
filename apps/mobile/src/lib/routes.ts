@@ -56,6 +56,9 @@ export const routes = {
         params: { testId, attemptId },
       }) as Href,
     students: '/manage/students' as Href,
+    /** One student's progress: courses, recent lessons and tests. */
+    student: (userId: string) =>
+      ({ pathname: '/manage/student/[userId]', params: { userId } }) as Href,
     banners: '/manage/banners' as Href,
     settings: '/manage/settings' as Href,
     staff: '/manage/staff' as Href,

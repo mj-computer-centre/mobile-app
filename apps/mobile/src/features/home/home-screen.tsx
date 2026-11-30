@@ -29,6 +29,7 @@ import {
 } from '@/ui';
 
 import { BannerCarousel } from './banner-carousel';
+import { ContinueLearning } from './continue-learning';
 
 export function HomeScreen() {
   const profile = useMyProfile();
@@ -97,6 +98,8 @@ export function HomeScreen() {
           </>
         )}
       </Stage>
+
+      <ContinueLearning />
 
       {banners.data && banners.data.length > 0 ? <BannerCarousel banners={banners.data} /> : null}
 

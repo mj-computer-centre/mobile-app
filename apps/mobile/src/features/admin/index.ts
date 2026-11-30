@@ -6,6 +6,7 @@ export { CourseEditorScreen } from './courses/course-editor-screen';
 export { NewCourseScreen } from './courses/new-course-screen';
 export { SectionEditorScreen } from './sections/section-editor-screen';
 export { LibraryScreen } from './library/library-screen';
+export { StudentScreen } from './people/student-screen';
 export { StudentsScreen } from './people/students-screen';
 export { StaffScreen } from './people/staff-screen';
 export { BannersScreen } from './home-content/banners-screen';

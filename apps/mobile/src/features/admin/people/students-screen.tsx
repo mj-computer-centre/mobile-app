@@ -1,8 +1,10 @@
 import { formatDate, formatIndianMobile, toAppError } from '@mcc/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Linking, StyleSheet, View } from 'react-native';
 
 import { showMessage } from '@/lib/platform/confirm';
+import { routes } from '@/lib/routes';
 import {
   AppText,
   Avatar,
@@ -15,6 +17,7 @@ import {
   MAX_CONTENT_WIDTH,
   radius,
   Screen,
+  SegmentedControl,
   SkeletonRows,
   spacing,
   TextField,
@@ -22,7 +25,25 @@ import {
   useTheme,
 } from '@/ui';
 
+import type { Student } from './api';
 import { useExportStudents, useStudents } from './hooks';
+
+type Order = 'joined' | 'active';
+
+/** "Last active 30 Nov · 5 videos watched · 2 PDFs · 1 test": what a student has done. */
+function describeProgress(s: Student): string {
+  const videos = s.videos_watched ?? 0;
+  const pdfs = s.pdfs_opened ?? 0;
+  const tests = s.tests_taken ?? 0;
+  return [
+    s.last_active_at ? `Last active ${formatDate(s.last_active_at)}` : 'Not started yet',
+    `${videos} video${videos === 1 ? '' : 's'} watched`,
+    pdfs ? `${pdfs} PDF${pdfs === 1 ? '' : 's'}` : null,
+    tests ? `${tests} test${tests === 1 ? '' : 's'}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 export function StudentsScreen() {
   const { colors } = useTheme();
@@ -30,6 +51,7 @@ export function StudentsScreen() {
   const students = useStudents();
   const exportCsv = useExportStudents();
   const [search, setSearch] = useState('');
+  const [order, setOrder] = useState<Order>('joined');
 
   if (students.isPending) {
     return (
@@ -42,13 +64,18 @@ export function StudentsScreen() {
     return <ErrorState error={students.error} onRetry={() => void students.refetch()} />;
 
   const needle = search.trim().toLowerCase();
-  const rows = students.data.filter(
+  const matching = students.data.filter(
     (s) =>
       !needle ||
       [s.full_name, s.phone, s.city, s.email, s.interested_course_title].some((v) =>
         v?.toLowerCase().includes(needle),
       ),
   );
+  // Newest first comes from the database; "most active" puts the latest learners on top.
+  const rows =
+    order === 'active'
+      ? [...matching].sort((a, b) => (b.last_active_at ?? '').localeCompare(a.last_active_at ?? ''))
+      : matching;
   const total = students.data.length;
   const exportButton = (
     <Button
@@ -81,7 +108,10 @@ export function StudentsScreen() {
               <AppText variant="title" accessibilityRole="header">
                 {total} student{total === 1 ? '' : 's'}
               </AppText>
-              <AppText color="textMuted">Everyone who signed up in the app, newest first.</AppText>
+              <AppText color="textMuted">
+                Everyone who signed up, with what they have watched, read and taken. Tap a student
+                for their courses.
+              </AppText>
             </View>
             {isWide ? exportButton : null}
           </View>
@@ -91,6 +121,15 @@ export function StudentsScreen() {
             value={search}
             onChangeText={setSearch}
             autoCorrect={false}
+          />
+          <SegmentedControl<Order>
+            accessibilityLabel="Order"
+            segments={[
+              { value: 'joined', label: 'Newest first' },
+              { value: 'active', label: 'Last active first' },
+            ]}
+            value={order}
+            onChange={setOrder}
           />
         </View>
       }
@@ -118,15 +157,15 @@ export function StudentsScreen() {
             {index > 0 ? <Divider /> : null}
             <ListRow
               title={name}
-              subtitle={[
+              subtitle={`${[
                 s.phone ? formatIndianMobile(s.phone) : null,
                 s.city,
-                s.interested_course_title,
                 s.created_at ? `joined ${formatDate(s.created_at)}` : null,
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(' · ')}\n${describeProgress(s)}`}
               leading={<Avatar name={name} />}
+              onPress={s.id ? () => router.push(routes.admin.student(s.id ?? '')) : undefined}
               trailing={
                 s.phone ? (
                   <IconButton

@@ -19,6 +19,7 @@ export default function ManageLayout() {
       <Stack.Screen name="test/[testId]/results" options={{ title: 'Results' }} />
       <Stack.Screen name="test/[testId]/attempt/[attemptId]" options={{ title: 'Answers' }} />
       <Stack.Screen name="students" options={{ title: 'Students' }} />
+      <Stack.Screen name="student/[userId]" options={{ title: 'Student' }} />
       <Stack.Screen name="banners" options={{ title: 'Home banners' }} />
       <Stack.Screen name="settings" options={{ title: 'Centre details' }} />
       <Stack.Screen name="staff" options={{ title: 'Staff' }} />

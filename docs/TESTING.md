@@ -29,6 +29,13 @@ updating from the Play Store will meet (build 5 closed on opening any course thi
 - [ ] Open the home page, the courses list and a course that was opened on the previous build.
 - [ ] Changed a shape in `packages/shared/src/catalog/types.ts`? `CATALOG_CACHE_VERSION` went up.
 
+### Progress and Continue
+
+- [ ] Play a video for a minute, leave it, open it again: it starts a few seconds before where you left it, and says so under the title.
+- [ ] Watch a video to the end (or past nine tenths): it shows Watched in the course; the course page says how many videos are watched.
+- [ ] Open a PDF: it shows Opened. The home page's Continue learning offers the next video of the course you used last.
+- [ ] Admin → Students: the student shows last active and counts; tapping them shows each course's progress, recent lessons and test scores.
+
 ### No-exit checklist (player)
 
 Play a video, then try each of these. Nothing may open YouTube, Chrome or another app:

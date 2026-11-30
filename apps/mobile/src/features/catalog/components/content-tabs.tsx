@@ -2,6 +2,7 @@ import { notesIn, testsIn, type ContentNode } from '@mcc/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useProgressByLesson } from '@/features/progress';
 import { SegmentedControl, spacing } from '@/ui';
 
 import { ContentList } from './content-list';
@@ -26,6 +27,7 @@ export function ContentTabs({
 }) {
   const [tab, setTab] = useState<Tab>('lessons');
   const tests = useTestLookup();
+  const progress = useProgressByLesson();
   const noteCount = notesIn(nodes).length;
   const testCount = testsIn(nodes).length;
 
@@ -42,9 +44,15 @@ export function ContentTabs({
         onChange={setTab}
       />
       {tab === 'lessons' ? (
-        <ContentList courseId={courseId} nodes={nodes} parentKey={parentKey} tests={tests} />
+        <ContentList
+          courseId={courseId}
+          nodes={nodes}
+          parentKey={parentKey}
+          tests={tests}
+          progress={progress}
+        />
       ) : tab === 'notes' ? (
-        <NotesList courseId={courseId} nodes={nodes} />
+        <NotesList courseId={courseId} nodes={nodes} progress={progress} />
       ) : (
         <TestsList nodes={nodes} tests={tests} />
       )}

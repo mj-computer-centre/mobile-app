@@ -1,7 +1,7 @@
-import { formatDuration, formatFileSize, type Lesson } from '@mcc/shared';
+import { formatDuration, formatFileSize, type Lesson, type LessonProgress } from '@mcc/shared';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 
-import { AppText, Badge, IconChip, spacing, Thumbnail, useTheme } from '@/ui';
+import { AppText, Badge, IconChip, ProgressBar, spacing, Thumbnail, useTheme } from '@/ui';
 
 const THUMBNAIL_WIDTH = 104;
 
@@ -19,6 +19,7 @@ export function LessonRow({
   onPress,
   active,
   caption,
+  progress,
 }: {
   lesson: Lesson;
   onPress: () => void;
@@ -26,13 +27,24 @@ export function LessonRow({
   active?: boolean;
   /** Replaces the line under the title ("With the video “Mail merge”"). */
   caption?: string | undefined;
+  /** The student's progress in it: a Watched or Opened badge, or how far into the video. */
+  progress?: Pick<LessonProgress, 'done' | 'positionSeconds' | 'durationSeconds'> | undefined;
 }) {
   const { colors } = useTheme();
   const line = caption ?? describe(lesson);
+  const length =
+    progress?.durationSeconds ?? (lesson.kind === 'video' ? lesson.durationSeconds : null);
+  // Part-way through a video: how far, as a bar. Done: a badge.
+  const partWay =
+    lesson.kind === 'video' && progress && !progress.done && length && progress.positionSeconds > 0
+      ? progress.positionSeconds / length
+      : null;
+  const doneLabel = progress?.done ? (lesson.kind === 'video' ? 'Watched' : 'Opened') : null;
+  const status = doneLabel ?? (partWay !== null ? `Watched ${Math.round(partWay * 100)}%` : null);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${lesson.title}, ${line}${active ? ', playing now' : ''}`}
+      accessibilityLabel={`${lesson.title}, ${line}${status ? `, ${status}` : ''}${active ? ', playing now' : ''}`}
       accessibilityHint={lesson.kind === 'video' ? 'Plays the video' : 'Opens the notes'}
       accessibilityState={{ selected: Boolean(active) }}
       onPress={onPress}
@@ -61,7 +73,12 @@ export function LessonRow({
         <AppText variant="caption" color="textMuted" numberOfLines={1}>
           {line}
         </AppText>
-        {active ? <Badge label="Playing now" tone="primary" icon="play" /> : null}
+        {active ? (
+          <Badge label="Playing now" tone="primary" icon="play" />
+        ) : doneLabel ? (
+          <Badge label={doneLabel} tone="success" icon="check" />
+        ) : null}
+        {partWay !== null && !active ? <ProgressBar value={partWay} height={4} /> : null}
       </View>
     </Pressable>
   );

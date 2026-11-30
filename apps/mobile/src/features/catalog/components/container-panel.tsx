@@ -1,4 +1,4 @@
-import { countContent, describeCounts, type ContainerNode } from '@mcc/shared';
+import { countContent, describeCounts, type ContainerNode, type LessonProgress } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -20,11 +20,13 @@ export function ContainerPanel({
   node,
   open,
   tests,
+  progress,
 }: {
   courseId: string;
   node: ContainerNode;
   open: boolean;
   tests: TestLookup;
+  progress?: ReadonlyMap<string, LessonProgress> | undefined;
 }) {
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(open);
@@ -65,12 +67,14 @@ export function ContainerPanel({
             </AppText>
           </>
         ) : (
-          contentRows(node.children, { courseId, parentKey: node.key, tests }).map((row, index) => (
-            <View key={node.children[index]?.key ?? index}>
-              <Divider inset={0} />
-              {row}
-            </View>
-          ))
+          contentRows(node.children, { courseId, parentKey: node.key, tests, progress }).map(
+            (row, index) => (
+              <View key={node.children[index]?.key ?? index}>
+                <Divider inset={0} />
+                {row}
+              </View>
+            ),
+          )
         )
       ) : null}
     </View>

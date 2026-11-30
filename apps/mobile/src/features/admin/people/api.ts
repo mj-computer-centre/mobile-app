@@ -4,18 +4,19 @@ import { run, runVoid } from '@/lib/data';
 import { saveTextFile } from '@/lib/platform/save-text-file';
 import { supabase } from '@/lib/supabase';
 
-export type Student = ViewRow<'student_directory'>;
+/** A student with what they have done: videos, PDFs, tests, and when they were last active. */
+export type Student = ViewRow<'student_progress'>;
 export type StaffMember = ViewRow<'staff_directory'>;
 
 const PAGE_SIZE = 1000; // PostgREST's default maximum rows per request
 
-/** Every student, newest first, fetched a page at a time. */
+/** Every student with their progress, newest first, fetched a page at a time. */
 export async function fetchStudents(): Promise<Student[]> {
   const all: Student[] = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const page = await run(
       supabase()
-        .from('student_directory')
+        .from('student_progress')
         .select('*')
         .order('created_at', { ascending: false })
         .range(from, from + PAGE_SIZE - 1),
@@ -40,6 +41,11 @@ export async function exportStudentsCsv(students: Student[]): Promise<void> {
     { header: 'Village or town', value: (s) => s.city },
     { header: 'Interested in', value: (s) => s.interested_course_title },
     { header: 'Joined', value: (s) => formatDate(s.created_at) },
+    { header: 'Last active', value: (s) => formatDate(s.last_active_at) },
+    { header: 'Videos watched', value: (s) => String(s.videos_watched ?? 0) },
+    { header: 'Videos started', value: (s) => String(s.videos_started ?? 0) },
+    { header: 'PDFs opened', value: (s) => String(s.pdfs_opened ?? 0) },
+    { header: 'Tests taken', value: (s) => String(s.tests_taken ?? 0) },
   ]);
   const stamp = new Date().toISOString().slice(0, 10);
   await saveTextFile(`students-${stamp}.csv`, csv, 'text/csv');

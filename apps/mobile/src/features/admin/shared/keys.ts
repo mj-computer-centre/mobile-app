@@ -18,6 +18,8 @@ export const adminKeys = {
   testQuestions: (testId: string) => ['admin', 'test-questions', testId] as const,
   testResults: (testId: string) => ['admin', 'test-results', testId] as const,
   students: ['admin', 'students'] as const,
+  /** One student's page: their line of the report, courses, recent lessons and tests. */
+  student: (userId: string) => ['admin', 'student', userId] as const,
   banners: ['admin', 'banners'] as const,
   staff: ['admin', 'staff'] as const,
 };

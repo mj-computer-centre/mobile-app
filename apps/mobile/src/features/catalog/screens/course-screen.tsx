@@ -1,8 +1,18 @@
-import { firstVideo, lessonsInOrder, parentKeyOf, type CourseDetail } from '@mcc/shared';
+import {
+  contentProgress,
+  firstVideo,
+  lessonsInOrder,
+  nextToWatch,
+  parentKeyOf,
+  videosWatchedLabel,
+  watchedShare,
+  type CourseDetail,
+} from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { StaffActions } from '@/features/auth';
+import { useMyProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import {
   AppText,
@@ -10,6 +20,7 @@ import {
   ErrorState,
   Icon,
   LoadingState,
+  ProgressBar,
   Screen,
   SectionHeader,
   spacing,
@@ -24,6 +35,7 @@ import { useCourseDetail } from '../hooks';
 
 export function CourseScreen({ courseId }: { courseId: string }) {
   const course = useCourseDetail(courseId);
+  const progress = useMyProgress();
   const { isWide } = useLayout();
 
   if (course.isPending) return <LoadingState />;
@@ -38,6 +50,19 @@ export function CourseScreen({ courseId }: { courseId: string }) {
         lessonsInOrder(detail.contents).find((entry) => entry.item.id === start.id)?.trail ?? [],
       )
     : undefined;
+  // Where the student is in this course: the next video, and how many they have watched.
+  const mine = progress.data ?? [];
+  const next = nextToWatch(detail.contents, mine);
+  const done = contentProgress(detail.contents, new Map(mine.map((item) => [item.lessonId, item])));
+  const watchedAll = done.videos > 0 && done.videosWatched === done.videos;
+  const go = next ?? (start ? { video: start, from: startFrom, resuming: false } : null);
+  const goLabel = next
+    ? next.resuming
+      ? 'Continue watching'
+      : 'Next video'
+    : watchedAll
+      ? 'Watch again'
+      : 'Start learning';
 
   const heading = (
     <View style={styles.heading}>
@@ -57,13 +82,28 @@ export function CourseScreen({ courseId }: { courseId: string }) {
         pricePaise={detail.pricePaise}
         originalPricePaise={detail.originalPricePaise}
       />
-      {start ? (
-        <Button
-          label="Start learning"
-          icon="play"
-          variant="accent"
-          onPress={() => router.push(routes.lesson(detail.id, start.id, startFrom))}
-        />
+      {done.videosWatched > 0 || next ? (
+        <View style={styles.progress}>
+          <AppText variant="caption" color="textMuted">
+            {watchedAll ? `All ${done.videos} videos watched` : videosWatchedLabel(done)}
+          </AppText>
+          <ProgressBar value={watchedShare(done)} height={6} />
+        </View>
+      ) : null}
+      {go ? (
+        <View style={styles.go}>
+          <Button
+            label={goLabel}
+            icon="play"
+            variant="accent"
+            onPress={() => router.push(routes.lesson(detail.id, go.video.id, go.from))}
+          />
+          {next ? (
+            <AppText variant="caption" color="textMuted" numberOfLines={1}>
+              {next.video.title}
+            </AppText>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -154,6 +194,8 @@ function AboutList({ detail }: { detail: CourseDetail }) {
 const styles = StyleSheet.create({
   heading: { gap: spacing.sm },
   buy: { gap: spacing.md },
+  progress: { gap: spacing.xs },
+  go: { gap: spacing.xs },
   section: { gap: spacing.md },
   points: { gap: spacing.sm },
   point: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

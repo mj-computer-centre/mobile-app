@@ -87,14 +87,14 @@ Ages **13–15, 16–17 and 18 and over**. Not under 13: the privacy policy says
 
 Data types, all **collected, not shared**, processed for **App functionality** and **Account management**:
 
-| Type                                                               | Required?               | Extra purpose                                                         |
-| ------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------------------- |
-| Personal info → Name                                               | Required                | Developer communications                                              |
-| Personal info → Email address                                      | Required                | Developer communications                                              |
-| Personal info → Phone number                                       | Required                | Developer communications (the centre calls about courses and results) |
-| Personal info → Address (village or town)                          | Optional                |                                                                       |
-| App activity → Other user-generated content (test answers)         | Required to take a test |                                                                       |
-| App activity → App interactions (scores and when a test was taken) | Required to take a test |                                                                       |
+| Type                                                                                                        | Required?                               | Extra purpose                                                                            |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Personal info → Name                                                                                        | Required                                | Developer communications                                                                 |
+| Personal info → Email address                                                                               | Required                                | Developer communications                                                                 |
+| Personal info → Phone number                                                                                | Required                                | Developer communications (the centre calls about courses and results)                    |
+| Personal info → Address (village or town)                                                                   | Optional                                |                                                                                          |
+| App activity → Other user-generated content (test answers)                                                  | Required to take a test                 |                                                                                          |
+| App activity → App interactions (scores and when a test was taken; videos watched and how far, PDFs opened) | Required (collected as the app is used) | Analytics is not ticked: it is shown to the student and the centre's staff, not analysed |
 
 Not collected: location, contacts, photos, files, device IDs, financial or health data. Nothing is used for advertising.
 

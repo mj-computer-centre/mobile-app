@@ -1,4 +1,4 @@
-import type { ContentNode } from '@mcc/shared';
+import type { ContentNode, LessonProgress } from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { EmptyState, ListGroup, spacing } from '@/ui';
@@ -35,12 +35,15 @@ export function ContentList({
   nodes,
   parentKey,
   tests,
+  progress,
 }: {
   courseId: string;
   nodes: readonly ContentNode[];
   /** The page's own key; undefined on the course page. */
   parentKey: string | undefined;
   tests: TestLookup;
+  /** The student's progress, by lesson id. */
+  progress?: ReadonlyMap<string, LessonProgress>;
 }) {
   if (nodes.length === 0) {
     return (
@@ -63,10 +66,11 @@ export function ContentList({
             node={block.node}
             open={index === firstContainer}
             tests={tests}
+            progress={progress}
           />
         ) : (
           <ListGroup key={block.nodes[0]?.key ?? index}>
-            {contentRows(block.nodes, { courseId, parentKey, tests })}
+            {contentRows(block.nodes, { courseId, parentKey, tests, progress })}
           </ListGroup>
         ),
       )}

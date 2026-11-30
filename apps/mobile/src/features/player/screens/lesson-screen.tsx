@@ -3,12 +3,24 @@ import {
   formatDuration,
   lessonsInOrder,
   parentKeyOf,
+  resumeAt,
+  type CourseDetail,
+  type LessonContext,
+  type LessonProgress,
   type VideoLesson,
 } from '@mcc/shared';
 import { Redirect, router, Stack } from 'expo-router';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Breadcrumbs, contentRows, useCourseDetail, useTestLookup } from '@/features/catalog';
+import {
+  Breadcrumbs,
+  contentRows,
+  useCourseDetail,
+  useTestLookup,
+  type TestLookup,
+} from '@/features/catalog';
+import { useMyProgress, useRecordProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import {
   AppText,
@@ -35,9 +47,10 @@ export interface LessonScreenProps {
 export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
   const course = useCourseDetail(courseId);
   const tests = useTestLookup();
-  const { isWide } = useLayout();
+  // Waited for, so the video starts where the student left it (never a second later).
+  const progress = useMyProgress();
 
-  if (course.isPending) return <LoadingState />;
+  if (course.isPending || progress.isPending) return <LoadingState />;
   if (course.isError)
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
 
@@ -57,11 +70,59 @@ export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
   }
   if (context.lesson.kind === 'pdf') return <Redirect href={routes.notes(courseId, lessonId)} />;
 
+  return (
+    <VideoLessonView
+      key={context.lesson.id}
+      courseId={courseId}
+      course={course.data}
+      context={{ ...context, lesson: context.lesson }}
+      tests={tests}
+      // A failed load starts from the beginning, and is not saved over what the database has.
+      progress={progress.isSuccess ? progress.data : null}
+    />
+  );
+}
+
+function VideoLessonView({
+  courseId,
+  course,
+  context,
+  tests,
+  progress,
+}: {
+  courseId: string;
+  course: CourseDetail;
+  context: LessonContext & { lesson: VideoLesson };
+  tests: TestLookup;
+  progress: LessonProgress[] | null;
+}) {
+  const { isWide } = useLayout();
+  const record = useRecordProgress();
   const { lesson, parent, siblings, trail, nextVideo } = context;
+  const progressByLesson = new Map((progress ?? []).map((item) => [item.lessonId, item]));
+  // Decided once, when the lesson opens: later saves must not move where it starts.
+  const [startAt] = useState(() =>
+    resumeAt(progressByLesson.get(lesson.id), lesson.durationSeconds),
+  );
+
+  const save = (positionSeconds: number, durationSeconds: number | null) =>
+    record({
+      lessonId: lesson.id,
+      courseId,
+      kind: 'video',
+      positionSeconds,
+      durationSeconds: durationSeconds ?? lesson.durationSeconds,
+    });
+  // Opening a video counts as starting it, and makes it the one "Continue" offers.
+  const saveOpened = useEffectEvent(() => {
+    if (progress) save(startAt, null);
+  });
+  useEffect(() => saveOpened(), []);
+
   const notes = lesson.notes;
-  const placeName = parent ? parent.label : course.data.title;
+  const placeName = parent ? parent.label : course.title;
   const nextFrom = nextVideo
-    ? nextParentKey(course.data.contents, lesson, parent?.key, nextVideo)
+    ? nextParentKey(course.contents, lesson, parent?.key, nextVideo)
     : undefined;
   const playNext = nextVideo
     ? () => router.replace(routes.lesson(courseId, nextVideo.id, nextFrom))
@@ -70,6 +131,8 @@ export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
   const player = (
     <LessonPlayer
       videoId={lesson.youtubeVideoId}
+      startAt={startAt}
+      onProgress={save}
       endOverlay={
         nextVideo && playNext ? (
           <View style={styles.overlay}>
@@ -101,10 +164,15 @@ export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
         <AppText variant="title" accessibilityRole="header">
           {lesson.title}
         </AppText>
-        <Breadcrumbs courseId={courseId} courseTitle={course.data.title} trail={trail} />
+        <Breadcrumbs courseId={courseId} courseTitle={course.title} trail={trail} />
         {lesson.durationSeconds ? (
           <AppText variant="caption" color="textMuted">
             {formatDuration(lesson.durationSeconds)}
+          </AppText>
+        ) : null}
+        {startAt > 0 ? (
+          <AppText variant="caption" color="primary">
+            {`Starting where you left it, at ${formatDuration(startAt)}`}
           </AppText>
         ) : null}
       </View>
@@ -139,6 +207,7 @@ export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
           tests,
           activeLessonId: lesson.id,
           replaceOnOpen: true,
+          progress: progressByLesson,
         })}
       </ListGroup>
     </View>
