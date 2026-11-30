@@ -12,7 +12,7 @@ import { fileUrls } from '@/lib/file-urls';
 import { supabase } from '@/lib/supabase';
 
 export const COURSE_FIELDS =
-  'id, title, short_description, thumbnail_path, duration_text, original_price_paise, price_paise, is_paid, is_published';
+  'id, title, short_description, thumbnail_path, duration_text, original_price_paise, price_paise, is_paid, is_published, coming_soon';
 export const LESSON_FIELDS =
   'id, kind, title, youtube_video_id, duration_seconds, thumbnail_url, pdf_path, pdf_size_bytes, notes_lesson_id';
 

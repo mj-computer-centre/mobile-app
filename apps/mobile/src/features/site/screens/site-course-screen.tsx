@@ -115,7 +115,11 @@ export function SiteCourseScreen({ courseId }: { courseId: string }) {
   const units = (
     <View style={styles.block}>
       <SectionHeader title="What it covers" />
-      {outline.isPending ? (
+      {detail.comingSoon ? (
+        <Notice icon="clock-outline" tone="accent" title="Coming soon">
+          The centre is preparing this course. Its videos and notes will appear here when it opens.
+        </Notice>
+      ) : outline.isPending ? (
         <SkeletonRows />
       ) : outline.isError ? (
         <ErrorState error={outline.error} onRetry={() => void outline.refetch()} />

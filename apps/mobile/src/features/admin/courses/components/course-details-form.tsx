@@ -102,6 +102,18 @@ export function CourseDetailsForm({
           />
         )}
       />
+      <Controller
+        control={control}
+        name="comingSoon"
+        render={({ field }) => (
+          <SwitchRow
+            label="Coming soon"
+            description="Students and visitors see the course card marked Coming soon, but not its videos and notes. Switch it off to open the course."
+            value={field.value}
+            onValueChange={field.onChange}
+          />
+        )}
+      />
       {renderCover ? <CoverSlot control={control} render={renderCover} /> : null}
       <ErrorNotice error={error} />
       <Button

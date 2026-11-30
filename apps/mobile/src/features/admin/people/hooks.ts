@@ -15,6 +15,7 @@ import {
   fetchStudentActivity,
   fetchStudentCourses,
   fetchStudentTests,
+  removeStudent,
 } from './student-api';
 
 export function useDashboardStats() {
@@ -40,6 +41,21 @@ export function useStudent(userId: string) {
     }),
     tests: useQuery({ queryKey: [...key, 'tests'], queryFn: () => fetchStudentTests(userId) }),
   };
+}
+
+/** Deletes a student's account; the list forgets them at once. */
+export function useRemoveStudent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeStudent,
+    onSuccess: (_, userId) => {
+      queryClient.removeQueries({ queryKey: adminKeys.student(userId) });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminKeys.students }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.dashboard }),
+      ]);
+    },
+  });
 }
 
 export function useExportStudents() {

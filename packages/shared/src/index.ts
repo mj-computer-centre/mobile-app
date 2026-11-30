@@ -33,6 +33,7 @@ export * from './images/image-url';
 
 export * from './money/inr';
 export * from './profile/phone';
+export * from './profile/remove-student-contract';
 export * from './csv/to-csv';
 
 export * from './schemas/profile';

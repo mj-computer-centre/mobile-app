@@ -49,15 +49,24 @@ export function ProfileScreen() {
   const interest = courses.data?.find((course) => course.id === me?.interested_course_id)?.title;
   const playStoreUrl = settings.data?.play_store_url;
 
+  // Two questions, so an account is never lost to one stray tap. Signing out is the safe choice
+  // for someone who only wants to stop for now.
   const confirmDelete = async () => {
-    const ok = await confirmAction({
+    const first = await confirmAction({
       title: 'Delete your account?',
       message:
-        'Your name, mobile number, email and your test results are removed permanently. This cannot be undone.',
-      confirmLabel: 'Delete account',
+        'Everything the centre keeps for you is removed for good: your name, mobile number and email, the videos you have watched, and all your test results and ranks. To stop for now, sign out instead.',
+      confirmLabel: 'Continue',
       destructive: true,
     });
-    if (!ok) return;
+    if (!first) return;
+    const sure = await confirmAction({
+      title: 'This cannot be undone',
+      message: `Delete ${me?.email ?? 'this account'} for good? Signing in again later starts a new account from nothing.`,
+      confirmLabel: 'Delete for good',
+      destructive: true,
+    });
+    if (!sure) return;
     deleteAccount.mutate(undefined, {
       onError: (error) => showMessage('Could not delete the account', toAppError(error).message),
     });
@@ -155,21 +164,32 @@ export function ProfileScreen() {
         />
       </ListGroup>
 
-      <View style={styles.section}>
-        <Button
-          label="Sign out"
-          icon="logout"
-          variant="secondary"
-          loading={signOut.isPending}
-          onPress={() => signOut.mutate()}
-        />
-        <Button
-          label="Delete my account"
-          icon="delete-outline"
-          variant="danger"
-          loading={deleteAccount.isPending}
-          onPress={() => void confirmDelete()}
-        />
+      <Button
+        label="Sign out"
+        icon="logout"
+        variant="secondary"
+        loading={signOut.isPending}
+        onPress={() => signOut.mutate()}
+      />
+
+      {/* Google Play requires a way to delete the account in the app. It sits last, on its own,
+          and asks twice. Staff can also delete a student's account from Admin → Students. */}
+      <View style={styles.danger}>
+        <AppText variant="caption" color="textMuted">
+          Account
+        </AppText>
+        <ListGroup>
+          <ListRow
+            title="Delete my account"
+            subtitle={
+              deleteAccount.isPending
+                ? 'Deleting…'
+                : 'Removes your account, progress and test results for good'
+            }
+            leading={<IconChip name="delete-outline" tone="danger" />}
+            onPress={deleteAccount.isPending ? undefined : () => void confirmDelete()}
+          />
+        </ListGroup>
       </View>
 
       {me ? (
@@ -196,5 +216,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   headerText: { flex: 1, gap: spacing.xs, minWidth: 0 },
   section: { gap: spacing.md },
+  danger: { gap: spacing.sm, marginTop: spacing.xl },
   form: { paddingBottom: spacing.xl },
 });

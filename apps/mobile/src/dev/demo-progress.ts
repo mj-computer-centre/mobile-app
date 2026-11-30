@@ -1,6 +1,12 @@
 // Demo progress for the dev bypass: the demo student has watched the first video of the first
 // course and stopped half-way through the second, and staff see three demo students' reports.
-import { lessonsInOrder, type CourseDetail, type LessonProgress } from '@mcc/shared';
+import {
+  contentProgress,
+  lessonsInOrder,
+  type CourseDetail,
+  type CourseProgress,
+  type LessonProgress,
+} from '@mcc/shared';
 import type { QueryKey } from '@tanstack/react-query';
 
 import { adminKeys, type Student } from '@/features/admin';
@@ -42,7 +48,25 @@ export function demoMyProgress(course: CourseDetail, now: number): LessonProgres
 }
 
 export function seedMyDemoProgress(set: Set, course: CourseDetail | undefined, now: number) {
-  set(progressKeys.mine(DEV_USER_ID), course ? demoMyProgress(course, now) : []);
+  const mine = course ? demoMyProgress(course, now) : [];
+  set(progressKeys.mine(DEV_USER_ID), mine);
+  // The bar on that course's card: counted the same way as the course page.
+  const done = course
+    ? contentProgress(course.contents, new Map(mine.map((item) => [item.lessonId, item])))
+    : null;
+  const cards: CourseProgress[] =
+    course && done
+      ? [
+          {
+            courseId: course.id,
+            videos: done.videos,
+            videosWatched: done.videosWatched,
+            videosProgress: done.videosProgress,
+            lastOpenedAt: mine[0]?.lastOpenedAt ?? null,
+          },
+        ]
+      : [];
+  set(progressKeys.courses(DEV_USER_ID), cards);
 }
 
 /** Three demo students for the admin Students page and each one's page. */
@@ -87,6 +111,7 @@ export function seedDemoStudentPages(
               title: course.title,
               videos: videos.length,
               videosWatched: Math.min(watched, videos.length),
+              videosProgress: Math.min(watched + 0.4, videos.length),
               pdfs: 3,
               pdfsOpened: student.pdfs_opened ?? 0,
               lastOpenedAt: student.last_active_at,

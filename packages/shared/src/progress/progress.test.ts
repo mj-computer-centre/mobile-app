@@ -4,9 +4,13 @@ import type { ContentNode, PdfLesson, VideoLesson } from '../catalog/types';
 import {
   applyProgress,
   contentProgress,
+  courseCardProgress,
   nextToWatch,
+  percentComplete,
   resumeAt,
+  toCourseProgress,
   toLessonProgress,
+  videoFraction,
   videosWatchedLabel,
   watchedShare,
 } from './progress';
@@ -64,16 +68,35 @@ describe('contentProgress', () => {
     node('4', video('v1', pdf('n1'))),
   ];
 
+  const at = (positionSeconds: number, done = false) => ({
+    done,
+    positionSeconds,
+    durationSeconds: null,
+  });
+
   it('counts each video and PDF once, and what the student has done', () => {
     const done = new Map([
-      ['v1', { done: true }],
-      ['v2', { done: false }],
-      ['n1', { done: true }],
+      ['v1', at(100, true)],
+      ['v2', at(0)],
+      ['n1', at(0, true)],
     ]);
     const progress = contentProgress(contents, done);
-    expect(progress).toEqual({ videos: 2, videosWatched: 1, pdfs: 2, pdfsOpened: 1 });
+    expect(progress).toEqual({
+      videos: 2,
+      videosWatched: 1,
+      videosProgress: 1,
+      pdfs: 2,
+      pdfsOpened: 1,
+    });
     expect(videosWatchedLabel(progress)).toBe('1 of 2 videos watched');
     expect(watchedShare(progress)).toBe(0.5);
+  });
+
+  it('counts a video stopped part-way by how far it got', () => {
+    const progress = contentProgress(contents, new Map([['v2', at(25)]]));
+    expect(progress.videosWatched).toBe(0);
+    expect(progress.videosProgress).toBe(0.25);
+    expect(watchedShare(progress)).toBe(0.125);
   });
 
   it('says nothing about videos when there are none', () => {
@@ -193,5 +216,54 @@ describe('nextToWatch', () => {
     expect(
       nextToWatch(contents, [at('v1', 100, true), at('v2', 100, true), at('v3', 100, true)]),
     ).toBeNull();
+  });
+});
+
+describe('videoFraction', () => {
+  it('is how far into the video, from 0 to 1', () => {
+    expect(videoFraction(undefined, 100)).toBe(0);
+    expect(videoFraction({ done: false, positionSeconds: 30, durationSeconds: 120 })).toBe(0.25);
+    expect(videoFraction({ done: false, positionSeconds: 30, durationSeconds: null }, 60)).toBe(
+      0.5,
+    );
+    expect(videoFraction({ done: false, positionSeconds: 30, durationSeconds: null })).toBe(0);
+    expect(videoFraction({ done: true, positionSeconds: 0, durationSeconds: 100 })).toBe(1);
+  });
+});
+
+describe('course card progress', () => {
+  const course = toCourseProgress({
+    course_id: 'c1',
+    videos: 10,
+    videos_watched: 4,
+    videos_progress: 4.56,
+    last_opened_at: '2026-11-30T10:00:00Z',
+  });
+
+  it('says how much is complete, counting part-watched videos', () => {
+    const card = courseCardProgress(course);
+    expect(card?.share).toBeCloseTo(0.456);
+    expect(card?.label).toBe('45% complete · 4 of 10 videos watched');
+    expect(card?.finished).toBe(false);
+  });
+
+  it('says Completed once every video is watched', () => {
+    expect(courseCardProgress({ ...course, videosWatched: 10, videosProgress: 10 })).toEqual({
+      share: 1,
+      label: 'Completed · all 10 videos watched',
+      finished: true,
+    });
+  });
+
+  it('says nothing before the course is started, or when it has no videos', () => {
+    expect(courseCardProgress(undefined)).toBeNull();
+    expect(courseCardProgress({ ...course, lastOpenedAt: null })).toBeNull();
+    expect(courseCardProgress({ ...course, videos: 0 })).toBeNull();
+  });
+
+  it('rounds down, so 100 % means finished', () => {
+    expect(percentComplete(0.999)).toBe(99);
+    expect(percentComplete(1)).toBe(100);
+    expect(percentComplete(0)).toBe(0);
   });
 });

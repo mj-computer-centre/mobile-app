@@ -59,9 +59,28 @@ export function resumeAt(
   return Math.max(0, Math.floor(position - REWIND_SECONDS));
 }
 
+type VideoPlace = Pick<LessonProgress, 'done' | 'positionSeconds' | 'durationSeconds'>;
+
+/** 0 to 1: how much of one video has been watched. A watched video counts as all of it. */
+export function videoFraction(
+  progress: VideoPlace | undefined,
+  durationSeconds?: number | null,
+): number {
+  if (!progress) return 0;
+  if (progress.done) return 1;
+  const length = progress.durationSeconds ?? durationSeconds ?? null;
+  return length && length > 0 ? Math.min(Math.max(progress.positionSeconds / length, 0), 1) : 0;
+}
+
 export interface ContentProgress {
   videos: number;
   videosWatched: number;
+  /**
+   * How many videos' worth has been watched: a watched video counts 1, one stopped half-way
+   * 0.5. Moves the bar while a long video is being watched; the database counts the same
+   * (student_course_progress).
+   */
+  videosProgress: number;
   pdfs: number;
   pdfsOpened: number;
 }
@@ -72,17 +91,20 @@ export interface ContentProgress {
  */
 export function contentProgress(
   nodes: readonly ContentNode[],
-  progress: ReadonlyMap<string, Pick<LessonProgress, 'done'>>,
+  progress: ReadonlyMap<string, VideoPlace>,
 ): ContentProgress {
-  const videoIds = new Set<string>();
+  const videos = new Map<string, number | null>();
   for (const { item } of lessonsInOrder(nodes)) {
-    if (item.kind === 'video') videoIds.add(item.id);
+    if (item.kind === 'video') videos.set(item.id, item.durationSeconds);
   }
   const pdfIds = new Set(notesIn(nodes).map((note) => note.pdf.id));
   const done = (id: string) => progress.get(id)?.done === true;
+  let videosProgress = 0;
+  for (const [id, length] of videos) videosProgress += videoFraction(progress.get(id), length);
   return {
-    videos: videoIds.size,
-    videosWatched: [...videoIds].filter(done).length,
+    videos: videos.size,
+    videosWatched: [...videos.keys()].filter(done).length,
+    videosProgress,
     pdfs: pdfIds.size,
     pdfsOpened: [...pdfIds].filter(done).length,
   };
@@ -95,9 +117,62 @@ export function videosWatchedLabel(progress: Pick<ContentProgress, 'videos' | 'v
   return `${progress.videosWatched} of ${progress.videos} ${noun} watched`;
 }
 
-/** 0 to 1: the share of videos watched, for a progress bar. */
-export function watchedShare(progress: Pick<ContentProgress, 'videos' | 'videosWatched'>): number {
-  return progress.videos === 0 ? 0 : progress.videosWatched / progress.videos;
+/**
+ * 0 to 1: how much of the videos has been watched, for a progress bar. Part-watched videos count
+ * by how far they got, when that is known.
+ */
+export function watchedShare(
+  progress: Pick<ContentProgress, 'videos' | 'videosWatched'> & { videosProgress?: number },
+): number {
+  if (progress.videos === 0) return 0;
+  return Math.min((progress.videosProgress ?? progress.videosWatched) / progress.videos, 1);
+}
+
+/** Whole percents, rounded down, so 100 % means every video watched. */
+export function percentComplete(share: number): number {
+  return share >= 1 ? 100 : Math.max(0, Math.floor(share * 100));
+}
+
+/** A student's progress in one course, for the bar on its card. */
+export interface CourseProgress {
+  courseId: string;
+  videos: number;
+  videosWatched: number;
+  videosProgress: number;
+  /** When they last opened something in it; null when they have not started it. */
+  lastOpenedAt: string | null;
+}
+
+export function toCourseProgress(row: {
+  course_id: string;
+  videos: number;
+  videos_watched: number;
+  videos_progress: number | null;
+  last_opened_at: string | null;
+}): CourseProgress {
+  return {
+    courseId: row.course_id,
+    videos: row.videos,
+    videosWatched: row.videos_watched,
+    videosProgress: row.videos_progress ?? row.videos_watched,
+    lastOpenedAt: row.last_opened_at,
+  };
+}
+
+/**
+ * What a course card says about the student's progress, or null when there is nothing to say
+ * (not started, or a course without videos): "40% complete · 4 of 10 videos watched".
+ */
+export function courseCardProgress(
+  progress: CourseProgress | undefined,
+): { share: number; label: string; finished: boolean } | null {
+  if (!progress || progress.videos === 0 || !progress.lastOpenedAt) return null;
+  const share = watchedShare(progress);
+  const finished = progress.videosWatched >= progress.videos;
+  const label = finished
+    ? `Completed · all ${progress.videos} ${progress.videos === 1 ? 'video' : 'videos'} watched`
+    : `${percentComplete(share)}% complete · ${videosWatchedLabel(progress) ?? ''}`;
+  return { share: finished ? 1 : share, label, finished };
 }
 
 /** What the app records: a lesson opened, and for a video where the student is in it. */

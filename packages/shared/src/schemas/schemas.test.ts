@@ -22,6 +22,7 @@ describe('course form', () => {
       original_price_paise: 1499900,
       about_points: ['12 months', 'Free certificate'],
       is_published: true,
+      coming_soon: false,
     });
   });
 

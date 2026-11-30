@@ -195,11 +195,22 @@ function VideoLessonView({
     </View>
   );
   // What sits beside the video: the other videos and notes, tests, and smaller groups.
+  const videosHere = siblings.flatMap((node) =>
+    node.type === 'lesson' && node.lesson.kind === 'video' ? [node.lesson.id] : [],
+  );
+  const playingAt = videosHere.indexOf(lesson.id);
   const playlist = (
     <View style={styles.playlist}>
-      <AppText variant="heading" accessibilityRole="header">
-        {`In ${placeName}`}
-      </AppText>
+      <View style={styles.titles}>
+        <AppText variant="heading" accessibilityRole="header">
+          {`In ${placeName}`}
+        </AppText>
+        {playingAt >= 0 && videosHere.length > 1 ? (
+          <AppText variant="caption" color="primary">
+            {`Playing video ${playingAt + 1} of ${videosHere.length}`}
+          </AppText>
+        ) : null}
+      </View>
       <ListGroup>
         {contentRows(siblings, {
           courseId,

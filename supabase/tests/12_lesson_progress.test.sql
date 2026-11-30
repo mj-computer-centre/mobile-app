@@ -77,9 +77,14 @@ select tests.check_raises(
 select tests.check_raises($$update public.lesson_progress set completed_at = now()$$,
   'permission denied', 'a student cannot mark things done by hand');
 
+select tests.check_equal(
+  (select videos || '/' || videos_watched || '/' || videos_progress
+   from public.student_course_progress(auth.uid())
+   where course_id = '00000000-0000-0000-0000-0000000000c1'),
+  '1/1/1', 'a student reads their own progress in each course, for the course cards');
 select tests.check_raises(
-  $$select * from public.student_course_progress(auth.uid())$$,
-  'mcc:staff_only', 'a student cannot read the per-course report');
+  format('select * from public.student_course_progress(%L)', :'ravi_id'),
+  'mcc:staff_only', 'a student cannot read another student''s per-course report');
 
 select tests.act_as(:'ravi_id');
 select public.record_lesson_progress('00000000-0000-0000-0000-0000000000b1',
@@ -113,6 +118,21 @@ select tests.check_equal(
 select tests.check_equal(
   (select count(*) from public.student_course_progress(:'asha_id')), 1::bigint,
   'per course: published courses only');
+
+-- Part of a video moves the course's bar: Asha is half-way into a second video of the course.
+select tests.act_as_superuser();
+insert into public.lessons (id, kind, title, youtube_video_id, duration_seconds)
+values ('00000000-0000-0000-0000-0000000000b3', 'video', 'Keyboard', 'ccccccccccc', 400);
+insert into public.section_items (section_id, lesson_id, position)
+values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b3', 2);
+select tests.act_as(:'asha_id');
+select public.record_lesson_progress('00000000-0000-0000-0000-0000000000b3',
+  '00000000-0000-0000-0000-0000000000c1', 200, 400);
+select tests.check_equal(
+  (select videos || '/' || videos_watched || '/' || videos_progress
+   from public.student_course_progress(auth.uid())
+   where course_id = '00000000-0000-0000-0000-0000000000c1'),
+  '2/1/1.5', 'a video watched half-way counts as half a video');
 
 -- Deleting an account deletes its progress --------------------------------------------------------
 select tests.act_as_superuser();

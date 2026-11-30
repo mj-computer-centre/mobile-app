@@ -35,6 +35,15 @@ updating from the Play Store will meet (build 5 closed on opening any course thi
 - [ ] Watch a video to the end (or past nine tenths): it shows Watched in the course; the course page says how many videos are watched.
 - [ ] Open a PDF: it shows Opened. The home page's Continue learning offers the next video of the course you used last.
 - [ ] Admin → Students: the student shows last active and counts; tapping them shows each course's progress, recent lessons and test scores.
+- [ ] Half-watch a video: back on Home and All courses, that course's card shows a bar and "N% complete"; it moves again after the next video.
+- [ ] The playing video stands out in the list under the player (darkened picture, "Playing", a blue bar on its left), and the list says "Playing video N of M".
+- [ ] Admin: on a student's page, Delete this student's account, confirm: they leave the Students list. Try it on a staff member's account: refused.
+- [ ] Profile: Delete my account is at the bottom and asks twice.
+
+### Coming soon
+
+- [ ] Admin: switch Coming soon on for a published course. Students and a visitor see its card marked Coming soon; its page says Coming soon and shows no videos, notes or outline.
+- [ ] Staff still see what is inside it. Switch Coming soon off: students can open it.
 
 ### No-exit checklist (player)
 

@@ -12,6 +12,8 @@ export interface ThumbnailProps {
   accessibilityLabel?: string;
   /** A small label in the corner, such as a video's length. */
   caption?: string | undefined;
+  /** Darkens the picture and says "Playing": the video playing now, in a list. */
+  playing?: boolean;
 }
 
 export function Thumbnail({
@@ -20,6 +22,7 @@ export function Thumbnail({
   fallbackIcon = 'image-outline',
   accessibilityLabel,
   caption,
+  playing = false,
 }: ThumbnailProps) {
   const { colors } = useTheme();
   const box = [
@@ -43,7 +46,13 @@ export function Thumbnail({
           <Icon name={fallbackIcon} color="textFaint" size={width && width < 100 ? 20 : 32} />
         </View>
       )}
-      {caption ? (
+      {playing ? (
+        <View style={[StyleSheet.absoluteFill, styles.centre, styles.playing]}>
+          <Icon name="play-circle" size={width && width < 100 ? 22 : 30} color="onHero" />
+          <Text style={styles.captionText}>Playing</Text>
+        </View>
+      ) : null}
+      {caption && !playing ? (
         <View style={styles.caption}>
           <Text style={styles.captionText}>{caption}</Text>
         </View>
@@ -56,6 +65,7 @@ const styles = StyleSheet.create({
   box: { aspectRatio: 16 / 9, borderRadius: radius.sm, overflow: 'hidden' },
   fill: { width: '100%' },
   centre: { alignItems: 'center', justifyContent: 'center' },
+  playing: { backgroundColor: 'rgba(11, 14, 42, 0.62)', gap: 2 },
   // Always white on near-black: it sits on a picture, whatever the theme.
   caption: {
     position: 'absolute',

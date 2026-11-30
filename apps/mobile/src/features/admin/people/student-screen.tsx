@@ -1,7 +1,16 @@
-import { formatDate, formatDateTime, formatDuration, formatIndianMobile } from '@mcc/shared';
+import {
+  formatDate,
+  formatDateTime,
+  formatDuration,
+  formatIndianMobile,
+  percentComplete,
+  toAppError,
+  watchedShare,
+} from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 
+import { confirmAction, showMessage } from '@/lib/platform/confirm';
 import { routes } from '@/lib/routes';
 import {
   AppText,
@@ -23,13 +32,14 @@ import {
 } from '@/ui';
 
 import { AdminSection } from '../shared/admin-section';
-import { useStudent } from './hooks';
+import { useRemoveStudent, useStudent } from './hooks';
 import type { ActivityRow, CourseProgressRow } from './student-api';
 
 /** One student, as staff see them: who they are, and what they have watched, read and taken. */
 export function StudentScreen({ userId }: { userId: string }) {
   const { isWide } = useLayout();
   const { student, courses, activity, tests } = useStudent(userId);
+  const remove = useRemoveStudent();
 
   if (student.isPending) return <LoadingState />;
   if (student.isError)
@@ -52,6 +62,23 @@ export function StudentScreen({ userId }: { userId: string }) {
     { label: 'PDFs opened', value: s.pdfs_opened ?? 0 },
     { label: 'Tests taken', value: s.tests_taken ?? 0 },
   ];
+  const confirmRemove = async () => {
+    const ok = await confirmAction({
+      title: `Delete ${name}’s account?`,
+      message:
+        'Their profile, mobile number, video progress and test results are removed for good. They can sign in again later, but as a new student. This cannot be undone.',
+      confirmLabel: 'Delete account',
+      destructive: true,
+    });
+    if (!ok) return;
+    remove.mutate(userId, {
+      onSuccess: () => {
+        if (router.canGoBack()) router.back();
+        else router.replace(routes.admin.students);
+      },
+      onError: (error) => showMessage('Could not delete the account', toAppError(error).message),
+    });
+  };
   const started = (courses.data ?? []).filter((c) => c.lastOpenedAt || c.videosWatched > 0);
   const notStarted = (courses.data ?? []).filter((c) => !c.lastOpenedAt && c.videosWatched === 0);
 
@@ -184,18 +211,33 @@ export function StudentScreen({ userId }: { userId: string }) {
           </ListGroup>
         )}
       </AdminSection>
+
+      <AdminSection
+        title="Account"
+        description="Deleting removes the student and everything kept for them. Use it for fake or duplicate accounts, or when a student asks."
+        bare>
+        <Button
+          label="Delete this student’s account"
+          icon="delete-outline"
+          variant="danger"
+          loading={remove.isPending}
+          onPress={() => void confirmRemove()}
+          style={styles.remove}
+        />
+      </AdminSection>
     </Screen>
   );
 }
 
 function CourseProgress({ course }: { course: CourseProgressRow }) {
-  const share = course.videos > 0 ? course.videosWatched / course.videos : 0;
+  const share = watchedShare(course);
   return (
     <View style={styles.course}>
       <AppText variant="bodyStrong">{course.title}</AppText>
       {course.videos > 0 ? <ProgressBar value={share} height={6} /> : null}
       <AppText variant="caption" color="textMuted">
         {[
+          `${percentComplete(share)}% complete`,
           `${course.videosWatched} of ${course.videos} videos watched`,
           course.pdfs > 0 ? `${course.pdfsOpened} of ${course.pdfs} PDFs opened` : null,
           course.lastOpenedAt ? `last opened ${formatDateTime(course.lastOpenedAt)}` : null,
@@ -227,4 +269,5 @@ const styles = StyleSheet.create({
   figure: { width: '50%', paddingRight: spacing.md },
   figureWide: { flex: 1, paddingRight: spacing.md },
   course: { padding: spacing.lg, gap: spacing.sm },
+  remove: { alignSelf: 'flex-start' },
 });

@@ -93,6 +93,8 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test | done   |
 | ADM-14 | Several centres (branches) on the Contact page, with Directions each; add, change, reorder and remove them in Centre details                                           | done   |
 | ADM-15 | Students page with each student's progress (videos watched, PDFs, tests, last active) and a page per student: courses, recent lessons, test scores                     | done   |
+| ADM-16 | Delete a student's account from their page in Admin → Students (`remove-student` function; staff are refused)                                                          | done   |
+| ADM-17 | Coming soon: a published course announced before it opens; its card shows, what it holds stays hidden from students and visitors                                       | done   |
 
 ## Pictures (IMG)
 
@@ -150,6 +152,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ------ | -------------------------------------------------------------------------------- | ------ |
 | LTR-01 | Push notification when a new lesson is added                                     | todo   |
 | LTR-02 | Continue watching and progress tracking (resume videos, Continue, Watched ticks) | done   |
+| LTR-08 | "% complete" bar on each course card, counting part-watched videos               | done   |
 | LTR-03 | Search across courses and lessons                                                | todo   |
 | LTR-04 | Hindi / English switch                                                           | todo   |
 | LTR-05 | Certified students gallery                                                       | todo   |

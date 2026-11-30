@@ -69,7 +69,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
   {
     heading: 'How long we keep it',
     intro:
-      'For as long as you have an account. When you delete your account, your details, your test results and your record of watched videos and opened notes are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
+      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results and your record of watched videos and opened notes are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
   },
   {
     heading: 'Children',
@@ -154,8 +154,8 @@ export function PrivacyScreen() {
         <View style={styles.point}>
           <AppText color="textMuted">•</AppText>
           <AppText style={styles.pointText}>
-            Delete your account and everything kept with it: open Profile and press “Delete my
-            account”. The steps are on the{' '}
+            Delete your account and everything kept with it: open Profile, scroll to the bottom and
+            press “Delete my account”. The steps are on the{' '}
             <InlineLink href={routes.deleteAccountInfo}>Delete your account</InlineLink> page.
           </AppText>
         </View>

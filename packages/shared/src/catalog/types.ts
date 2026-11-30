@@ -6,8 +6,9 @@ import type { GroupLevel } from '../db';
  * Add one whenever a shape below changes, so an update drops the old copies instead of reading
  * them as the new shape. Version 1 held a course's `units`; version 2 holds its `contents` tree,
  * and a build that read a version 1 copy as version 2 closed the moment a course opened.
+ * Version 3 adds `comingSoon` to every course.
  */
-export const CATALOG_CACHE_VERSION = 2;
+export const CATALOG_CACHE_VERSION = 3;
 
 export interface CourseSummary {
   id: string;
@@ -20,6 +21,8 @@ export interface CourseSummary {
   pricePaise: number;
   isPaid: boolean;
   isPublished: boolean;
+  /** Announced, not open yet: the card shows, what it holds does not (until staff open it). */
+  comingSoon: boolean;
 }
 
 export interface PdfLesson {

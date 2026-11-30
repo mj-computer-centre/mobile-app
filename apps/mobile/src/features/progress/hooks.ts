@@ -1,10 +1,15 @@
-import { applyProgress, type LessonProgress, type ProgressEntry } from '@mcc/shared';
+import {
+  applyProgress,
+  type CourseProgress,
+  type LessonProgress,
+  type ProgressEntry,
+} from '@mcc/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth';
 import { devBypass } from '@/lib/dev-bypass';
 
-import { fetchMyProgress, recordProgress } from './api';
+import { fetchMyCourseProgress, fetchMyProgress, recordProgress } from './api';
 
 /**
  * Personal data: never under the `catalog` key, so it is never written to the phone's disk
@@ -13,6 +18,7 @@ import { fetchMyProgress, recordProgress } from './api';
 export const progressKeys = {
   all: ['progress'] as const,
   mine: (userId: string) => ['progress', 'mine', userId] as const,
+  courses: (userId: string) => ['progress', 'courses', userId] as const,
 };
 
 /** The signed-in student's progress, most recent first. Only behind the sign-in gate. */
@@ -32,6 +38,22 @@ export function useProgressByLesson(): ReadonlyMap<string, LessonProgress> {
 }
 
 /**
+ * The signed-in student's progress in each course, by course id, for the bars on the course
+ * cards. A screen that is not in front (`inFront` false) stops listening, and asks again when it
+ * comes back if a video was watched meanwhile.
+ */
+export function useMyCourseProgress(inFront = true): ReadonlyMap<string, CourseProgress> {
+  const userId = useUserId();
+  const query = useQuery({
+    queryKey: progressKeys.courses(userId),
+    queryFn: () => fetchMyCourseProgress(userId),
+    staleTime: 5 * 60_000,
+    subscribed: inFront,
+  });
+  return new Map((query.data ?? []).map((item) => [item.courseId, item]));
+}
+
+/**
  * Records progress: the list on the phone changes at once (a tick, "Continue"), and the
  * database is told in the background. A save that fails is not shown: the next one, a few
  * seconds later, carries the same information.
@@ -44,6 +66,14 @@ export function useRecordProgress(): (entry: ProgressEntry) => void {
       applyProgress(list ?? [], entry, new Date().toISOString()),
     );
     if (devBypass) return; // demo mode saves nothing
-    recordProgress(entry).catch(() => undefined);
+    recordProgress(entry)
+      // The course cards ask again the next time they are in front, not on every save.
+      .then(() =>
+        queryClient.invalidateQueries({
+          queryKey: progressKeys.courses(userId),
+          refetchType: 'none',
+        }),
+      )
+      .catch(() => undefined);
   };
 }

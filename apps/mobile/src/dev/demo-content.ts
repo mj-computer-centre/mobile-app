@@ -147,6 +147,7 @@ function course(
   originalPricePaise: number,
   isPublished: boolean,
   items: DemoItem[],
+  comingSoon = false,
 ): DemoCourse {
   return {
     record: {
@@ -158,6 +159,7 @@ function course(
       price_paise: 0,
       is_paid: false,
       is_published: isPublished,
+      coming_soon: comingSoon,
       about_points: [
         'Video lessons in Hindi',
         'PDF notes',
@@ -193,6 +195,17 @@ export const demoCourses: DemoCourse[] = [
   course(4, 'DDTP', 'Diploma in Desktop Publishing', '6 months', 699900, true, [g(105), g(106)]),
   // A draft: staff see it in the course list, students do not; inside ADCA everyone sees it.
   course(5, 'DFA', 'Diploma in Financial Accounting', '6 months', 599900, false, [g(104)]),
+  // Announced, not open yet: its card shows with a Coming soon mark.
+  course(
+    6,
+    'Python',
+    'Programming in Python, from the first line',
+    '3 months',
+    499900,
+    true,
+    [],
+    true,
+  ),
 ];
 
 export function toSummary({ record }: DemoCourse): CourseSummary {
@@ -206,6 +219,7 @@ export function toSummary({ record }: DemoCourse): CourseSummary {
     pricePaise: record.price_paise,
     isPaid: record.is_paid,
     isPublished: record.is_published,
+    comingSoon: record.coming_soon,
   };
 }
 

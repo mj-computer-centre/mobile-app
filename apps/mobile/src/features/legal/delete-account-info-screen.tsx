@@ -12,8 +12,8 @@ import { LegalPage } from './legal-page';
 
 const STEPS = [
   'Open the Mishra Ji Computer Centre app, or this website, and sign in with your Google account.',
-  'Open Profile.',
-  'Press “Delete my account” and confirm.',
+  'Open Profile and scroll to the bottom.',
+  'Press “Delete my account”, then confirm twice.',
 ];
 
 const DELETED = [

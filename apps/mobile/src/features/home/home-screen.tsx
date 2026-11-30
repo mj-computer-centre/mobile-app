@@ -12,6 +12,7 @@ import {
 } from '@/features/catalog';
 import { ContactActions, useCentres, useSettings } from '@/features/contact';
 import { useMyProfile } from '@/features/profile';
+import { useMyCourseProgress } from '@/features/progress';
 import { NextTestCard, pickFeaturedTest, useMyTests, useServerNow } from '@/features/tests';
 import { routes } from '@/lib/routes';
 import {
@@ -44,10 +45,12 @@ export function HomeScreen() {
   const [boardWidth, setBoardWidth] = useState(0);
   // What moves by itself stops while another screen is in front of Home.
   const inFront = useIsFocused();
+  const progress = useMyCourseProgress(inFront);
 
   const firstName = profile.data?.full_name?.split(' ')[0];
   const featured = tests.data ? pickFeaturedTest(tests.data.tests, now) : null;
-  const courseCount = courses.data?.length ?? 0;
+  // Courses a student can open today; those coming soon are not counted.
+  const courseCount = courses.data?.filter((course) => !course.comingSoon).length ?? 0;
 
   const greeting = (
     <View style={styles.greeting}>
@@ -126,6 +129,7 @@ export function HomeScreen() {
         ) : isWide ? (
           <CourseGrid
             courses={courses.data.slice(0, 6)}
+            progress={progress}
             onOpen={(course) => router.push(routes.course(course.id))}
           />
         ) : (
@@ -140,6 +144,7 @@ export function HomeScreen() {
                 <CourseCard
                   course={course}
                   width={268}
+                  progress={progress.get(course.id)}
                   onPress={() => router.push(routes.course(course.id))}
                 />
               </Reveal>

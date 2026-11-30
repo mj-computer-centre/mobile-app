@@ -26,6 +26,7 @@ export type CourseRow = Pick<
   | 'price_paise'
   | 'is_paid'
   | 'is_published'
+  | 'coming_soon'
 >;
 
 export type LessonRow = Pick<
@@ -77,6 +78,7 @@ export function toCourseSummary(
     pricePaise: row.price_paise,
     isPaid: row.is_paid,
     isPublished: row.is_published,
+    comingSoon: row.coming_soon,
   };
 }
 

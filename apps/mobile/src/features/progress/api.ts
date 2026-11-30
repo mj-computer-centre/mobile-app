@@ -1,4 +1,10 @@
-import { toLessonProgress, type LessonProgress, type ProgressEntry } from '@mcc/shared';
+import {
+  toCourseProgress,
+  toLessonProgress,
+  type CourseProgress,
+  type LessonProgress,
+  type ProgressEntry,
+} from '@mcc/shared';
 
 import { run, runVoid } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
@@ -30,4 +36,10 @@ export async function recordProgress(entry: ProgressEntry): Promise<void> {
       ...(entry.durationSeconds ? { p_duration_seconds: Math.round(entry.durationSeconds) } : {}),
     }),
   );
+}
+
+/** The signed-in person's progress in each published course, for the bars on the course cards. */
+export async function fetchMyCourseProgress(userId: string): Promise<CourseProgress[]> {
+  const rows = await run(supabase().rpc('student_course_progress', { p_user_id: userId }));
+  return rows.map(toCourseProgress);
 }

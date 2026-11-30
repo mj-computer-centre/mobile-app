@@ -1,6 +1,6 @@
-import type { LessonKind } from '@mcc/shared';
+import { removeStudentResponseSchema, type LessonKind } from '@mcc/shared';
 
-import { run, runMaybe } from '@/lib/data';
+import { invokeFunction, run, runMaybe } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
 
 import type { Student } from './api';
@@ -15,6 +15,8 @@ export interface CourseProgressRow {
   title: string;
   videos: number;
   videosWatched: number;
+  /** Videos' worth watched, part-watched ones counted by how far they got. */
+  videosProgress: number;
   pdfs: number;
   pdfsOpened: number;
   lastOpenedAt: string | null;
@@ -28,6 +30,7 @@ export async function fetchStudentCourses(userId: string): Promise<CourseProgres
     title: row.title,
     videos: row.videos,
     videosWatched: row.videos_watched,
+    videosProgress: row.videos_progress ?? row.videos_watched,
     pdfs: row.pdfs,
     pdfsOpened: row.pdfs_opened,
     lastOpenedAt: row.last_opened_at,
@@ -115,4 +118,12 @@ export async function fetchStudentTests(userId: string): Promise<StudentTestRow[
       };
     }),
   );
+}
+
+/**
+ * Deletes a student's account and everything kept for it, through the remove-student edge
+ * function (staff only; someone on the staff is refused).
+ */
+export async function removeStudent(userId: string): Promise<void> {
+  await invokeFunction('remove-student', { userId }, removeStudentResponseSchema);
 }

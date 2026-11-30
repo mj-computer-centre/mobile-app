@@ -99,6 +99,7 @@ pnpm dlx supabase functions deploy delete-account --use-api
 pnpm dlx supabase functions deploy course-image --use-api
 pnpm dlx supabase functions deploy upload-image --use-api
 pnpm dlx supabase functions deploy remove-images --use-api
+pnpm dlx supabase functions deploy remove-student --use-api
 ```
 
 | Function         | What it does                                                         | Secrets it needs  |
@@ -108,6 +109,7 @@ pnpm dlx supabase functions deploy remove-images --use-api
 | `course-image`   | Draws one AI picture for a course cover (staff only, 40 a day)       | `CLOUDFLARE_*`    |
 | `upload-image`   | Stores a course cover or banner on Cloudinary (staff only)           | `CLOUDINARY_*`    |
 | `remove-images`  | Removes pictures nothing shows any more from Cloudinary (staff only) | `CLOUDINARY_*`    |
+| `remove-student` | Deletes a student's account, from Admin → Students (staff only)      | none              |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 

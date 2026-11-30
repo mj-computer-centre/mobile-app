@@ -36,6 +36,8 @@ export const courseFormSchema = z.object({
       'Keep each point under 120 characters',
     ),
   isPublished: z.boolean(),
+  /** Shown to students with a Coming soon mark; what it holds stays hidden until it is off. */
+  comingSoon: z.boolean(),
 });
 
 export type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -47,6 +49,7 @@ export const EMPTY_COURSE_FORM: CourseFormValues = {
   originalPriceRupees: '',
   aboutPointsText: '',
   isPublished: false,
+  comingSoon: false,
 };
 
 export function courseFormToRow(
@@ -61,6 +64,7 @@ export function courseFormToRow(
       : null,
     about_points: splitLines(values.aboutPointsText),
     is_published: values.isPublished,
+    coming_soon: values.comingSoon,
   };
 }
 
@@ -73,6 +77,7 @@ export function courseRowToForm(
     | 'original_price_paise'
     | 'about_points'
     | 'is_published'
+    | 'coming_soon'
   >,
 ): CourseFormValues {
   return {
@@ -83,5 +88,6 @@ export function courseRowToForm(
       row.original_price_paise === null ? '' : String(paiseToRupees(row.original_price_paise)),
     aboutPointsText: row.about_points.join('\n'),
     isPublished: row.is_published,
+    comingSoon: row.coming_soon,
   };
 }

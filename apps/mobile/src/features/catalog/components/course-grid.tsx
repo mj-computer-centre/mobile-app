@@ -1,4 +1,4 @@
-import type { CourseSummary } from '@mcc/shared';
+import type { CourseProgress, CourseSummary } from '@mcc/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +10,8 @@ export interface CourseGridProps {
   courses: CourseSummary[];
   onOpen: (course: CourseSummary) => void;
   showDraftBadge?: boolean;
+  /** The signed-in student's progress, by course id; leave out for visitors. */
+  progress?: ReadonlyMap<string, CourseProgress> | undefined;
 }
 
 /** One column on a phone, two or three on a laptop, from the space the grid actually gets. */
@@ -30,7 +32,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
  * Course cards in as many columns as fit. The column count follows the space the grid gets
  * (the sidebar takes some of the window).
  */
-export function CourseGrid({ courses, onOpen, showDraftBadge }: CourseGridProps) {
+export function CourseGrid({ courses, onOpen, showDraftBadge, progress }: CourseGridProps) {
   const { columns, onLayout } = useColumns();
 
   return (
@@ -44,6 +46,7 @@ export function CourseGrid({ courses, onOpen, showDraftBadge }: CourseGridProps)
                 course={course}
                 stretch
                 showDraftBadge={showDraftBadge}
+                progress={progress?.get(course.id)}
                 onPress={() => onOpen(course)}
               />
             </Reveal>

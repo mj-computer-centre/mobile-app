@@ -1,7 +1,7 @@
-import type { CourseSummary } from '@mcc/shared';
+import { courseCardProgress, type CourseProgress, type CourseSummary } from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Badge, Icon, Key, keyDepth, radius, spacing } from '@/ui';
+import { AppText, Badge, Icon, Key, keyDepth, ProgressBar, radius, spacing } from '@/ui';
 
 import { CourseCover } from './course-cover';
 import { PriceTag } from './price-tag';
@@ -14,10 +14,20 @@ export interface CourseCardProps {
   /** Grow to the height of its grid row, so cards side by side line up. */
   stretch?: boolean;
   showDraftBadge?: boolean;
+  /** The signed-in student's progress in it: a bar at the bottom once they have started. */
+  progress?: CourseProgress | undefined;
 }
 
 /** A course, as a large key: pressing it opens the course. */
-export function CourseCard({ course, onPress, width, stretch, showDraftBadge }: CourseCardProps) {
+export function CourseCard({
+  course,
+  onPress,
+  width,
+  stretch,
+  showDraftBadge,
+  progress,
+}: CourseCardProps) {
+  const done = course.comingSoon ? null : courseCardProgress(progress);
   return (
     <Key
       tone="neutral"
@@ -25,11 +35,20 @@ export function CourseCard({ course, onPress, width, stretch, showDraftBadge }: 
       cornerRadius={radius.lg}
       lifts
       onPress={onPress}
-      accessibilityLabel={course.title}
+      accessibilityLabel={[course.title, course.comingSoon ? 'coming soon' : null, done?.label]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityHint="Opens the course"
       style={width ? { width } : stretch ? styles.stretch : undefined}
       faceStyle={styles.face}>
-      <CourseCover title={course.title} imageUrl={course.imageUrl} />
+      <View>
+        <CourseCover title={course.title} imageUrl={course.imageUrl} />
+        {course.comingSoon ? (
+          <View style={styles.flag}>
+            <Badge label="Coming soon" tone="accent" icon="clock-outline" />
+          </View>
+        ) : null}
+      </View>
       <View style={styles.body}>
         <AppText variant="heading" numberOfLines={1}>
           {course.title}
@@ -52,6 +71,21 @@ export function CourseCard({ course, onPress, width, stretch, showDraftBadge }: 
         </View>
         {showDraftBadge && !course.isPublished ? (
           <Badge label="Draft: students can’t see it" tone="warning" icon="pencil-outline" />
+        ) : null}
+        {done ? (
+          <View style={styles.progress}>
+            <ProgressBar
+              value={done.share}
+              height={6}
+              color={done.finished ? 'success' : 'primary'}
+            />
+            <AppText
+              variant="caption"
+              color={done.finished ? 'success' : 'textMuted'}
+              numberOfLines={1}>
+              {done.label}
+            </AppText>
+          </View>
         ) : null}
       </View>
     </Key>
@@ -77,4 +111,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   duration: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  // Top right: covers without a picture print the course's short name at the top left.
+  flag: { position: 'absolute', top: spacing.md, right: spacing.md },
+  progress: { gap: spacing.xs, paddingTop: spacing.sm },
 });

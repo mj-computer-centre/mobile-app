@@ -54,12 +54,15 @@ export function LessonRow({
         active && { backgroundColor: colors.primarySoft },
         !active && (state.pressed || state.hovered) && { backgroundColor: colors.surfaceMuted },
       ]}>
+      {/* The video playing now: a bar down its left edge, a darkened picture, a blue title. */}
+      {active ? <View style={[styles.stripe, { backgroundColor: colors.primary }]} /> : null}
       {lesson.kind === 'video' ? (
         <Thumbnail
           uri={lesson.thumbnailUrl}
           width={THUMBNAIL_WIDTH}
           fallbackIcon="play-circle-outline"
           caption={lesson.durationSeconds ? formatDuration(lesson.durationSeconds) : undefined}
+          playing={active}
         />
       ) : (
         <View style={styles.pdf}>
@@ -67,7 +70,7 @@ export function LessonRow({
         </View>
       )}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText variant="bodyStrong" numberOfLines={2} color={active ? 'primary' : undefined}>
           {lesson.title}
         </AppText>
         <AppText variant="caption" color="textMuted" numberOfLines={1}>
@@ -92,6 +95,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
   },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
   pdf: { width: THUMBNAIL_WIDTH, alignItems: 'center' },
   text: { flex: 1, gap: 3 },
 });

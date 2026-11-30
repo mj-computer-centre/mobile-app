@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { View } from 'react-native';
 
 import { StaffActions, useStaffRole } from '@/features/auth';
+import { useMyCourseProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import { AppText, Button, EmptyState, ErrorState, Screen, spacing } from '@/ui';
 
@@ -12,6 +13,7 @@ export function CoursesScreen() {
   // Staff see drafts here too (marked as drafts), so a course they have just added is not missing.
   const staff = useStaffRole() !== null;
   const courses = useCourses({ includeDrafts: staff });
+  const progress = useMyCourseProgress(useIsFocused());
 
   return (
     <Screen
@@ -51,6 +53,7 @@ export function CoursesScreen() {
         <CourseGrid
           courses={courses.data}
           showDraftBadge={staff}
+          progress={progress}
           onOpen={(course) => router.push(routes.course(course.id))}
         />
       )}

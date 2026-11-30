@@ -6,6 +6,7 @@ export const ERROR_CODES = [
   'staff_only',
   'owner_only',
   'last_owner',
+  'student_is_staff',
   'user_not_found',
   'course_not_found',
   'section_not_found',
@@ -51,6 +52,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   staff_only: 'Only the centre’s staff can do this.',
   owner_only: 'Only the owner can do this.',
   last_owner: 'The centre needs at least one owner. Add another owner first.',
+  student_is_staff: 'This person is on the staff. Remove them from Staff first.',
   user_not_found:
     'No account with this email. Ask them to sign in to the app once, then try again.',
   course_not_found: 'This course no longer exists.',

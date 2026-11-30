@@ -280,6 +280,7 @@ export type Database = {
       courses: {
         Row: {
           about_points: string[];
+          coming_soon: boolean;
           created_at: string;
           duration_text: string;
           id: string;
@@ -295,6 +296,7 @@ export type Database = {
         };
         Insert: {
           about_points?: string[];
+          coming_soon?: boolean;
           created_at?: string;
           duration_text?: string;
           id?: string;
@@ -310,6 +312,7 @@ export type Database = {
         };
         Update: {
           about_points?: string[];
+          coming_soon?: boolean;
           created_at?: string;
           duration_text?: string;
           id?: string;
@@ -1243,6 +1246,7 @@ export type Database = {
           pdfs_opened: number;
           title: string;
           videos: number;
+          videos_progress: number;
           videos_watched: number;
         }[];
       };

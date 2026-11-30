@@ -25,6 +25,7 @@ export type ErrorCode =
   | 'staff_only'
   | 'not_signed_in'
   | 'last_owner'
+  | 'student_is_staff'
   | 'invalid_youtube_link'
   | 'youtube_not_found'
   | 'youtube_unavailable'

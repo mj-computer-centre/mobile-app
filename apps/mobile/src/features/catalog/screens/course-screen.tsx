@@ -4,6 +4,7 @@ import {
   lessonsInOrder,
   nextToWatch,
   parentKeyOf,
+  percentComplete,
   videosWatchedLabel,
   watchedShare,
   type CourseDetail,
@@ -11,7 +12,7 @@ import {
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { StaffActions } from '@/features/auth';
+import { StaffActions, useStaffRole } from '@/features/auth';
 import { useMyProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import {
@@ -20,6 +21,7 @@ import {
   ErrorState,
   Icon,
   LoadingState,
+  Notice,
   ProgressBar,
   Screen,
   SectionHeader,
@@ -36,6 +38,7 @@ import { useCourseDetail } from '../hooks';
 export function CourseScreen({ courseId }: { courseId: string }) {
   const course = useCourseDetail(courseId);
   const progress = useMyProgress();
+  const staff = useStaffRole() !== null;
   const { isWide } = useLayout();
 
   if (course.isPending) return <LoadingState />;
@@ -55,7 +58,11 @@ export function CourseScreen({ courseId }: { courseId: string }) {
   const next = nextToWatch(detail.contents, mine);
   const done = contentProgress(detail.contents, new Map(mine.map((item) => [item.lessonId, item])));
   const watchedAll = done.videos > 0 && done.videosWatched === done.videos;
-  const go = next ?? (start ? { video: start, from: startFrom, resuming: false } : null);
+  // Coming soon: students see the page, but nothing inside opens yet. Staff see it all.
+  const notOpenYet = detail.comingSoon && !staff;
+  const go = notOpenYet
+    ? null
+    : (next ?? (start ? { video: start, from: startFrom, resuming: false } : null));
   const goLabel = next
     ? next.resuming
       ? 'Continue watching'
@@ -82,12 +89,23 @@ export function CourseScreen({ courseId }: { courseId: string }) {
         pricePaise={detail.pricePaise}
         originalPricePaise={detail.originalPricePaise}
       />
-      {done.videosWatched > 0 || next ? (
+      {notOpenYet ? (
+        <Notice tone="accent" icon="clock-outline" title="Coming soon">
+          The centre is preparing this course. Its videos and notes will appear here when it opens.
+        </Notice>
+      ) : null}
+      {!notOpenYet && (done.videosProgress > 0 || next) ? (
         <View style={styles.progress}>
-          <AppText variant="caption" color="textMuted">
-            {watchedAll ? `All ${done.videos} videos watched` : videosWatchedLabel(done)}
+          <AppText variant="caption" color={watchedAll ? 'success' : 'textMuted'}>
+            {watchedAll
+              ? `Completed · all ${done.videos} videos watched`
+              : `${percentComplete(watchedShare(done))}% complete · ${videosWatchedLabel(done) ?? ''}`}
           </AppText>
-          <ProgressBar value={watchedShare(done)} height={6} />
+          <ProgressBar
+            value={watchedAll ? 1 : watchedShare(done)}
+            height={6}
+            color={watchedAll ? 'success' : 'primary'}
+          />
         </View>
       ) : null}
       {go ? (
@@ -110,9 +128,11 @@ export function CourseScreen({ courseId }: { courseId: string }) {
   const staffKeys = (
     <StaffActions
       note={
-        detail.isPublished
-          ? 'This is the page students see. Students do not see this box.'
-          : 'This course is a draft: only staff can open this page.'
+        !detail.isPublished
+          ? 'This course is a draft: only staff can open this page.'
+          : detail.comingSoon
+            ? 'Coming soon: students see this page, but not what is inside. Switch Coming soon off in Edit to open it.'
+            : 'This is the page students see. Students do not see this box.'
       }>
       <Button
         label="Edit this course"
@@ -123,7 +143,7 @@ export function CourseScreen({ courseId }: { courseId: string }) {
       />
     </StaffActions>
   );
-  const contents = (
+  const contents = notOpenYet ? null : (
     <View style={styles.section}>
       <SectionHeader
         title="What’s inside"
