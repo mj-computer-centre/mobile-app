@@ -40,6 +40,13 @@ updating from the Play Store will meet (build 5 closed on opening any course thi
 - [ ] Admin: on a student's page, Delete this student's account, confirm: they leave the Students list. Try it on a staff member's account: refused.
 - [ ] Profile: Delete my account is at the bottom and asks twice.
 
+### Day by day (Admin → Students)
+
+- [ ] Watch a video for two minutes on a phone, open a PDF, then on the website open Admin → Students: you are counted under Seen today and Studied today, your row says "Studied today", and today's square is green.
+- [ ] Open your page: Day by day shows today with about 2 min watched, the video with its minutes and the PDF as opened. Skipping ahead in a video does not add minutes.
+- [ ] Open the app without studying on another account: that student shows "Opened today" in marigold.
+- [ ] The Closed test card counts students (not staff) and, from the 12th, the day of 14 and the date to apply.
+
 ### Coming soon
 
 - [ ] Admin: switch Coming soon on for a published course. Students and a visitor see its card marked Coming soon; its page says Coming soon and shows no videos, notes or outline.

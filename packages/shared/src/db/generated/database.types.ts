@@ -31,6 +31,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      app_open_days: {
+        Row: {
+          day: string;
+          first_at: string;
+          last_at: string;
+          on_android: boolean;
+          on_web: boolean;
+          opens: number;
+          user_id: string;
+        };
+        Insert: {
+          day: string;
+          first_at?: string;
+          last_at?: string;
+          on_android?: boolean;
+          on_web?: boolean;
+          opens?: number;
+          user_id: string;
+        };
+        Update: {
+          day?: string;
+          first_at?: string;
+          last_at?: string;
+          on_android?: boolean;
+          on_web?: boolean;
+          opens?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       app_settings: {
         Row: {
           address: string | null;
@@ -327,6 +357,58 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      lesson_activity_days: {
+        Row: {
+          course_id: string | null;
+          day: string;
+          first_at: string;
+          last_at: string;
+          lesson_id: string;
+          seconds_watched: number;
+          user_id: string;
+        };
+        Insert: {
+          course_id?: string | null;
+          day: string;
+          first_at?: string;
+          last_at?: string;
+          lesson_id: string;
+          seconds_watched?: number;
+          user_id: string;
+        };
+        Update: {
+          course_id?: string | null;
+          day?: string;
+          first_at?: string;
+          last_at?: string;
+          lesson_id?: string;
+          seconds_watched?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_activity_days_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lesson_activity_days_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
+          },
+          {
+            foreignKeyName: 'lesson_activity_days_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       lesson_progress: {
         Row: {
@@ -925,6 +1007,20 @@ export type Database = {
         };
         Relationships: [];
       };
+      student_daily_activity: {
+        Row: {
+          app_opens: number | null;
+          day: string | null;
+          on_android: boolean | null;
+          on_web: boolean | null;
+          pdfs: number | null;
+          seconds_watched: number | null;
+          tests: number | null;
+          user_id: string | null;
+          videos: number | null;
+        };
+        Relationships: [];
+      };
       student_directory: {
         Row: {
           city: string | null;
@@ -1168,6 +1264,7 @@ export type Database = {
           title: string;
         }[];
       };
+      record_app_open: { Args: { p_platform?: string }; Returns: undefined };
       record_lesson_progress: {
         Args: {
           p_course_id?: string;

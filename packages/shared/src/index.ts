@@ -9,6 +9,7 @@ export * from './catalog/tree';
 export * from './catalog/mappers';
 export * from './catalog/ordering';
 export * from './progress/progress';
+export * from './activity/daily';
 
 export * from './youtube/parse-url';
 export * from './youtube/duration';

@@ -1,4 +1,11 @@
-import { toCsv, type StaffRole, type ViewRow } from '@mcc/shared';
+import {
+  activeDayCount,
+  secondsWatchedIn,
+  toCsv,
+  type DailyActivity,
+  type StaffRole,
+  type ViewRow,
+} from '@mcc/shared';
 
 import { run, runVoid } from '@/lib/data';
 import { saveTextFile } from '@/lib/platform/save-text-file';
@@ -32,8 +39,21 @@ function formatDate(iso: string | null): string {
     : '';
 }
 
+export interface StudentsExport {
+  students: Student[];
+  /** Each student's days, by student id. */
+  activity: ReadonlyMap<string, ReadonlyMap<string, DailyActivity>>;
+  /** The last 14 days, for the day columns. */
+  days: readonly string[];
+}
+
 /** Downloads (web) or shares (phone) the students list as a CSV that opens in Excel. */
-export async function exportStudentsCsv(students: Student[]): Promise<void> {
+export async function exportStudentsCsv({
+  students,
+  activity,
+  days,
+}: StudentsExport): Promise<void> {
+  const daysOf = (s: Student) => (s.id ? activity.get(s.id) : undefined);
   const csv = toCsv(students, [
     { header: 'Name', value: (s) => s.full_name },
     { header: 'Mobile', value: (s) => s.phone },
@@ -46,6 +66,14 @@ export async function exportStudentsCsv(students: Student[]): Promise<void> {
     { header: 'Videos started', value: (s) => String(s.videos_started ?? 0) },
     { header: 'PDFs opened', value: (s) => String(s.pdfs_opened ?? 0) },
     { header: 'Tests taken', value: (s) => String(s.tests_taken ?? 0) },
+    {
+      header: `Days active (last ${days.length})`,
+      value: (s) => String(activeDayCount(daysOf(s), days)),
+    },
+    {
+      header: `Minutes watched (last ${days.length} days)`,
+      value: (s) => String(Math.floor(secondsWatchedIn(daysOf(s), days) / 60)),
+    },
   ]);
   const stamp = new Date().toISOString().slice(0, 10);
   await saveTextFile(`students-${stamp}.csv`, csv, 'text/csv');

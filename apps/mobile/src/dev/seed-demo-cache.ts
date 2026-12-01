@@ -146,8 +146,9 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
 
   if (role === 'student') return;
-  const demoStudents = demoStudentsWithProgress(NOW, now);
-  seedDemoStudentPages(set, demoStudents, firstCourse, now);
+  const demo = demoStudentsWithProgress(now);
+  const demoStudents = demo.students;
+  seedDemoStudentPages(set, demo, firstCourse, now);
 
   const dashboard: DashboardStats = {
     studentsTotal: demoStudents.length,

@@ -1,9 +1,14 @@
 import {
+  activeDayCount,
   formatDate,
   formatDateTime,
-  formatDuration,
+  formatDay,
   formatIndianMobile,
+  formatWatchTime,
+  groupByStudent,
+  lastDays,
   percentComplete,
+  secondsWatchedIn,
   toAppError,
   watchedShare,
 } from '@mcc/shared';
@@ -32,13 +37,19 @@ import {
 } from '@/ui';
 
 import { AdminSection } from '../shared/admin-section';
-import { useRemoveStudent, useStudent } from './hooks';
-import type { ActivityRow, CourseProgressRow } from './student-api';
+import { ActivityLegend, ActivityStrip } from './components/activity-strip';
+import { DayByDay } from './components/day-by-day';
+import { ACTIVITY_DAYS, useIndiaToday, useRemoveStudent, useStudent } from './hooks';
+import type { CourseProgressRow } from './student-api';
 
-/** One student, as staff see them: who they are, and what they have watched, read and taken. */
+/**
+ * One student, as staff see them: who they are, every day of the last 30 they were seen and what
+ * they did, their courses, and their tests.
+ */
 export function StudentScreen({ userId }: { userId: string }) {
   const { isWide } = useLayout();
-  const { student, courses, activity, tests } = useStudent(userId);
+  const today = useIndiaToday();
+  const { student, courses, days, dayLessons, tests } = useStudent(userId, today);
   const remove = useRemoveStudent();
 
   if (student.isPending) return <LoadingState />;
@@ -56,7 +67,15 @@ export function StudentScreen({ userId }: { userId: string }) {
   }
 
   const name = s.full_name || s.email || 'Unnamed';
+  const month = lastDays(today, ACTIVITY_DAYS);
+  const mine = groupByStudent(days.data ?? []).get(userId);
+  const lastSeen = [...(mine?.keys() ?? [])].sort().at(-1);
   const figures = [
+    { label: `Days seen (of ${ACTIVITY_DAYS})`, value: activeDayCount(mine, month) },
+    {
+      label: `Watched in ${ACTIVITY_DAYS} days`,
+      value: formatWatchTime(secondsWatchedIn(mine, month)),
+    },
     { label: 'Videos watched', value: s.videos_watched ?? 0 },
     { label: 'Videos started', value: s.videos_started ?? 0 },
     { label: 'PDFs opened', value: s.pdfs_opened ?? 0 },
@@ -99,9 +118,11 @@ export function StudentScreen({ userId }: { userId: string }) {
           <AppText variant="caption" color="textMuted">
             {[
               s.created_at ? `Joined ${formatDate(s.created_at)}` : null,
-              s.last_active_at
-                ? `last active ${formatDateTime(s.last_active_at)}`
-                : 'has not opened a lesson yet',
+              lastSeen
+                ? `last seen ${lastSeen === today ? 'today' : formatDay(lastSeen)}`
+                : s.last_active_at
+                  ? `last active ${formatDateTime(s.last_active_at)}`
+                  : 'not seen yet',
               s.interested_course_title ? `interested in ${s.interested_course_title}` : null,
             ]
               .filter(Boolean)
@@ -119,16 +140,51 @@ export function StudentScreen({ userId }: { userId: string }) {
         ) : null}
       </View>
 
-      <Card style={styles.figures}>
-        {figures.map((figure) => (
-          <Stat
-            key={figure.label}
-            value={figure.value}
-            label={figure.label}
-            style={isWide ? styles.figureWide : styles.figure}
-          />
-        ))}
+      <Card style={styles.month}>
+        <View style={styles.monthHead}>
+          <AppText variant="heading" accessibilityRole="header">
+            {`The last ${ACTIVITY_DAYS} days`}
+          </AppText>
+          <AppText variant="caption" color="textMuted">
+            One square a day, today on the right.
+          </AppText>
+        </View>
+        {days.isPending ? (
+          <SkeletonRows count={1} />
+        ) : (
+          <ActivityStrip days={month} activity={mine} size={isWide ? 20 : 14} wrap />
+        )}
+        <ActivityLegend />
+        <View style={styles.figures}>
+          {figures.map((figure) => (
+            <Stat
+              key={figure.label}
+              value={figure.value}
+              label={figure.label}
+              size="md"
+              style={isWide ? styles.figureWide : styles.figure}
+            />
+          ))}
+        </View>
       </Card>
+
+      <AdminSection
+        title="Day by day"
+        description="Each day they were seen: what they watched (and for how long), the notes they opened and the tests they took."
+        bare>
+        {days.isPending || dayLessons.isPending ? (
+          <SkeletonRows count={3} />
+        ) : days.isError ? (
+          <ErrorState error={days.error} onRetry={() => void days.refetch()} />
+        ) : (
+          <DayByDay
+            days={days.data}
+            lessons={dayLessons.data ?? []}
+            tests={tests.data ?? []}
+            today={today}
+          />
+        )}
+      </AdminSection>
 
       <AdminSection
         title="Courses"
@@ -152,33 +208,6 @@ export function StudentScreen({ userId }: { userId: string }) {
             {`Not started: ${notStarted.map((c) => c.title).join(', ')}`}
           </AppText>
         ) : null}
-      </AdminSection>
-
-      <AdminSection title="Recently studied" description="The last videos and notes opened." bare>
-        {activity.isPending ? (
-          <SkeletonRows count={3} />
-        ) : activity.isError ? (
-          <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />
-        ) : activity.data.length === 0 ? (
-          <AppText color="textMuted">Nothing opened yet.</AppText>
-        ) : (
-          <ListGroup>
-            {activity.data.map((item) => (
-              <ListRow
-                key={item.lessonId}
-                title={item.title}
-                subtitle={describeActivity(item)}
-                leading={
-                  <IconChip
-                    name={item.kind === 'video' ? 'play-circle-outline' : 'file-document-outline'}
-                    tone={item.done ? 'success' : 'neutral'}
-                    size={40}
-                  />
-                }
-              />
-            ))}
-          </ListGroup>
-        )}
       </AdminSection>
 
       <AdminSection title="Tests" bare>
@@ -249,25 +278,14 @@ function CourseProgress({ course }: { course: CourseProgressRow }) {
   );
 }
 
-/** "Video · watched · ADCA · 30 Nov, 4:12 pm" or "Video · stopped at 3:20 of 7:24 · …". */
-function describeActivity(item: ActivityRow): string {
-  const state =
-    item.kind === 'pdf'
-      ? 'PDF opened'
-      : item.done
-        ? 'Video watched'
-        : `Video, stopped at ${formatDuration(item.positionSeconds)}${
-            item.durationSeconds ? ` of ${formatDuration(item.durationSeconds)}` : ''
-          }`;
-  return [state, item.courseTitle, formatDateTime(item.lastOpenedAt)].filter(Boolean).join(' · ');
-}
-
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, flexWrap: 'wrap' },
   headText: { flex: 1, minWidth: 220, gap: spacing.xs },
+  month: { gap: spacing.lg },
+  monthHead: { gap: 2 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.lg },
   figure: { width: '50%', paddingRight: spacing.md },
-  figureWide: { flex: 1, paddingRight: spacing.md },
+  figureWide: { width: '16.66%', paddingRight: spacing.md },
   course: { padding: spacing.lg, gap: spacing.sm },
   remove: { alignSelf: 'flex-start' },
 });

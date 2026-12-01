@@ -1,15 +1,20 @@
 // Demo progress for the dev bypass: the demo student has watched the first video of the first
 // course and stopped half-way through the second, and staff see three demo students' reports.
 import {
+  addDays,
   contentProgress,
+  daysBetween,
+  indiaDay,
+  lastDays,
   lessonsInOrder,
   type CourseDetail,
   type CourseProgress,
+  type DailyActivity,
   type LessonProgress,
 } from '@mcc/shared';
 import type { QueryKey } from '@tanstack/react-query';
 
-import { adminKeys, type Student } from '@/features/admin';
+import { adminKeys, type DayLesson, type Student } from '@/features/admin';
 import { progressKeys } from '@/features/progress';
 import { DEV_USER_ID } from '@/lib/dev-bypass';
 
@@ -69,31 +74,96 @@ export function seedMyDemoProgress(set: Set, course: CourseDetail | undefined, n
   set(progressKeys.courses(DEV_USER_ID), cards);
 }
 
-/** Three demo students for the admin Students page and each one's page. */
-export function demoStudentsWithProgress(createdAt: string, now: number): Student[] {
-  return [1, 2, 3].map((n) => ({
-    id: `00000000-0000-4000-8000-0000000009${String(n).padStart(2, '0')}`,
-    full_name: `Demo Student ${n}`,
-    email: `student${n}@example.com`,
-    phone: null,
-    city: n === 1 ? 'Makhdumpur' : 'Jehanabad',
-    interested_course_title: n === 3 ? 'Basic Computer' : 'DCA',
-    created_at: createdAt,
-    videos_started: [5, 2, 0][n - 1] ?? 0,
-    videos_watched: [4, 1, 0][n - 1] ?? 0,
-    pdfs_opened: [2, 0, 0][n - 1] ?? 0,
-    courses_opened: [1, 1, 0][n - 1] ?? 0,
-    tests_taken: [1, 0, 0][n - 1] ?? 0,
-    last_active_at: n === 3 ? null : new Date(now - n * 3_600_000).toISOString(),
-  }));
+const DEMO_NAMES = [
+  'Anjali Kumari',
+  'Rahul Kumar',
+  'Nisha Singh',
+  'Aman Verma',
+  'Sonali Raj',
+  'Ritik Raj',
+  'Usha Kumari',
+  'Abhishek Kumar',
+  'Tanu Kumari',
+  'Shubham Kumar',
+  'Riya Raut',
+  'Prince Verma',
+  'Deepak Joshi',
+  'Ananya Kumari',
+] as const;
+const DEMO_TOWNS = ['Makhdumpur', 'Paibigha', 'Kespa', 'Jehanabad', 'Tekari'] as const;
+
+/** Days ago each demo student signed up: 12 of them a week ago, so the closed test is running. */
+const joinedDaysAgo = (n: number) => (n <= 12 ? 5 + (n % 3) : 1);
+
+/**
+ * A demo student's day `daysAgo` days back, or null when they were not seen. Fixed patterns,
+ * not random, so screenshots repeat: some study most days, some only drop in, two have gone quiet.
+ */
+function demoDay(n: number, daysAgo: number, today: string): DailyActivity | null {
+  if (daysAgo > joinedDaysAgo(n)) return null;
+  if ((n === 4 || n === 9) && daysAgo < 4) return null; // gone quiet
+  const seen = (n * 31 + daysAgo * 17) % 10 < (n % 3 === 0 ? 4 : 8);
+  if (!seen) return null;
+  const studied = (n * 13 + daysAgo * 7) % 10 < 7;
+  return {
+    userId: demoStudentId(n),
+    day: addDays(today, -daysAgo),
+    appOpens: 1 + ((n + daysAgo) % 3),
+    onAndroid: true,
+    onWeb: (n + daysAgo) % 5 === 0,
+    secondsWatched: studied ? (((n * 97 + daysAgo * 53) % 40) + 3) * 60 : 0,
+    videos: studied ? 1 + ((n + daysAgo) % 3) : 0,
+    pdfs: studied && (n + daysAgo) % 4 === 0 ? 1 : 0,
+    tests: daysAgo === 2 && n % 2 === 0 ? 1 : 0,
+  };
+}
+
+const demoStudentId = (n: number) =>
+  `00000000-0000-4000-8000-0000000009${String(n).padStart(2, '0')}`;
+
+/** Fourteen demo students for the admin Students page, and each one's 30 days. */
+export function demoStudentsWithProgress(now: number): {
+  students: Student[];
+  days: DailyActivity[];
+} {
+  const today = indiaDay(now);
+  const days: DailyActivity[] = [];
+  const students = DEMO_NAMES.map((name, index): Student => {
+    const n = index + 1;
+    const mine = lastDays(today, 30).flatMap((day) => {
+      const found = demoDay(n, daysBetween(day, today), today);
+      return found ? [found] : [];
+    });
+    days.push(...mine);
+    const last = mine.at(-1);
+    const videos = mine.reduce((sum, day) => sum + day.videos, 0);
+    return {
+      id: demoStudentId(n),
+      full_name: name,
+      email: `${name.toLowerCase().replace(' ', '.')}@example.com`,
+      phone: null,
+      city: DEMO_TOWNS[n % DEMO_TOWNS.length] ?? null,
+      interested_course_title: n % 3 === 0 ? 'Basic Computer' : 'DCA',
+      created_at: new Date(now - joinedDaysAgo(n) * 86_400_000 - n * 3_600_000).toISOString(),
+      videos_started: videos,
+      videos_watched: Math.floor(videos / 2),
+      pdfs_opened: mine.reduce((sum, day) => sum + day.pdfs, 0),
+      courses_opened: videos > 0 ? 1 : 0,
+      tests_taken: mine.reduce((sum, day) => sum + day.tests, 0),
+      last_active_at: last ? `${last.day}T10:30:00+05:30` : null,
+    };
+  });
+  return { students, days };
 }
 
 export function seedDemoStudentPages(
   set: Set,
-  students: Student[],
+  { students, days }: { students: Student[]; days: DailyActivity[] },
   course: CourseDetail | undefined,
   now: number,
 ) {
+  const fromDay = addDays(indiaDay(now), -29);
+  set(adminKeys.activity(fromDay), days);
   const videos = course
     ? lessonsInOrder(course.contents).flatMap(({ item }) => (item.kind === 'video' ? [item] : []))
     : [];
@@ -101,6 +171,7 @@ export function seedDemoStudentPages(
     if (!student.id) continue;
     const key = adminKeys.student(student.id);
     const watched = student.videos_watched ?? 0;
+    const mine = days.filter((day) => day.userId === student.id);
     set([...key, 'summary'], student);
     set(
       [...key, 'courses'],
@@ -119,19 +190,20 @@ export function seedDemoStudentPages(
           ]
         : [],
     );
-    set(
-      [...key, 'activity'],
-      videos.slice(0, student.videos_started ?? 0).map((video, index) => ({
+    set([...key, 'days', fromDay], [...mine].reverse());
+    // What they opened each day: that many of the course's videos, sharing the day's minutes.
+    const lessons: DayLesson[] = [...mine].reverse().flatMap((day) =>
+      videos.slice(0, day.videos).map((video, index) => ({
+        day: day.day,
         lessonId: video.id,
         title: video.title,
-        kind: 'video',
+        kind: 'video' as const,
         courseTitle: course?.title ?? null,
-        positionSeconds: index < watched ? (video.durationSeconds ?? 300) : 95,
-        durationSeconds: video.durationSeconds,
-        done: index < watched,
-        lastOpenedAt: new Date(now - (index + 1) * 1_800_000).toISOString(),
+        secondsWatched: Math.floor(day.secondsWatched / Math.max(day.videos, 1)),
+        lastAt: `${day.day}T${String(18 - index).padStart(2, '0')}:00:00+05:30`,
       })),
     );
+    set([...key, 'day-lessons', fromDay], lessons);
     set([...key, 'tests'], []);
   }
 }

@@ -1,4 +1,4 @@
-import { removeStudentResponseSchema, type LessonKind } from '@mcc/shared';
+import { removeStudentResponseSchema } from '@mcc/shared';
 
 import { invokeFunction, run, runMaybe } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
@@ -35,49 +35,6 @@ export async function fetchStudentCourses(userId: string): Promise<CourseProgres
     pdfsOpened: row.pdfs_opened,
     lastOpenedAt: row.last_opened_at,
   }));
-}
-
-export interface ActivityRow {
-  lessonId: string;
-  title: string;
-  kind: LessonKind;
-  courseTitle: string | null;
-  positionSeconds: number;
-  durationSeconds: number | null;
-  done: boolean;
-  lastOpenedAt: string;
-}
-
-const RECENT_ACTIVITY = 30;
-
-/** The videos and PDFs the student opened most recently. */
-export async function fetchStudentActivity(userId: string): Promise<ActivityRow[]> {
-  const rows = await run(
-    supabase()
-      .from('lesson_progress')
-      .select(
-        'lesson_id, position_seconds, duration_seconds, completed_at, last_opened_at, lessons(title, kind), courses(title)',
-      )
-      .eq('user_id', userId)
-      .order('last_opened_at', { ascending: false })
-      .limit(RECENT_ACTIVITY),
-  );
-  return rows.flatMap((row) =>
-    row.lessons
-      ? [
-          {
-            lessonId: row.lesson_id,
-            title: row.lessons.title,
-            kind: row.lessons.kind,
-            courseTitle: row.courses?.title ?? null,
-            positionSeconds: row.position_seconds,
-            durationSeconds: row.duration_seconds,
-            done: row.completed_at !== null,
-            lastOpenedAt: row.last_opened_at,
-          },
-        ]
-      : [],
-  );
 }
 
 export interface StudentTestRow {

@@ -24,4 +24,5 @@ export type { SectionDetail, LibrarySection } from './sections/api';
 export type { ContentEntry } from './content/api';
 export type { LibraryLesson } from './lessons/api';
 export type { DashboardStats, StaffMember, Student } from './people/api';
+export type { DayLesson } from './people/activity-api';
 export type { AdminBanner } from './home-content/api';

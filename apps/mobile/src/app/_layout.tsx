@@ -11,6 +11,7 @@ import { ScreenError } from '@/app-shell/screen-error';
 import { SetupRequiredScreen } from '@/app-shell/setup-required-screen';
 import { SplashView } from '@/app-shell/splash-view';
 import { useAccess } from '@/features/auth';
+import { useRecordAppOpens } from '@/features/progress';
 import { envResult } from '@/lib/env';
 import { routes } from '@/lib/routes';
 import { useTheme } from '@/ui';
@@ -43,6 +44,8 @@ export default function RootLayout() {
  */
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const access = useAccess();
+  // Counted once the person is fully signed in (profile filled), for the Students pages.
+  useRecordAppOpens(access.status === 'ready');
   const header = useHeaderOptions();
   const { colors } = useTheme();
   const isWeb = Platform.OS === 'web';

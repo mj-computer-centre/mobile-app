@@ -76,25 +76,26 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 
 ## Admin (ADM)
 
-| ID     | Story                                                                                                                                                                  | Status |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| ADM-01 | Admin tab and website, staff-only                                                                                                                                      | done   |
-| ADM-02 | Dashboard: students, new this week, live courses, lessons, tests                                                                                                       | done   |
-| ADM-03 | Courses: create, edit, cover picture, publish, reorder, delete                                                                                                         | done   |
-| ADM-04 | Units in a course: add new, add existing (shared), reorder, remove                                                                                                     | done   |
-| ADM-05 | Unit editor: rename, lessons reorder/remove, add from library                                                                                                          | done   |
-| ADM-06 | Add YouTube video or whole playlist, with playability warnings                                                                                                         | done   |
-| ADM-07 | Upload unit-wise PDFs; attach topic-wise notes to a video                                                                                                              | done   |
-| ADM-08 | Library: units and lessons with usage counts, rename, delete                                                                                                           | done   |
-| ADM-09 | Students list, search, call, CSV export for Excel                                                                                                                      | done   |
-| ADM-10 | Home banners: add, show/hide, link to course, reorder, delete                                                                                                          | done   |
-| ADM-11 | Centre details form, with the Play Store link                                                                                                                          | done   |
-| ADM-12 | Staff management (owner only)                                                                                                                                          | done   |
-| ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test | done   |
-| ADM-14 | Several centres (branches) on the Contact page, with Directions each; add, change, reorder and remove them in Centre details                                           | done   |
-| ADM-15 | Students page with each student's progress (videos watched, PDFs, tests, last active) and a page per student: courses, recent lessons, test scores                     | done   |
-| ADM-16 | Delete a student's account from their page in Admin → Students (`remove-student` function; staff are refused)                                                          | done   |
-| ADM-17 | Coming soon: a published course announced before it opens; its card shows, what it holds stays hidden from students and visitors                                       | done   |
+| ID     | Story                                                                                                                                                                                                                          | Status |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| ADM-01 | Admin tab and website, staff-only                                                                                                                                                                                              | done   |
+| ADM-02 | Dashboard: students, new this week, live courses, lessons, tests                                                                                                                                                               | done   |
+| ADM-03 | Courses: create, edit, cover picture, publish, reorder, delete                                                                                                                                                                 | done   |
+| ADM-04 | Units in a course: add new, add existing (shared), reorder, remove                                                                                                                                                             | done   |
+| ADM-05 | Unit editor: rename, lessons reorder/remove, add from library                                                                                                                                                                  | done   |
+| ADM-06 | Add YouTube video or whole playlist, with playability warnings                                                                                                                                                                 | done   |
+| ADM-07 | Upload unit-wise PDFs; attach topic-wise notes to a video                                                                                                                                                                      | done   |
+| ADM-08 | Library: units and lessons with usage counts, rename, delete                                                                                                                                                                   | done   |
+| ADM-09 | Students list, search, call, CSV export for Excel                                                                                                                                                                              | done   |
+| ADM-10 | Home banners: add, show/hide, link to course, reorder, delete                                                                                                                                                                  | done   |
+| ADM-11 | Centre details form, with the Play Store link                                                                                                                                                                                  | done   |
+| ADM-12 | Staff management (owner only)                                                                                                                                                                                                  | done   |
+| ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test                                                         | done   |
+| ADM-14 | Several centres (branches) on the Contact page, with Directions each; add, change, reorder and remove them in Centre details                                                                                                   | done   |
+| ADM-15 | Students page with each student's progress (videos watched, PDFs, tests, last active) and a page per student: courses, recent lessons, test scores                                                                             | done   |
+| ADM-16 | Delete a student's account from their page in Admin → Students (`remove-student` function; staff are refused)                                                                                                                  | done   |
+| ADM-18 | Students page day by day: closed-test tracker (12 testers × 14 days), students seen each day, search, filters (today, 7 days, away), 14-day strip per student; each student's 30 days with minutes watched and lessons per day | done   |
+| ADM-17 | Coming soon: a published course announced before it opens; its card shows, what it holds stays hidden from students and visitors                                                                                               | done   |
 
 ## Pictures (IMG)
 

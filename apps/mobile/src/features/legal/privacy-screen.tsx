@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '30 November 2026';
+const LAST_UPDATED = '1 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -23,7 +23,8 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'From Google, when you sign in: your name, your email address and the address of your Google profile picture. We use your name and email. We do not show or use the picture.',
       'From the form you fill in after signing in: your mobile number, your village or town if you give it, and the course you are interested in if you choose one.',
       'From the tests you take: the answers you chose, your score, when you started and finished, and whether you took the test late.',
-      'From the lessons you open: which videos you watched and how far into each you got, which PDF notes you opened, and when.',
+      'From the lessons you open: which videos you watched and how far into each you got, how many minutes of video you watched each day, which PDF notes you opened, and when.',
+      'From using the app and the website: the days you opened them, and how many times on each day.',
     ],
     closing:
       'That is all. The app does not use your location, contacts, camera or microphone, and it shows no advertisements of its own. Only the centre’s staff choose pictures from their own phones, to add course covers and banners.',
@@ -42,7 +43,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     heading: 'Who can see it',
     points: [
       'You see your own details and your own results.',
-      'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, and which videos and notes they have watched or opened.',
+      'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched.',
       'Other students cannot see your details. After a test closes you see your own rank as a number; nobody’s name is shown.',
     ],
   },
@@ -69,7 +70,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
   {
     heading: 'How long we keep it',
     intro:
-      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results and your record of watched videos and opened notes are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
+      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results, your record of watched videos and opened notes, and the record of the days you used the app are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
   },
   {
     heading: 'Children',
