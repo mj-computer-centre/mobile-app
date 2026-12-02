@@ -3,13 +3,20 @@ import { Platform } from 'react-native';
 
 import { useAccess } from '@/features/auth';
 
-import { fetchCourseOutline, fetchPublicCourse, fetchSiteStats, fetchUpcomingTests } from './api';
+import {
+  fetchCourseOutline,
+  fetchPublicCourse,
+  fetchPublicTestSeries,
+  fetchSiteStats,
+  fetchUpcomingTests,
+} from './api';
 
 /** Query keys for what the public website shows. */
 export const siteKeys = {
   all: ['site'] as const,
   stats: ['site', 'stats'] as const,
   upcomingTests: ['site', 'upcoming-tests'] as const,
+  testSeries: ['site', 'test-series'] as const,
   outline: (courseId: string) => ['site', 'outline', courseId] as const,
   course: (courseId: string) => ['site', 'course', courseId] as const,
 };
@@ -28,6 +35,10 @@ export function useSiteStats() {
 
 export function useUpcomingTests() {
   return useQuery({ queryKey: siteKeys.upcomingTests, queryFn: fetchUpcomingTests });
+}
+
+export function usePublicTestSeries() {
+  return useQuery({ queryKey: siteKeys.testSeries, queryFn: fetchPublicTestSeries });
 }
 
 export function useCourseOutline(courseId: string) {

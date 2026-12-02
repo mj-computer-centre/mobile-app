@@ -106,6 +106,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           options={{ title: 'Test', headerBackVisible: false, gestureEnabled: false }}
         />
         <Stack.Screen name="test/[testId]/review" options={{ title: 'Answers' }} />
+        <Stack.Screen name="test-series/[seriesId]" options={{ title: 'Test series' }} />
         <Stack.Protected guard={isStaff} redirectTo={routes.home}>
           <Stack.Screen name="manage" options={{ headerShown: false }} />
         </Stack.Protected>

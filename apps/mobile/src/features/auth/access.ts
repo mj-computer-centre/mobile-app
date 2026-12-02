@@ -26,12 +26,15 @@ interface AccessFacts {
 async function fetchAccessFacts(userId: string): Promise<AccessFacts> {
   const db = supabase();
   const [profile, staff] = await Promise.all([
-    runMaybe(db.from('profiles').select('profile_completed_at').eq('id', userId).maybeSingle()),
+    runMaybe(
+      db.from('profiles').select('profile_completed_at, phone').eq('id', userId).maybeSingle(),
+    ),
     runMaybe(db.from('staff').select('role').eq('user_id', userId).maybeSingle()),
   ]);
   return {
-    // Staff never need the student form; the owner signs in to manage content.
-    profileCompleted: Boolean(profile?.profile_completed_at) || staff !== null,
+    // Staff never need the student form; the owner signs in to manage content. A student needs
+    // their mobile number: without it the database shows them no lessons and starts no test.
+    profileCompleted: Boolean(profile?.profile_completed_at && profile.phone) || staff !== null,
     role: staff?.role ?? null,
   };
 }

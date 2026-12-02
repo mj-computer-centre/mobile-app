@@ -1,4 +1,4 @@
-import { groupTests, type MyTest } from '@mcc/shared';
+import { groupTests, seriesProgress, seriesTests, type MyTest } from '@mcc/shared';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,8 +18,9 @@ import {
   useLayout,
 } from '@/ui';
 
+import { SeriesRow } from '../components/series-row';
 import { TestRow } from '../components/test-row';
-import { useMyTests, useServerNow } from '../hooks';
+import { useMyTests, useServerNow, useTestSeries } from '../hooks';
 
 interface TestSection {
   key: string;
@@ -29,17 +30,28 @@ interface TestSection {
 }
 
 /**
- * The Tests tab: every test the centre has published, grouped by what the student can do about
- * it now. The groups follow the clock, so a test moves from "Coming up" to "Open now" by
- * itself.
+ * The Tests tab: the centre's test series first, then every test the centre has published,
+ * grouped by what the student can do about it now. The groups follow the clock, so a test moves
+ * from "Coming up" to "Open now" by itself. A test in a series is listed here as well.
  */
 export function TestsScreen() {
   const tests = useMyTests();
+  const series = useTestSeries();
   const staff = useStaffRole() !== null;
   const { isWide } = useLayout();
   const now = useServerNow(tests.data?.clockOffsetMs ?? 0);
 
   const groups = tests.data ? groupTests(tests.data.tests, now) : null;
+  // A series shows once it holds a test the student can see.
+  const seriesList =
+    tests.data && series.data
+      ? series.data
+          .map((item) => ({
+            series: item,
+            progress: seriesProgress(seriesTests(item, tests.data.tests), now),
+          }))
+          .filter((item) => item.progress.total > 0)
+      : [];
   // What can be done now and next; then what is behind the student.
   const ahead: TestSection[] = groups
     ? [
@@ -85,7 +97,10 @@ export function TestsScreen() {
       edges={[]}
       width="wide"
       refreshing={tests.isRefetching}
-      onRefresh={() => void tests.refetch()}>
+      onRefresh={() => {
+        void tests.refetch();
+        void series.refetch();
+      }}>
       {isWide ? (
         <View style={styles.heading}>
           <AppText variant="title" accessibilityRole="header">
@@ -112,6 +127,25 @@ export function TestsScreen() {
           onPress={() => router.push(routes.admin.tests)}
         />
       </StaffActions>
+
+      {seriesList.length > 0 ? (
+        <View style={[styles.section, isWide && styles.single]}>
+          <SectionHeader
+            title="Test series"
+            description="Sets of tests from the centre. Each test opens on its own date."
+          />
+          <ListGroup>
+            {seriesList.map(({ series: item, progress }) => (
+              <SeriesRow
+                key={item.id}
+                title={item.title}
+                progress={progress}
+                onPress={() => router.push(routes.testSeries(item.id))}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
 
       {!groups ? (
         tests.isError ? (

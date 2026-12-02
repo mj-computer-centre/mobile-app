@@ -1,4 +1,4 @@
-// Database types generated from the linked Supabase project (last on 28 Nov 2026).
+// Database types generated from the linked Supabase project (last on 2 Dec 2026).
 // Regenerate after every migration is pushed, then run prettier on the file:
 //   pnpm dlx supabase gen types --remote --lang typescript --schema public > packages/shared/src/db/generated/database.types.ts
 // When that is not possible (no access to the project) update it by hand: it must match
@@ -21,6 +21,7 @@ export type Database = {
           day: string;
           pictures: number;
         };
+        ComputedFields: never;
         Insert: {
           day: string;
           pictures?: number;
@@ -41,6 +42,7 @@ export type Database = {
           opens: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           day: string;
           first_at?: string;
@@ -77,6 +79,7 @@ export type Database = {
           whatsapp: string | null;
           youtube_url: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address?: string | null;
           centre_name?: string;
@@ -119,6 +122,7 @@ export type Database = {
           position: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           course_id?: string | null;
           created_at?: string;
@@ -157,6 +161,7 @@ export type Database = {
           position: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           address: string;
           created_at?: string;
@@ -188,6 +193,7 @@ export type Database = {
           section_id: string | null;
           test_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           child_course_id?: string | null;
           course_id: string;
@@ -273,6 +279,7 @@ export type Database = {
           position: number;
           section_id: string;
         };
+        ComputedFields: never;
         Insert: {
           course_id: string;
           position: number;
@@ -324,6 +331,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           about_points?: string[];
           coming_soon?: boolean;
@@ -368,6 +376,7 @@ export type Database = {
           seconds_watched: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           course_id?: string | null;
           day: string;
@@ -421,6 +430,7 @@ export type Database = {
           position_seconds: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           completed_at?: string | null;
           course_id?: string | null;
@@ -479,6 +489,7 @@ export type Database = {
           updated_at: string;
           youtube_video_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           duration_seconds?: number | null;
@@ -534,6 +545,7 @@ export type Database = {
           profile_completed_at: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           city?: string | null;
           created_at?: string;
@@ -576,6 +588,7 @@ export type Database = {
           section_id: string;
           test_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           child_section_id?: string | null;
           created_at?: string;
@@ -659,6 +672,7 @@ export type Database = {
           position: number;
           section_id: string;
         };
+        ComputedFields: never;
         Insert: {
           lesson_id: string;
           position: number;
@@ -709,6 +723,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string;
@@ -734,6 +749,7 @@ export type Database = {
           role: Database['public']['Enums']['staff_role'];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           added_by?: string | null;
           created_at?: string;
@@ -754,6 +770,7 @@ export type Database = {
           explanation: string;
           question_id: string;
         };
+        ComputedFields: never;
         Insert: {
           correct_option: number;
           explanation?: string;
@@ -781,6 +798,7 @@ export type Database = {
           question_id: string;
           selected_option: number;
         };
+        ComputedFields: never;
         Insert: {
           answered_at?: string;
           attempt_id: string;
@@ -820,6 +838,7 @@ export type Database = {
           test_id: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           deadline_at: string;
           id?: string;
@@ -866,6 +885,7 @@ export type Database = {
           test_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -903,6 +923,84 @@ export type Database = {
           },
         ];
       };
+      test_series: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          is_published: boolean;
+          position: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          is_published?: boolean;
+          position?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          is_published?: boolean;
+          position?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      test_series_items: {
+        Row: {
+          created_at: string;
+          position: number;
+          series_id: string;
+          test_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          position: number;
+          series_id: string;
+          test_id: string;
+        };
+        Update: {
+          created_at?: string;
+          position?: number;
+          series_id?: string;
+          test_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'test_series_items_series_id_fkey';
+            columns: ['series_id'];
+            isOneToOne: false;
+            referencedRelation: 'test_series';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'test_series_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'test_usage';
+            referencedColumns: ['test_id'];
+          },
+          {
+            foreignKeyName: 'test_series_items_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'tests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tests: {
         Row: {
           allow_late: boolean;
@@ -920,6 +1018,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           allow_late?: boolean;
           course_id?: string | null;
@@ -970,6 +1069,7 @@ export type Database = {
           lesson_id: string | null;
           section_count: number | null;
         };
+        ComputedFields: never;
         Insert: {
           attached_to_video_count?: never;
           lesson_id?: string | null;
@@ -987,6 +1087,7 @@ export type Database = {
           course_count: number | null;
           section_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           course_count?: never;
           section_id?: string | null;
@@ -1005,6 +1106,7 @@ export type Database = {
           role: Database['public']['Enums']['staff_role'] | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       student_daily_activity: {
@@ -1019,6 +1121,7 @@ export type Database = {
           user_id: string | null;
           videos: number | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       student_directory: {
@@ -1033,6 +1136,7 @@ export type Database = {
           phone: string | null;
           profile_completed_at: string | null;
         };
+        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: 'profiles_interested_course_id_fkey';
@@ -1059,6 +1163,7 @@ export type Database = {
           videos_started: number | null;
           videos_watched: number | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       test_usage: {
@@ -1068,6 +1173,7 @@ export type Database = {
           test_id: string | null;
           total_marks: number | null;
         };
+        ComputedFields: never;
         Insert: {
           attempt_count?: never;
           question_count?: never;
@@ -1111,8 +1217,12 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      add_tests_to_series: {
+        Args: { p_series_id: string; p_test_ids: string[] };
+        Returns: undefined;
+      };
       admin_dashboard_stats: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           attempts_total: number;
           courses_published: number;
@@ -1190,7 +1300,7 @@ export type Database = {
         Returns: number;
       };
       my_tests: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           allow_late: boolean;
           attempt_deadline_at: string;
@@ -1243,7 +1353,7 @@ export type Database = {
         }[];
       };
       public_site_stats: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           courses: number;
           notes: number;
@@ -1251,8 +1361,17 @@ export type Database = {
           videos: number;
         }[];
       };
+      public_test_series: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          description: string;
+          id: string;
+          test_count: number;
+          title: string;
+        }[];
+      };
       public_upcoming_tests: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           course_title: string;
           duration_minutes: number;
@@ -1279,6 +1398,10 @@ export type Database = {
         Returns: undefined;
       };
       remove_staff: { Args: { p_user_id: string }; Returns: undefined };
+      remove_test_from_series: {
+        Args: { p_series_id: string; p_test_id: string };
+        Returns: undefined;
+      };
       reorder_centres: { Args: { p_ids: string[] }; Returns: undefined };
       reorder_content: {
         Args: {
@@ -1296,8 +1419,16 @@ export type Database = {
         Args: { p_lesson_ids: string[]; p_section_id: string };
         Returns: undefined;
       };
+      reorder_series_tests: {
+        Args: { p_series_id: string; p_test_ids: string[] };
+        Returns: undefined;
+      };
       reorder_test_questions: {
         Args: { p_question_ids: string[]; p_test_id: string };
+        Returns: undefined;
+      };
+      reorder_test_series: {
+        Args: { p_series_ids: string[] };
         Returns: undefined;
       };
       save_test_answers: {
@@ -1420,7 +1551,10 @@ export type Database = {
           user_id: string;
         }[];
       };
-      use_ai_image_allowance: { Args: never; Returns: number };
+      use_ai_image_allowance: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
     };
     Enums: {
       lesson_kind: 'video' | 'pdf';

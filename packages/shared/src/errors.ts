@@ -31,6 +31,8 @@ export const ERROR_CODES = [
   'invalid_question',
   'question_not_found',
   'too_many_questions',
+  'series_not_found',
+  'too_many_tests_in_series',
   'ai_images_not_set_up',
   'ai_images_used_up',
   'ai_images_failed',
@@ -41,6 +43,7 @@ export const ERROR_CODES = [
   'youtube_not_found',
   'youtube_unavailable',
   'not_signed_in',
+  'mobile_required',
   'network',
   'demo_mode',
   'unknown',
@@ -81,6 +84,8 @@ const MESSAGES: Record<ErrorCode, string> = {
     'Check the question: it needs text, two to six options, and one of them marked correct.',
   question_not_found: 'This question no longer exists.',
   too_many_questions: 'A test can have up to 200 questions.',
+  series_not_found: 'This test series no longer exists.',
+  too_many_tests_in_series: 'A test series can hold up to 200 tests.',
   ai_images_not_set_up:
     'AI pictures are not switched on yet. Upload a picture instead, or ask the developer to add the Cloudflare keys.',
   ai_images_used_up:
@@ -95,6 +100,7 @@ const MESSAGES: Record<ErrorCode, string> = {
     'YouTube could not find this video or playlist. Check that it is Public or Unlisted.',
   youtube_unavailable: 'YouTube did not respond. Try again in a minute.',
   not_signed_in: 'Please sign in again.',
+  mobile_required: 'Add your mobile number first, then try again.',
   network: 'No internet connection. Check your connection and try again.',
   demo_mode:
     'Dev bypass is on, so nothing is saved. Remove EXPO_PUBLIC_DEV_AUTH_BYPASS and sign in to use a real project.',

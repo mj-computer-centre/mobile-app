@@ -53,6 +53,12 @@ export function TestsAdminScreen() {
           took it.
         </AppText>
         <Button label="New test" icon="plus" onPress={() => router.push(routes.admin.newTest)} />
+        <Button
+          label="Test series"
+          icon="format-list-numbered"
+          variant="secondary"
+          onPress={() => router.push(routes.admin.testSeriesList)}
+        />
       </View>
 
       {tests.isPending ? (

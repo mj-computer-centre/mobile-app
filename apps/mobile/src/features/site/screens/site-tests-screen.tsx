@@ -9,6 +9,7 @@ import {
   ErrorState,
   IconChip,
   ListGroup,
+  ListRow,
   SectionHeader,
   SkeletonRows,
   spacing,
@@ -17,7 +18,7 @@ import {
 } from '@/ui';
 
 import { PageStage, Section, SiteBody } from '../components/site-page';
-import { useUpcomingTests } from '../hooks';
+import { usePublicTestSeries, useUpcomingTests } from '../hooks';
 import { PublicTestRow } from './landing-screen';
 
 const RULES: { icon: IconName; title: string; text: string }[] = [
@@ -43,16 +44,17 @@ const RULES: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-/** The Tests page of the public website: how tests work, and what is coming up. */
+/** The Tests page of the public website: how tests work, the test series, what is coming up. */
 export function SiteTestsScreen() {
   const { isWide } = useLayout();
   const tests = useUpcomingTests();
+  const series = usePublicTestSeries();
 
   return (
     <SiteBody>
       <PageTitle
         title="Tests"
-        description="How timed tests work at Mishra Ji Computer Centre, and the tests that are coming up."
+        description="How timed tests work at Mishra Ji Computer Centre, its test series, and the tests that are coming up."
       />
       <PageStage
         title="Tests"
@@ -71,6 +73,26 @@ export function SiteTestsScreen() {
           ))}
         </View>
       </Section>
+
+      {/* Only when there is one: a failed or empty list leaves the page as it was. */}
+      {series.data && series.data.length > 0 ? (
+        <Section>
+          <SectionHeader
+            title="Test series"
+            description="Sets of tests the centre runs one after another, such as practice tests before an exam. Each test opens on its own date."
+          />
+          <ListGroup>
+            {series.data.map((item) => (
+              <ListRow
+                key={item.id}
+                title={item.title}
+                subtitle={`${item.testCount} test${item.testCount === 1 ? '' : 's'}${item.description ? ` · ${item.description}` : ''}`}
+                leading={<IconChip name="format-list-numbered" />}
+              />
+            ))}
+          </ListGroup>
+        </Section>
+      ) : null}
 
       <Section background="surface">
         <SectionHeader title="Coming up" description="Tests that are open now or still to come." />

@@ -39,6 +39,17 @@ values
    now() + interval '1 day', now() + interval '2 days', false);
 insert into public.test_questions (test_id, position, prompt, options)
 values ('00000000-0000-0000-0000-0000000000e1', 0, 'Secret question', array['A', 'B']);
+-- A published series with two published tests and a draft one, an empty published series, and a
+-- draft series.
+insert into public.test_series (id, title, description, is_published)
+values ('00000000-0000-0000-0000-000000000051', 'ADCA practice series', 'Before the exam', true),
+       ('00000000-0000-0000-0000-000000000052', 'Empty series', '', true),
+       ('00000000-0000-0000-0000-000000000053', 'Draft series', '', false);
+insert into public.test_series_items (series_id, test_id, position)
+values ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-0000000000e1', 0),
+       ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-0000000000e2', 1),
+       ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-0000000000e3', 2),
+       ('00000000-0000-0000-0000-000000000053', '00000000-0000-0000-0000-0000000000e1', 0);
 
 select tests.act_as_anon();
 
@@ -91,6 +102,19 @@ select tests.check_equal(
 select tests.check_equal(
   (select course_title from public.public_upcoming_tests() limit 1), 'ADCA',
   'the website names the course a test belongs to');
+
+-- Test series: the owner chose (1 December 2026) to show their names and sizes to visitors.
+select tests.check_raises($$select count(*) from public.test_series$$, 'permission denied',
+  'a visitor cannot read the series table');
+select tests.check_raises($$select count(*) from public.test_series_items$$, 'permission denied',
+  'a visitor cannot read which tests a series holds');
+select tests.check_equal(
+  (select string_agg(title || ':' || test_count, ',') from public.public_test_series()),
+  'ADCA practice series:2',
+  'the website lists published series that hold published tests, and counts only those tests');
+select tests.check_equal(
+  (select description from public.public_test_series() limit 1), 'Before the exam',
+  'the website shows a series'' description');
 
 select tests.check_equal((select count(*) from public.app_settings), 1::bigint,
   'contact details and the Play Store link are readable before sign-in');

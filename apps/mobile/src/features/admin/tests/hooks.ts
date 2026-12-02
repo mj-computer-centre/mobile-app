@@ -32,7 +32,7 @@ import {
  * After any change to a test, refresh what staff see and what students see, so an edit shows up
  * in the Tests tab of the same device straight away.
  */
-function useRefreshTests(): () => Promise<void> {
+export function useRefreshTests(): () => Promise<void> {
   const queryClient = useQueryClient();
   return async () => {
     await Promise.all([

@@ -6,6 +6,7 @@ export {
   useMyTest,
   useMyTests,
   useServerNow,
+  useTestSeries,
 } from './hooks';
 export type { MyTestsResult, TestPaper } from './api';
 export { CalendarLeaf } from './components/calendar-leaf';
@@ -17,4 +18,5 @@ export { TestRow, testSize } from './components/test-row';
 export { TakeTestScreen } from './screens/take-test-screen';
 export { TestReviewScreen } from './screens/test-review-screen';
 export { TestScreen } from './screens/test-screen';
+export { TestSeriesScreen } from './screens/test-series-screen';
 export { TestsScreen } from './screens/tests-screen';

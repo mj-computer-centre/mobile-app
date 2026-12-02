@@ -24,6 +24,7 @@ export * from './tests/types';
 export * from './tests/status';
 export * from './tests/mappers';
 export * from './tests/import-questions';
+export * from './tests/series';
 
 export * from './site/outline';
 
@@ -44,3 +45,4 @@ export * from './schemas/settings';
 export * from './schemas/centre';
 export * from './schemas/staff';
 export * from './schemas/test';
+export * from './schemas/test-series';

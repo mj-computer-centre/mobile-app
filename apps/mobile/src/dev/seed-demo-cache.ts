@@ -19,6 +19,7 @@ import {
   seedDemoStudentPages,
   seedMyDemoProgress,
 } from './demo-progress';
+import { demoPublicTestSeries, demoTestSeries } from './demo-test-series';
 import { buildDemoTests, demoQuestions } from './demo-tests';
 
 const TEN_YEARS_MS = 10 * 365 * 24 * 60 * 60 * 1000;
@@ -103,6 +104,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(catalogKeys.courses(false), published.map(toSummary));
   set(siteKeys.stats, stats);
   set(siteKeys.upcomingTests, tests.publicTests);
+  set(siteKeys.testSeries, demoPublicTestSeries);
   for (const demo of published) {
     set(siteKeys.outline(demo.record.id), outlineOf(demo, tests.records));
     set(siteKeys.course(demo.record.id), {
@@ -141,6 +143,10 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
     answers: tests.running.answers,
   };
   set(testsKeys.mine, myTests);
+  set(
+    testsKeys.series,
+    demoTestSeries.filter((series) => series.isPublished),
+  );
   set(testsKeys.paper(tests.running.testId, tests.running.attemptId), paper);
   set(testsKeys.summary(tests.finished.summary.attemptId), tests.finished.summary);
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
@@ -178,6 +184,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   seedAdminContentCache(queryClient);
 
   set(adminKeys.tests, tests.adminTests);
+  set(adminKeys.testSeries, demoTestSeries);
   for (const record of tests.records) {
     set(adminKeys.test(record.id), record);
     set(adminKeys.testQuestions(record.id), demoQuestions);

@@ -8,6 +8,7 @@ import { routes } from '@/lib/routes';
 import { Button, ErrorState, LoadingState, Notice, Screen, SkeletonRows, spacing } from '@/ui';
 
 import { AdminSection } from '../shared/admin-section';
+import { TestSeriesMembership } from '../test-series/components/test-series-membership';
 import { QuestionsEditor } from './components/questions-editor';
 import { TestDetailsForm } from './components/test-details-form';
 import { TestStatusNotice } from './components/test-status-notice';
@@ -112,6 +113,13 @@ export function TestEditorScreen({ testId }: { testId: string }) {
         ) : (
           <QuestionsEditor testId={testId} questions={questions.data} />
         )}
+      </AdminSection>
+
+      <AdminSection
+        title="Test series"
+        description="Series this test is part of. One test can be in several; a student takes it once."
+        padded={false}>
+        <TestSeriesMembership testId={testId} testTitle={test.title} />
       </AdminSection>
 
       <Button

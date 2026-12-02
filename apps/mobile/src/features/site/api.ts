@@ -2,11 +2,14 @@ import {
   toCourseOutline,
   toCourseSummary,
   toPublicTest,
+  toPublicTestSeries,
   type CourseOutline,
   type CourseSummary,
   type PublicTreeRow,
   type PublicTest,
   type PublicTestRow,
+  type PublicTestSeries,
+  type PublicTestSeriesRow,
   type SiteStats,
 } from '@mcc/shared';
 
@@ -35,6 +38,14 @@ export async function fetchSiteStats(): Promise<SiteStats> {
 export async function fetchUpcomingTests(): Promise<PublicTest[]> {
   const rows = (await run(supabase().rpc('public_upcoming_tests'))) as unknown as PublicTestRow[];
   return rows.map(toPublicTest);
+}
+
+/** Published test series: name, description and how many tests. Never the tests themselves. */
+export async function fetchPublicTestSeries(): Promise<PublicTestSeries[]> {
+  const rows = (await run(
+    supabase().rpc('public_test_series'),
+  )) as unknown as PublicTestSeriesRow[];
+  return rows.map(toPublicTestSeries);
 }
 
 /** The titles of everything in a published course, at every depth. Nothing that plays. */

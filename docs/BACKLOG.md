@@ -29,26 +29,29 @@ Status: `done` (built and verified by `pnpm check`), `todo`, `blocked` (needs th
 | STU-09 | Contact tab from editable settings                                                          | done   |
 | STU-10 | Profile: edit, share app, privacy policy, sign out, delete account                          | done   |
 | STU-11 | Public privacy policy and account-deletion pages                                            | done   |
+| STU-12 | Mobile number required: no lessons or tests until it is given, enforced by the database     | done   |
 
 ## Tests (TEST)
 
 How tests behave: [architecture/tests.md](architecture/tests.md).
 
-| ID      | Story                                                                                             | Status |
-| ------- | ------------------------------------------------------------------------------------------------- | ------ |
-| TEST-01 | Tables, access rules and functions: window, deadline, one attempt, late attempts, computed scores | done   |
-| TEST-02 | Tests tab: open now, coming up, missed but still open, past                                       | done   |
-| TEST-03 | A test's page: rules before starting, start, continue, result with score and rank                 | done   |
-| TEST-04 | Taking a test: clock from the server, answers saved as chosen, question grid, auto-submit         | done   |
-| TEST-05 | Seeing the answers after the test closes, with the centre's explanations                          | done   |
-| TEST-06 | Admin: create and edit tests, questions one by one or pasted in bulk, reorder                     | done   |
-| TEST-07 | Admin: results, download for Excel, one student's answers, let a student take it again            | done   |
-| TEST-08 | Admin: "Let students who missed it take it later" switch                                          | done   |
-| TEST-09 | Notification when a test opens (with LTR-01)                                                      | todo   |
-| TEST-10 | Pictures in questions                                                                             | todo   |
-| TEST-11 | Shuffle questions and options per student                                                         | todo   |
-| TEST-12 | Tests only for the students of one course (needs enrolments, PAY-01)                              | todo   |
-| TEST-13 | Typing test                                                                                       | todo   |
+| ID      | Story                                                                                                  | Status |
+| ------- | ------------------------------------------------------------------------------------------------------ | ------ |
+| TEST-01 | Tables, access rules and functions: window, deadline, one attempt, late attempts, computed scores      | done   |
+| TEST-02 | Tests tab: open now, coming up, missed but still open, past                                            | done   |
+| TEST-03 | A test's page: rules before starting, start, continue, result with score and rank                      | done   |
+| TEST-04 | Taking a test: clock from the server, answers saved as chosen, question grid, auto-submit              | done   |
+| TEST-05 | Seeing the answers after the test closes, with the centre's explanations                               | done   |
+| TEST-06 | Admin: create and edit tests, questions one by one or pasted in bulk, reorder                          | done   |
+| TEST-07 | Admin: results, download for Excel, one student's answers, let a student take it again                 | done   |
+| TEST-08 | Admin: "Let students who missed it take it later" switch                                               | done   |
+| TEST-09 | Notification when a test opens (with LTR-01)                                                           | todo   |
+| TEST-10 | Pictures in questions                                                                                  | todo   |
+| TEST-11 | Shuffle questions and options per student                                                              | todo   |
+| TEST-12 | Tests only for the students of one course (needs enrolments, PAY-01)                                   | todo   |
+| TEST-13 | Typing test                                                                                            | todo   |
+| TEST-14 | Test series: staff group tests into named series; students see series and progress; website lists them | done   |
+| TEST-15 | Series results: one rank across all the tests of a series, and a download for Excel                    | todo   |
 
 ## Public website (WEB)
 

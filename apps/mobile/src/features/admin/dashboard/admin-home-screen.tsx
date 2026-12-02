@@ -98,6 +98,12 @@ export function AdminHomeScreen() {
           onPress={() => router.push(routes.admin.tests)}
         />
         <ManageRow
+          icon="format-list-numbered"
+          title="Test series"
+          subtitle="Put tests together in a series students take one by one"
+          onPress={() => router.push(routes.admin.testSeriesList)}
+        />
+        <ManageRow
           icon="bookshelf"
           title="Library"
           subtitle="Every unit, lesson, chapter, video and PDF"

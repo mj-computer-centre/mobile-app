@@ -95,7 +95,7 @@ The admin feature has one folder per area (`courses/`, `sections/`, `lessons/`, 
 | needs-profile | complete-profile                                              | complete-profile                                                    |
 | ready         | tabs, course, lesson, notes, tests; plus `manage/*` for staff | the same                                                            |
 
-Privacy policy and account-deletion pages are always reachable (Google Play needs public URLs). The same rules are enforced again by row-level security: what a signed-out visitor can read is exactly what the `anon` policies and the `public_*` functions allow ([data-model.md](data-model.md)).
+Privacy policy and account-deletion pages are always reachable (Google Play needs public URLs). The same rules are enforced again by row-level security: what a signed-out visitor can read is exactly what the `anon` policies and the `public_*` functions allow, and a student who has not saved the form with a mobile number gets no lessons and cannot start a test (`private.can_learn`; [data-model.md](data-model.md)). The app's gate asks for the same thing: a completed profile with a number, or a staff row.
 
 One set of routes serves both a visitor and someone signed in: `/`, `/courses`, `/tests`, `/contact` and `/course/<id>` render the public page or the app screen by state (`useIsSignedIn`). The public pages live in `features/site`.
 

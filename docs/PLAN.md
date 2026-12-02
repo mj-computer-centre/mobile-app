@@ -185,6 +185,12 @@ Four things were added after this plan was agreed. Nothing above was taken away.
 
 What we still need from you is unchanged (section 8), plus: read the new privacy policy, and after the app is on the Play Store paste its link in Admin → Centre details so the website can show a "Get the Android app" button.
 
+## 12. Update, 1 December 2026
+
+**The mobile number is required.** Students always had to give it on the form after signing in. Now the database checks it too: a student without a number sees no videos or notes and cannot start a test, however they reach the app. Staff never fill in the form.
+
+**Test series.** In Admin → Test series you put tests together into a named series, such as "ADCA practice series" with ten tests. You add tests you have made under Tests, put them in order, and take them out again; a test's own page also shows the series it is in. Each test keeps its own dates and can be in more than one series. A student takes each test once, and it still shows on its own in the Tests tab. Students see each series at the top of the Tests tab, with how many tests they have done and their marks. Visitors to the website see the series' names. A series stays a draft until you switch on "Show to students". Deleting a series never deletes its tests or anyone's results.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |
@@ -224,7 +230,7 @@ test_answers     attempt_id, question_id, selected_option
 
 **Access rules**
 
-- Signed-in users can read content; only staff can write. Visitors who have not signed in can read course names and outlines, nothing that plays.
+- Signed-in students can read content once they have given their mobile number; only staff can write. Visitors who have not signed in can read course names and outlines, nothing that plays.
 - Tests are timed and marked in the database. Students never read the answer key from a table.
 - Users can read and update only their own profile.
 - Roles live in `staff`, not in `profiles`, so a student cannot promote themselves.

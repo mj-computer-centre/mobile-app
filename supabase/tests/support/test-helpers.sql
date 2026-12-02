@@ -4,8 +4,14 @@
 create schema tests;
 grant usage on schema tests to anon, authenticated, service_role;
 
--- Creates an auth user (the profile row follows from the trigger) and returns its id.
-create function tests.create_user(p_email text, p_name text default null)
+-- Creates an auth user (the profile row follows from the trigger) and returns its id. The student
+-- has filled in the one-time form with a mobile number, as everyone using the app has; pass
+-- p_with_mobile => false for someone who signed in and stopped at the form.
+create function tests.create_user(
+  p_email text,
+  p_name text default null,
+  p_with_mobile boolean default true
+)
 returns uuid
 language plpgsql
 security definer
@@ -17,6 +23,11 @@ begin
   insert into auth.users (email, raw_user_meta_data)
   values (p_email, case when p_name is null then '{}'::jsonb else jsonb_build_object('full_name', p_name) end)
   returning id into v_id;
+  if p_with_mobile then
+    update public.profiles
+    set phone = '9876543210', profile_completed_at = now()
+    where id = v_id;
+  end if;
   return v_id;
 end;
 $$;

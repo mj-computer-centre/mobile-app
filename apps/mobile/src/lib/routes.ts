@@ -33,6 +33,9 @@ export const routes = {
   /** Each question with the correct answer, once the test is over. */
   reviewTest: (testId: string) =>
     ({ pathname: '/test/[testId]/review', params: { testId } }) as Href,
+  /** A test series: its tests in order, and how far the student has got. */
+  testSeries: (seriesId: string) =>
+    ({ pathname: '/test-series/[seriesId]', params: { seriesId } }) as Href,
   admin: {
     home: '/admin' as Href,
     newCourse: '/manage/course/new' as Href,
@@ -55,6 +58,10 @@ export const routes = {
         pathname: '/manage/test/[testId]/attempt/[attemptId]',
         params: { testId, attemptId },
       }) as Href,
+    testSeriesList: '/manage/test-series' as Href,
+    newTestSeries: '/manage/test-series/new' as Href,
+    testSeries: (seriesId: string) =>
+      ({ pathname: '/manage/test-series/[seriesId]', params: { seriesId } }) as Href,
     students: '/manage/students' as Href,
     /** One student's progress: courses, recent lessons and tests. */
     student: (userId: string) =>

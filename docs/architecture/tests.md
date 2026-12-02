@@ -21,7 +21,7 @@ Question limits: two to six options, one correct; 1 to 100 marks; up to 200 ques
 
 ## Where the rules are enforced
 
-In the database, not in the app. `start_test`, `save_test_answers` and `submit_test` (`supabase/migrations/20261128000200_tests_access.sql`) check the server's clock, so a phone with the wrong time or a modified app cannot start early, answer after time is up, or take a test twice. Row-level security keeps questions from students until they have started, and the answer key from students always: they receive it only through `test_attempt_review`, which returns nothing until the window has ended.
+In the database, not in the app. `start_test`, `save_test_answers` and `submit_test` (`supabase/migrations/20261128000200_tests_access.sql`) check the server's clock, so a phone with the wrong time or a modified app cannot start early, answer after time is up, or take a test twice. `start_test` also refuses a student who has not given their mobile number (`mcc:mobile_required`). Row-level security keeps questions from students until they have started, and the answer key from students always: they receive it only through `test_attempt_review`, which returns nothing until the window has ended.
 
 `supabase/tests/05_tests_taking.test.sql` and `06_tests_admin.test.sql` hold these rules down, one check per row of the table above.
 
@@ -32,6 +32,16 @@ In the database, not in the app. `start_test`, `save_test_answers` and `submit_t
 - **Saving answers.** Each choice is saved as it is made. A save that fails (no signal) is retried, and Submit sends every answer again, so nothing depends on each small save getting through. When the clock reaches zero the app submits by itself.
 - **Scores are computed, not stored.** `private.attempt_marks` joins answers to the key when a result is read. Fixing a wrong key in the editor re-marks everyone at once.
 - **Personal data.** Attempts and scores are fetched under `['tests', …]` query keys, which are never written to the on-device cache.
+
+## Test series
+
+A series is a named set of tests in the centre's order, such as ten practice tests before the ADCA exam (`test_series`, `test_series_items`; `supabase/migrations/20261201000300_test_series.sql`). It only groups tests:
+
+- Each test keeps its own window, duration, late-attempt switch and review. The series does not unlock tests one after another (the owner's choice, 1 December 2026).
+- A test can be in several series. A student takes it once; that attempt and score count in every series that holds it, and the test still appears on its own in the Tests tab.
+- Students see published series, and in them only published tests. A series with no published test is not shown. The series page shows the tests in order, how many are done, and the marks scored in the finished ones (`seriesProgress`, `packages/shared/src/tests/series.ts`), worked out from `my_tests` in the app.
+- Staff make a series under Admin → Test series, then add tests made under Tests, reorder them, take them out, or put the series up or down the list. A test's own page lists the series it is in, with "Add to a series". Taking a test out of a series, or deleting a series, never deletes a test or a result.
+- Visitors see a published series' name, description and test count on the website's Tests page (`public_test_series`), never which tests it holds.
 
 ## Adding questions quickly
 
@@ -54,4 +64,4 @@ The correct option is marked with `*` (or a tick) or named on an `Answer:` line.
 
 ## Not built
 
-Pictures in questions, questions with several right answers, shuffling, negative marking, a notification when a test opens, and tests limited to one course's students. See the backlog (`TEST-*`).
+Pictures in questions, questions with several right answers, shuffling, negative marking, a notification when a test opens, tests limited to one course's students, and a combined result (rank across all tests) for a series. See the backlog (`TEST-*`).

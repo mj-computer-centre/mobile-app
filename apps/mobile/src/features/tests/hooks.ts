@@ -13,6 +13,7 @@ import {
   type AnswerChanges,
   type MyTestsResult,
 } from './api';
+import { fetchTestSeries } from './series-api';
 
 /**
  * Query keys for a student's tests. They start with 'tests', not 'catalog': attempts and scores
@@ -24,11 +25,17 @@ export const testsKeys = {
   paper: (testId: string, attemptId: string) => ['tests', 'paper', testId, attemptId] as const,
   summary: (attemptId: string) => ['tests', 'summary', attemptId] as const,
   review: (attemptId: string) => ['tests', 'review', attemptId] as const,
+  series: ['tests', 'series'] as const,
 };
 
 /** The list of tests with the caller's attempts, and the server clock offset. */
 export function useMyTests() {
   return useQuery({ queryKey: testsKeys.mine, queryFn: fetchMyTests, staleTime: 30_000 });
+}
+
+/** Published test series, each with its tests in order. */
+export function useTestSeries() {
+  return useQuery({ queryKey: testsKeys.series, queryFn: fetchTestSeries, staleTime: 60_000 });
 }
 
 /** One test from the list. `test` is undefined while loading and null when it is not there. */

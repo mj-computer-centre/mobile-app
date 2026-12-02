@@ -17,6 +17,7 @@ export const adminKeys = {
   test: (testId: string) => ['admin', 'test', testId] as const,
   testQuestions: (testId: string) => ['admin', 'test-questions', testId] as const,
   testResults: (testId: string) => ['admin', 'test-results', testId] as const,
+  testSeries: ['admin', 'test-series'] as const,
   students: ['admin', 'students'] as const,
   /** Every student's days, for the Students page (from a day, India's time). */
   activity: (fromDay: string) => ['admin', 'activity', fromDay] as const,

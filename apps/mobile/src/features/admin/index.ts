@@ -16,6 +16,9 @@ export { TestAttemptScreen } from './tests/test-attempt-screen';
 export { TestEditorScreen } from './tests/test-editor-screen';
 export { TestResultsScreen } from './tests/test-results-screen';
 export { TestsAdminScreen } from './tests/tests-admin-screen';
+export { NewTestSeriesScreen } from './test-series/new-test-series-screen';
+export { TestSeriesEditorScreen } from './test-series/test-series-editor-screen';
+export { TestSeriesListScreen } from './test-series/test-series-list-screen';
 
 // Query keys and data shapes, for code that fills the cache (dev-bypass demo data).
 export { adminKeys } from './shared/keys';
