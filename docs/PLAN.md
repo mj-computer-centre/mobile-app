@@ -197,6 +197,10 @@ What we still need from you is unchanged (section 8), plus: read the new privacy
 
 **Retakes.** A test can now let students take it again. Switch on "Let students retake it" when you make the test, or later when you edit it. While the test is open, a student can take it as many times as they like; their best score is the one that counts in results, rank and series, and every attempt is kept. Retakes stop when the test closes, so nobody retakes after seeing the answers. With the switch off (the default), each student takes the test once, as before.
 
+**Leaderboards.** Every test and every test series now shows a leaderboard to signed-in students: the top 10 by full name, with gold, silver and bronze medals for the first three, and each student's own place if they are lower. It updates as students finish ("So far") and becomes final when the test closes. Each student's best attempt counts; late attempts and staff are left out. The privacy policy now says that other students see these names and scores.
+
+**Easier to use.** Every search box has a magnifying glass, a hint of what to type and a clear button. A page opened from a link or refreshed in the browser now has an arrow back to the page above it.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |

@@ -13,9 +13,9 @@ import {
   LoadingState,
   MAX_CONTENT_WIDTH,
   radius,
+  SearchField,
   spacing,
   SwitchRow,
-  TextField,
   useLayout,
   useTheme,
 } from '@/ui';
@@ -122,12 +122,10 @@ export function TestResultsScreen({ testId }: { testId: string }) {
           />
 
           {all.length > 0 ? (
-            <TextField
-              label="Search name, mobile or email"
+            <SearchField
+              placeholder="Search by name, mobile or email"
               value={search}
               onChangeText={setSearch}
-              autoCorrect={false}
-              autoCapitalize="none"
             />
           ) : null}
         </View>

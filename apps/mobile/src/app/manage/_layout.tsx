@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { upArrowOptions } from '@/app-shell/header-back';
 import { useHeaderOptions } from '@/app-shell/header-options';
 import { useTheme } from '@/ui';
 
@@ -8,7 +9,13 @@ export default function ManageLayout() {
   const header = useHeaderOptions();
   const { colors } = useTheme();
   return (
-    <Stack screenOptions={{ ...header, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack
+      screenOptions={({ route, navigation }) => ({
+        ...header,
+        contentStyle: { backgroundColor: colors.background },
+        // After a refresh there is no history: an arrow up to the screen's list instead.
+        ...upArrowOptions('manage', route, navigation.canGoBack()),
+      })}>
       <Stack.Screen name="course/new" options={{ title: 'New course' }} />
       <Stack.Screen name="course/[courseId]" options={{ title: 'Edit course' }} />
       <Stack.Screen name="section/[sectionId]" options={{ title: 'Edit' }} />

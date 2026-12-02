@@ -14,6 +14,7 @@ import {
   type AnswerChanges,
   type MyTestsResult,
 } from './api';
+import { fetchSeriesLeaderboard, fetchTestLeaderboard } from './leaderboard-api';
 import { fetchTestSeries } from './series-api';
 
 /**
@@ -27,11 +28,32 @@ export const testsKeys = {
   summary: (attemptId: string) => ['tests', 'summary', attemptId] as const,
   review: (attemptId: string) => ['tests', 'review', attemptId] as const,
   series: ['tests', 'series'] as const,
+  /** Names and scores of other students: under 'tests', so never written to the device. */
+  testLeaderboard: (testId: string) => ['tests', 'leaderboard', 'test', testId] as const,
+  seriesLeaderboard: (seriesId: string) => ['tests', 'leaderboard', 'series', seriesId] as const,
 };
 
 /** The list of tests with the caller's attempts, and the server clock offset. */
 export function useMyTests() {
   return useQuery({ queryKey: testsKeys.mine, queryFn: fetchMyTests, staleTime: 30_000 });
+}
+
+/** A test's leaderboard. Fetched again with the tests after a submit (testsKeys.all). */
+export function useTestLeaderboard(testId: string, enabled = true) {
+  return useQuery({
+    queryKey: testsKeys.testLeaderboard(testId),
+    queryFn: () => fetchTestLeaderboard(testId),
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function useSeriesLeaderboard(seriesId: string) {
+  return useQuery({
+    queryKey: testsKeys.seriesLeaderboard(seriesId),
+    queryFn: () => fetchSeriesLeaderboard(seriesId),
+    staleTime: 30_000,
+  });
 }
 
 /** Published test series, each with its tests in order. */

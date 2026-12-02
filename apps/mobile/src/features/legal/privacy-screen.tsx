@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '1 December 2026';
+const LAST_UPDATED = '2 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -44,7 +44,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     points: [
       'You see your own details and your own results.',
       'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched.',
-      'Other students cannot see your details. After a test closes you see your own rank as a number; nobody’s name is shown.',
+      'Other signed-in students see the leaderboard of each test and test series: the top 10 students’ full names, their best scores and how long they took, and each student’s own place. If you take a test in time, your name and best score can appear there. Nobody else sees your email address, mobile number, village or town, or your answers.',
     ],
   },
   {

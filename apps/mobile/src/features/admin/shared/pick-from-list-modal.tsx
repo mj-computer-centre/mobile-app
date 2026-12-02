@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
-import { Divider, EmptyState, ListRow, Sheet, SkeletonRows, spacing, TextField } from '@/ui';
+import { Divider, EmptyState, ListRow, SearchField, Sheet, SkeletonRows, spacing } from '@/ui';
 
 export interface PickableItem {
   id: string;
@@ -39,7 +39,7 @@ export function PickFromListModal({
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title} tall>
-      <TextField label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />
+      <SearchField placeholder="Search by name" value={search} onChangeText={setSearch} />
       {!filtered ? (
         <SkeletonRows count={4} />
       ) : filtered.length === 0 ? (

@@ -105,6 +105,13 @@ const light = {
   warningSoft: palette.marigold100,
   /** Behind sheets and dialogs. */
   scrim: 'rgba(11, 14, 42, 0.55)',
+  /** Leaderboard medals for places 1 to 3, and the soft disc behind each. */
+  medalGold: '#B7791F',
+  medalGoldSoft: '#FDF0CF',
+  medalSilver: '#6B7593',
+  medalSilverSoft: '#E6E9F2',
+  medalBronze: '#A0522D',
+  medalBronzeSoft: '#F7E1D3',
 };
 
 const dark: typeof light = {
@@ -151,6 +158,12 @@ const dark: typeof light = {
   warning: palette.marigold400,
   warningSoft: '#3D2F0A',
   scrim: 'rgba(3, 4, 14, 0.7)',
+  medalGold: '#F5C451',
+  medalGoldSoft: '#3D2F0A',
+  medalSilver: '#C9D0E6',
+  medalSilverSoft: '#2A3155',
+  medalBronze: '#E39A6B',
+  medalBronzeSoft: '#3E2216',
 };
 
 export type ThemeColors = typeof light;

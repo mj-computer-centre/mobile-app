@@ -20,12 +20,20 @@ import {
 } from '@/ui';
 
 import { CalendarLeaf } from '../components/calendar-leaf';
+import { LeaderboardCard } from '../components/leaderboard-card';
 import { RetakePanel } from '../components/retake-panel';
 import { minutesIfStartedNow, TestEntry } from '../components/test-entry';
 import { TestFacts } from '../components/test-facts';
 import { TestResult } from '../components/test-result';
 import { TestRules } from '../components/test-rules';
-import { useAttemptSummary, useMyTest, useRetakeTest, useServerNow, useStartTest } from '../hooks';
+import {
+  useAttemptSummary,
+  useMyTest,
+  useRetakeTest,
+  useServerNow,
+  useStartTest,
+  useTestLeaderboard,
+} from '../hooks';
 
 /**
  * A test's own page. Before the test it says what the test is and when; while the test is open
@@ -44,6 +52,8 @@ export function TestScreen({ testId }: { testId: string }) {
   const refetchSummary = summary.refetch;
   const start = useStartTest();
   const retake = useRetakeTest();
+  // Nobody can be on the leaderboard of a test that has not opened.
+  const leaderboard = useTestLeaderboard(testId, phase !== null && phase !== 'upcoming');
 
   // The list was fetched while the test was still running: fetch it again for the score.
   const scoreMissing = phase === 'finished' && test?.score === null;
@@ -112,6 +122,7 @@ export function TestScreen({ testId }: { testId: string }) {
       onRefresh={() => {
         void refetch();
         if (attemptId) void refetchSummary();
+        if (phase !== 'upcoming') void leaderboard.refetch();
       }}>
       <View style={styles.heading}>
         <AppText variant="display" accessibilityRole="header">
@@ -168,6 +179,15 @@ export function TestScreen({ testId }: { testId: string }) {
           Pull down to refresh in a moment.
         </Notice>
       )}
+
+      {phase !== 'upcoming' ? (
+        <LeaderboardCard
+          kind="test"
+          board={leaderboard.data}
+          error={leaderboard.error}
+          onRetry={() => void leaderboard.refetch()}
+        />
+      ) : null}
 
       {phase === 'upcoming' || phase === 'open' || phase === 'late_open' ? (
         <TestRules test={test} late={phase === 'late_open'} />

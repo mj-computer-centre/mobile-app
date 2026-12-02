@@ -1476,6 +1476,21 @@ export type Database = {
         };
         Returns: string;
       };
+      series_leaderboard: {
+        Args: { p_series_id: string };
+        Returns: {
+          full_name: string;
+          is_final: boolean;
+          is_me: boolean;
+          place: number;
+          ranked_count: number;
+          score: number;
+          test_count: number;
+          tests_done: number;
+          time_taken_seconds: number;
+          total_marks: number;
+        }[];
+      };
       start_test: {
         Args: { p_test_id: string };
         Returns: {
@@ -1564,6 +1579,19 @@ export type Database = {
           time_taken_seconds: number;
           total_marks: number;
           user_id: string;
+        }[];
+      };
+      test_leaderboard: {
+        Args: { p_test_id: string };
+        Returns: {
+          full_name: string;
+          is_final: boolean;
+          is_me: boolean;
+          place: number;
+          ranked_count: number;
+          score: number;
+          time_taken_seconds: number;
+          total_marks: number;
         }[];
       };
       test_results: {

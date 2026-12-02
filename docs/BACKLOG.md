@@ -53,6 +53,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | TEST-14 | Test series: staff group tests into named series; students see series and progress; website lists them | done   |
 | TEST-15 | Series results: one rank across all the tests of a series, and a download for Excel                    | todo   |
 | TEST-16 | Retakes: a switch per test; any number of attempts while open; the best one counts                     | done   |
+| TEST-17 | Leaderboards for every test and series: top 10 with medals, the student's own place, live              | done   |
 
 ## Public website (WEB)
 
@@ -77,6 +78,8 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | DSN-05 | Light and motion ([ADR 0013](adr/0013-backlit-light-and-motion.md)): the stage, lit keys, the backlit keyboard that types the headline, arrivals, counting figures, shimmer, the live light, the key burst | done   |
 | DSN-06 | Check the motion on a low-end Android phone: smooth scrolling on Home and the public home page, no dropped frames while typing in a test                                                                   | todo   |
 | DSN-07 | Pictures on the stage: use a course's own cover in the home page's top section once covers exist                                                                                                           | todo   |
+| DSN-08 | Every search box: magnifying glass, placeholder, clear button (`SearchField`)                                                                                                                              | done   |
+| DSN-09 | An arrow up to the parent page where a refreshed or linked page has no back button                                                                                                                         | done   |
 
 ## Admin (ADM)
 

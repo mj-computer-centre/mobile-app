@@ -26,10 +26,10 @@ import {
   MAX_WIDE_CONTENT_WIDTH,
   radius,
   Screen,
+  SearchField,
   SegmentedControl,
   SkeletonRows,
   spacing,
-  TextField,
   useLayout,
   useTheme,
 } from '@/ui';
@@ -164,11 +164,10 @@ export function StudentsScreen() {
         <AppText variant="heading" accessibilityRole="header">
           Every student
         </AppText>
-        <TextField
-          label="Search name, mobile, village or course"
+        <SearchField
+          placeholder="Search by name, mobile, village or course"
           value={search}
           onChangeText={setSearch}
-          autoCorrect={false}
         />
         <View style={[styles.segments, isWide && styles.segmentsWide]}>
           <View style={isWide ? styles.grow : undefined}>

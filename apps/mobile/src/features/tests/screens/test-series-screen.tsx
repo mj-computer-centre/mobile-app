@@ -17,9 +17,10 @@ import {
   Stat,
 } from '@/ui';
 
+import { LeaderboardCard } from '../components/leaderboard-card';
 import { seriesDoneLine } from '../components/series-row';
 import { TestRow } from '../components/test-row';
-import { useMyTests, useServerNow, useTestSeries } from '../hooks';
+import { useMyTests, useSeriesLeaderboard, useServerNow, useTestSeries } from '../hooks';
 
 /**
  * One test series: its tests in the centre's order, and how far the student has got. Each test
@@ -28,10 +29,12 @@ import { useMyTests, useServerNow, useTestSeries } from '../hooks';
 export function TestSeriesScreen({ seriesId }: { seriesId: string }) {
   const tests = useMyTests();
   const series = useTestSeries();
+  const leaderboard = useSeriesLeaderboard(seriesId);
   const now = useServerNow(tests.data?.clockOffsetMs ?? 0);
   const refetch = () => {
     void tests.refetch();
     void series.refetch();
+    void leaderboard.refetch();
   };
 
   if (tests.isError || series.isError)
@@ -103,6 +106,14 @@ export function TestSeriesScreen({ seriesId }: { seriesId: string }) {
           ))}
         </ListGroup>
       </View>
+
+      <LeaderboardCard
+        kind="series"
+        board={leaderboard.data}
+        error={leaderboard.error}
+        onRetry={() => void leaderboard.refetch()}
+        testCount={list.length}
+      />
     </Screen>
   );
 }

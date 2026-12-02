@@ -19,6 +19,7 @@ import {
   seedDemoStudentPages,
   seedMyDemoProgress,
 } from './demo-progress';
+import { demoLeaderboard } from './demo-leaderboards';
 import { demoPublicTestSeries, demoTestSeries } from './demo-test-series';
 import { buildDemoTests, demoQuestions } from './demo-tests';
 
@@ -150,6 +151,25 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(testsKeys.paper(tests.running.testId, tests.running.attemptId), paper);
   set(testsKeys.summary(tests.finished.summary.attemptId), tests.finished.summary);
   set(testsKeys.summary(tests.retaken.attemptId), tests.retaken);
+  // Leaderboards: the demo student is 4th in the tests they took, 12th in the others.
+  const nowMs = Date.now();
+  for (const test of tests.myTests) {
+    if (Date.parse(test.startsAt) > nowMs) continue;
+    set(
+      testsKeys.testLeaderboard(test.id),
+      demoLeaderboard({
+        totalMarks: test.totalMarks,
+        isFinal: Date.parse(test.endsAt) <= nowMs,
+        myPlace: test.attempt ? 4 : 12,
+      }),
+    );
+  }
+  for (const series of demoTestSeries) {
+    set(
+      testsKeys.seriesLeaderboard(series.id),
+      demoLeaderboard({ totalMarks: 30, isFinal: false, myPlace: 2, testsDone: 3 }),
+    );
+  }
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
 
   if (role === 'student') return;

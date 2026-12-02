@@ -45,6 +45,15 @@ A series is a named set of tests in the centre's order, such as ten practice tes
 - In a series staff make a new test right inside it (New test opens with the series chosen), add tests made before, reorder them or take them out. The New test form can also put a test into a series, and a test's own page lists its series, with "Add to a series". Taking a test out of a series, or deleting a series, never deletes a test or a result.
 - Visitors see a published series' name, description and test count on the website's Tests page (`public_test_series`), never which tests it holds.
 
+## Leaderboards
+
+Every test and every test series has a leaderboard on its page, for signed-in students (the owner chose, 2 December 2026): the top 10 by full name, with gold, silver and bronze medals for places 1 to 3, and the student's own place below when it is lower ("You are 23rd of 61").
+
+- A test ranks each student's best attempt taken in time: highest score first, the faster one first on a tie; the same score and time share a place (and a medal). A series adds up each student's best scores in its published tests: highest total, then more tests done, then less time.
+- It is live: it shows as soon as one student has finished, marked "So far" while the test (or any test of the series) is open, and "Final" once it has closed. Scores only; answers stay hidden until the test closes, as before.
+- Late attempts and staff are not on it. Visitors who have not signed in, and students who have not given their mobile number, get nothing.
+- `test_leaderboard` and `series_leaderboard` (`supabase/migrations/20261202000200_leaderboards.sql`) return names and numbers only, never a user id, email or mobile number; `supabase/tests/18_leaderboards.test.sql` holds the rules. The privacy policy says who sees what.
+
 ## Adding questions quickly
 
 Admin → Tests → a test → "Paste many questions" accepts plain text in the form teachers already type:

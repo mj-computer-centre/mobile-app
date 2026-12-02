@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 import { AppProviders } from '@/app-shell/app-providers';
 import { useAppFonts } from '@/app-shell/fonts';
+import { upArrowOptions } from '@/app-shell/header-back';
 import { useHeaderOptions } from '@/app-shell/header-options';
 import { ScreenError } from '@/app-shell/screen-error';
 import { SetupRequiredScreen } from '@/app-shell/setup-required-screen';
@@ -76,7 +77,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   return (
     <Stack
-      screenOptions={{ ...header, contentStyle: { backgroundColor: colors.background } }}
+      screenOptions={({ route, navigation }) => ({
+        ...header,
+        contentStyle: { backgroundColor: colors.background },
+        // After a refresh there is no history: an arrow up to the screen's parent instead.
+        ...upArrowOptions('root', route, navigation.canGoBack()),
+      })}
       // Every screen below, tabs included: a screen that fails shows an error, not a closed app.
       unstable_screenErrorBoundary={ScreenError}>
       <Stack.Protected guard={signedOut} redirectTo={home}>

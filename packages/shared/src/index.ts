@@ -25,6 +25,7 @@ export * from './tests/status';
 export * from './tests/mappers';
 export * from './tests/import-questions';
 export * from './tests/series';
+export * from './tests/leaderboard';
 
 export * from './site/outline';
 

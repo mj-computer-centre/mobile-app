@@ -14,10 +14,10 @@ import {
   ListGroup,
   ListRow,
   Screen,
+  SearchField,
+  type Segment,
   SegmentedControl,
   SkeletonRows,
-  TextField,
-  type Segment,
 } from '@/ui';
 
 import { LEVEL_ICONS } from '../content/components/content-entry-row';
@@ -130,7 +130,13 @@ export function LibraryScreen() {
           />
         </>
       ) : null}
-      <TextField label="Search" value={search} onChangeText={setSearch} autoCorrect={false} />
+      <SearchField
+        placeholder={
+          tab === 'groups' ? 'Search units, lessons and chapters' : 'Search videos and PDFs'
+        }
+        value={search}
+        onChangeText={setSearch}
+      />
 
       {active.isPending ? (
         <SkeletonRows count={5} />
