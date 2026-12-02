@@ -7,6 +7,7 @@ import {
   fetchAttemptSummary,
   fetchMyTests,
   fetchPaper,
+  retakeTest,
   saveAnswers,
   startTest,
   submitTest,
@@ -72,6 +73,18 @@ export function useStartTest() {
     onSuccess: (attempt) => {
       rememberAttempt(queryClient, attempt);
       // Not awaited: the cache already has what the screens need, so they move on at once.
+      void queryClient.invalidateQueries({ queryKey: testsKeys.all });
+    },
+  });
+}
+
+/** A new attempt at a test that allows retakes; the screens move on to it at once. */
+export function useRetakeTest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: retakeTest,
+    onSuccess: (attempt) => {
+      rememberAttempt(queryClient, attempt);
       void queryClient.invalidateQueries({ queryKey: testsKeys.all });
     },
   });

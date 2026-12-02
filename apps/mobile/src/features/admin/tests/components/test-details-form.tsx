@@ -143,6 +143,18 @@ export function TestDetailsForm({
       />
       <Controller
         control={control}
+        name="allowRetake"
+        render={({ field }) => (
+          <SwitchRow
+            label="Let students retake it"
+            description="While the test is open, a student can take it again as many times as they like. Their best score counts. Off: one attempt each. You can change this later."
+            value={field.value}
+            onValueChange={field.onChange}
+          />
+        )}
+      />
+      <Controller
+        control={control}
         name="showReview"
         render={({ field }) => (
           <SwitchRow

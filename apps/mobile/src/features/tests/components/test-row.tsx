@@ -1,4 +1,5 @@
 import {
+  canRetake,
   formatMinutes,
   formatWindow,
   phaseLine,
@@ -44,6 +45,8 @@ export function TestRow({
   const phase = testPhase(test, now);
   const badge = phaseBadge[phase];
   const line = phaseLine(test, now);
+  // With retakes, the best attempt is the one that counts.
+  const best = test.bestScore ?? test.score;
 
   return (
     <Pressable
@@ -74,11 +77,14 @@ export function TestRow({
             <PulseDot color={phase === 'open' ? 'success' : 'warning'} />
           ) : null}
           {badge ? <Badge label={badge.label} tone={badge.tone} /> : null}
-          {phase === 'finished' && test.score !== null ? (
+          {phase === 'finished' && best !== null ? (
             <Badge
-              label={`${test.score} / ${test.totalMarks} · ${scorePercent(test.score, test.totalMarks)}%`}
+              label={`${test.attemptCount > 1 ? 'Best ' : ''}${best} / ${test.totalMarks} · ${scorePercent(best, test.totalMarks)}%`}
               tone="primary"
             />
+          ) : null}
+          {canRetake(test, now) ? (
+            <Badge label="Can take again" tone="accent" icon="restart" />
           ) : null}
           {phase === 'upcoming' || phase === 'in_progress' || phase === 'open' ? (
             <AppText variant="caption" color="textMuted">

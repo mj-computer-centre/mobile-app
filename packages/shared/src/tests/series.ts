@@ -54,7 +54,7 @@ export interface SeriesProgress {
   done: number;
   /** Can be started or continued now, late attempts included. */
   openNow: number;
-  /** Marks scored in the finished tests, and what those tests were out of. */
+  /** Best marks scored in the finished tests, and what those tests were out of. */
   score: number;
   outOf: number;
 }
@@ -63,13 +63,17 @@ export function seriesProgress(tests: readonly MyTest[], now: number): SeriesPro
   const progress: SeriesProgress = { total: tests.length, done: 0, openNow: 0, score: 0, outOf: 0 };
   for (const test of tests) {
     const phase = testPhase(test, now);
-    if (phase === 'finished') {
+    // The best finished attempt counts. While a retake runs the test stays done, with the best
+    // score so far, and is open now as well.
+    if (phase === 'finished' || test.bestScore !== null) {
       progress.done += 1;
-      if (test.score !== null) {
-        progress.score += test.score;
+      const counted = test.bestScore ?? test.score;
+      if (counted !== null) {
+        progress.score += counted;
         progress.outOf += test.totalMarks;
       }
-    } else if (phase === 'open' || phase === 'in_progress' || phase === 'late_open') {
+    }
+    if (phase === 'open' || phase === 'in_progress' || phase === 'late_open') {
       progress.openNow += 1;
     }
   }

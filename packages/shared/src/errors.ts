@@ -26,6 +26,8 @@ export const ERROR_CODES = [
   'test_has_no_questions',
   'test_time_over',
   'test_already_submitted',
+  'retake_not_allowed',
+  'retake_closed',
   'attempt_not_found',
   'invalid_answer',
   'invalid_question',
@@ -78,6 +80,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   test_has_no_questions: 'This test has no questions yet.',
   test_time_over: 'Time is up for this test.',
   test_already_submitted: 'You have already submitted this test.',
+  retake_not_allowed: 'This test can be taken only once.',
+  retake_closed: 'This test has closed, so it cannot be taken again. Your best score stands.',
   attempt_not_found: 'We could not find your attempt at this test.',
   invalid_answer: 'That answer could not be saved. Refresh and try again.',
   invalid_question:

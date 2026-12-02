@@ -28,6 +28,25 @@ export function testPhase(
   return test.allowLate ? 'late_open' : 'missed';
 }
 
+/**
+ * Whether the student may take the test again now: it allows retakes, their newest attempt is
+ * finished, and the test is still open (retakes stop at the closing time, before the answers are
+ * shown). The server decides in the end (retake_test); this only says whether to offer it.
+ */
+export function canRetake(
+  test: Pick<MyTest, 'allowRetake' | 'startsAt' | 'endsAt' | 'attempt'>,
+  now: number,
+): boolean {
+  return (
+    test.allowRetake &&
+    test.attempt !== null &&
+    !test.attempt.isLate &&
+    attemptIsFinished(test.attempt, now) &&
+    Date.parse(test.startsAt) <= now &&
+    now < Date.parse(test.endsAt)
+  );
+}
+
 /** Milliseconds a student has left in their attempt; 0 once time is up. */
 export function timeLeftMs(attempt: Pick<TestAttempt, 'deadlineAt'>, now: number): number {
   return Math.max(0, Date.parse(attempt.deadlineAt) - now);
@@ -47,7 +66,10 @@ export function nextPhaseChangeAt(
 }
 
 export interface TestGroups {
-  /** Can be taken or continued now: in progress first, then open, soonest to close first. */
+  /**
+   * Can be taken or continued now: in progress first, then open (with finished tests that can
+   * be taken again), soonest to close first.
+   */
   now: MyTest[];
   /** Not started yet, soonest first. */
   upcoming: MyTest[];
@@ -61,16 +83,15 @@ export function groupTests(tests: readonly MyTest[], now: number): TestGroups {
   const groups: TestGroups = { now: [], upcoming: [], late: [], past: [] };
   for (const test of tests) {
     const phase = testPhase(test, now);
-    if (phase === 'in_progress' || phase === 'open') groups.now.push(test);
+    if (phase === 'in_progress' || phase === 'open' || canRetake(test, now)) groups.now.push(test);
     else if (phase === 'upcoming') groups.upcoming.push(test);
     else if (phase === 'late_open') groups.late.push(test);
     else groups.past.push(test);
   }
   const start = (test: MyTest) => Date.parse(test.startsAt);
   const end = (test: MyTest) => Date.parse(test.endsAt);
-  groups.now.sort(
-    (a, b) => Number(Boolean(b.attempt)) - Number(Boolean(a.attempt)) || end(a) - end(b),
-  );
+  const running = (test: MyTest) => Number(testPhase(test, now) === 'in_progress');
+  groups.now.sort((a, b) => running(b) - running(a) || end(a) - end(b));
   groups.upcoming.sort((a, b) => start(a) - start(b));
   groups.late.sort((a, b) => end(b) - end(a));
   groups.past.sort((a, b) => end(b) - end(a));
@@ -106,6 +127,10 @@ export function phaseLine(test: MyTest, now: number): string {
         ? `You have ${formatDistance(timeLeftMs(test.attempt, now))} left`
         : 'In progress';
     case 'finished':
+      // After retakes the best attempt is the one that counts.
+      if (test.attemptCount > 1 && test.bestScore !== null) {
+        return `Your best: ${test.bestScore} out of ${test.totalMarks}, from ${test.attemptCount} attempts`;
+      }
       return test.score === null
         ? 'Finished'
         : `You scored ${test.score} out of ${test.totalMarks}`;

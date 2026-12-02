@@ -25,7 +25,7 @@ import {
 } from '@/ui';
 
 import { resultName } from './components/result-row';
-import { useAdminTest, useResetAttempt, useTestResults } from './hooks';
+import { useAdminTest, useResetAttempts, useTestResults } from './hooks';
 
 /** One student's test, as staff see it: who, how they did, and every answer they gave. */
 export function TestAttemptScreen({ testId, attemptId }: { testId: string; attemptId: string }) {
@@ -33,7 +33,7 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
   const review = useAttemptReview(attemptId);
   const results = useTestResults(testId);
   const admin = useAdminTest(testId);
-  const reset = useResetAttempt();
+  const reset = useResetAttempts();
 
   if (summary.isPending) return <LoadingState />;
   if (summary.isError)
@@ -43,7 +43,7 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
       <EmptyState
         icon="clipboard-remove-outline"
         title="This student’s test is no longer here"
-        message="They may have been allowed to take the test again, which removes their earlier answers."
+        message="They may have been allowed to take the test afresh, which removes their earlier answers."
         action={{ label: 'Back to the results', onPress: () => router.back() }}
       />
     );
@@ -60,15 +60,20 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
     const ok = await confirmAction({
       title: `Let ${name} take the test again?`,
       message:
-        'Their answers and score for this test are deleted. They can then start it again while it is open, or afterwards if late attempts are allowed.',
+        attempt.attemptCount > 1
+          ? `All ${attempt.attemptCount} of their attempts at this test, with their answers and scores, are deleted. They can then start it afresh while it is open, or afterwards if late attempts are allowed.`
+          : 'Their answers and score for this test are deleted. They can then start it again while it is open, or afterwards if late attempts are allowed.',
       confirmLabel: 'Delete their answers',
       destructive: true,
     });
     if (!ok) return;
-    reset.mutate(attemptId, {
-      onSuccess: () => router.back(),
-      onError: (error) => showMessage('Could not do this', toAppError(error).message),
-    });
+    reset.mutate(
+      { testId, userId: attempt.userId },
+      {
+        onSuccess: () => router.back(),
+        onError: (error) => showMessage('Could not do this', toAppError(error).message),
+      },
+    );
   };
 
   return (
@@ -95,6 +100,14 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
           <AppText variant="caption" color="textMuted">
             {admin.test ? `${admin.test.title} · ` : ''}started {formatDateTime(attempt.startedAt)}
           </AppText>
+          {attempt.attemptCount > 1 ? (
+            <AppText variant="caption" color="primary">
+              Attempt {attempt.attemptNumber} of {attempt.attemptCount}
+              {attempt.score !== null && attempt.score === attempt.bestScore
+                ? ': their best, the one that counts'
+                : ''}
+            </AppText>
+          ) : null}
         </View>
       </View>
 

@@ -149,9 +149,11 @@ export async function fetchTestResults(testId: string): Promise<TestResult[]> {
   return rows.map(toTestResult);
 }
 
-/** Deletes one student's attempt, so they can take the test again. */
-export async function resetAttempt(attemptId: string): Promise<void> {
-  await runVoid(supabase().from('test_attempts').delete().eq('id', attemptId));
+/** Deletes all of one student's attempts at a test, so they can start it afresh. */
+export async function resetStudentAttempts(testId: string, userId: string): Promise<void> {
+  await runVoid(
+    supabase().from('test_attempts').delete().eq('test_id', testId).eq('user_id', userId),
+  );
 }
 
 /** Downloads (web) or shares (phone) a test's results as a CSV that opens in Excel. */
@@ -164,11 +166,12 @@ export async function exportResultsCsv(
     { header: 'Name', value: (result) => result.fullName },
     { header: 'Mobile', value: (result) => result.phone },
     { header: 'Email', value: (result) => result.email },
-    { header: 'Score', value: (result) => result.score },
+    { header: 'Best score', value: (result) => result.score },
     { header: 'Out of', value: () => test.totalMarks },
     { header: 'Correct answers', value: (result) => result.correctCount },
     { header: 'Questions answered', value: (result) => result.answeredCount },
     { header: 'Time taken', value: (result) => formatTimeTaken(result.timeTakenSeconds) },
+    { header: 'Attempts', value: (result) => result.attemptCount },
     { header: 'Started', value: (result) => formatDateTime(result.startedAt) },
     {
       header: 'Status',

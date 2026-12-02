@@ -15,6 +15,8 @@ export interface TestInfo {
   allowLate: boolean;
   /** Students may see the correct answers after the window ends. */
   showReview: boolean;
+  /** Students may take the test again while it is open; their best attempt counts. */
+  allowRetake: boolean;
   passPercent: number | null;
   questionCount: number;
   totalMarks: number;
@@ -28,12 +30,21 @@ export interface TestAttempt {
   deadlineAt: string;
   submittedAt: string | null;
   isLate: boolean;
+  /** 1 for the first attempt; retakes count up. */
+  attemptNumber: number;
 }
 
-/** A test as one student sees it: with their attempt and, once finished, their score. */
+/**
+ * A test as one student sees it: with their newest attempt and, once that is finished, its
+ * score; and, when they have retaken it, how many attempts and their best score.
+ */
 export interface MyTest extends TestInfo {
   attempt: TestAttempt | null;
   score: number | null;
+  /** 0 before the first attempt. */
+  attemptCount: number;
+  /** The best score of their finished attempts: the one that counts. */
+  bestScore: number | null;
 }
 
 /**
@@ -85,6 +96,10 @@ export interface AttemptSummary {
   rank: number | null;
   rankOutOf: number | null;
   reviewAvailable: boolean;
+  attemptNumber: number;
+  attemptCount: number;
+  /** The student's best finished score at this test, whichever attempt this is. */
+  bestScore: number | null;
 }
 
 export interface ReviewQuestion extends TestQuestion {
@@ -109,11 +124,14 @@ export interface TestResult {
   correctCount: number;
   answeredCount: number;
   timeTakenSeconds: number;
+  /** How many times the student took it; the row is their best attempt. */
+  attemptCount: number;
 }
 
 /** A test in the admin list, with counts. */
 export interface AdminTest extends TestInfo {
   isPublished: boolean;
+  /** Students who took it (not attempts: retakes are not counted twice). */
   attemptCount: number;
 }
 

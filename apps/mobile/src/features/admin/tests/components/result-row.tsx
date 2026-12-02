@@ -30,7 +30,9 @@ export function ResultRow({
 }) {
   const { colors } = useTheme();
   const name = resultName(result);
-  const detail = `${result.correctCount} of ${questionCount} correct · ${formatTimeTaken(result.timeTakenSeconds)}`;
+  const detail = `${result.correctCount} of ${questionCount} correct · ${formatTimeTaken(result.timeTakenSeconds)}${
+    result.attemptCount > 1 ? ` · best of ${result.attemptCount} attempts` : ''
+  }`;
 
   return (
     <Pressable

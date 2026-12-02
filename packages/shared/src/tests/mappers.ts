@@ -41,6 +41,10 @@ export interface MyTestRow {
   attempt_is_late: boolean | null;
   score: number | null;
   server_now: string;
+  allow_retake: boolean;
+  attempt_number: number | null;
+  attempt_count: number;
+  best_score: number | null;
 }
 
 export function toTestAttempt(row: TestAttemptRow): TestAttempt {
@@ -51,6 +55,7 @@ export function toTestAttempt(row: TestAttemptRow): TestAttempt {
     deadlineAt: row.deadline_at,
     submittedAt: row.submitted_at,
     isLate: row.is_late,
+    attemptNumber: row.attempt_number,
   };
 }
 
@@ -64,6 +69,7 @@ export function toMyTest(row: MyTestRow): MyTest {
           deadlineAt: row.attempt_deadline_at,
           submittedAt: row.attempt_submitted_at,
           isLate: Boolean(row.attempt_is_late),
+          attemptNumber: row.attempt_number ?? 1,
         }
       : null;
   return {
@@ -77,11 +83,14 @@ export function toMyTest(row: MyTestRow): MyTest {
     endsAt: row.ends_at,
     allowLate: row.allow_late,
     showReview: row.show_review,
+    allowRetake: row.allow_retake,
     passPercent: row.pass_percent,
     questionCount: row.question_count,
     totalMarks: row.total_marks,
     attempt,
     score: attempt ? row.score : null,
+    attemptCount: row.attempt_count,
+    bestScore: row.best_score,
   };
 }
 
@@ -141,6 +150,9 @@ export interface AttemptSummaryRow {
   rank_out_of: number | null;
   review_available: boolean;
   server_now: string;
+  attempt_number: number;
+  attempt_count: number;
+  best_score: number | null;
 }
 
 export function toAttemptSummary(row: AttemptSummaryRow): AttemptSummary {
@@ -162,6 +174,9 @@ export function toAttemptSummary(row: AttemptSummaryRow): AttemptSummary {
     rank: row.rank,
     rankOutOf: row.rank_out_of,
     reviewAvailable: row.review_available,
+    attemptNumber: row.attempt_number,
+    attemptCount: row.attempt_count,
+    bestScore: row.best_score,
   };
 }
 
@@ -206,6 +221,7 @@ export interface TestResultRow {
   correct_count: number;
   answered_count: number;
   time_taken_seconds: number;
+  attempt_count: number;
 }
 
 export function toTestResult(row: TestResultRow): TestResult {
@@ -223,6 +239,7 @@ export function toTestResult(row: TestResultRow): TestResult {
     correctCount: row.correct_count,
     answeredCount: row.answered_count,
     timeTakenSeconds: row.time_taken_seconds,
+    attemptCount: row.attempt_count,
   };
 }
 
@@ -242,6 +259,7 @@ export function toAdminTest(
     endsAt: row.ends_at,
     allowLate: row.allow_late,
     showReview: row.show_review,
+    allowRetake: row.allow_retake,
     passPercent: row.pass_percent,
     questionCount: usage?.question_count ?? 0,
     totalMarks: usage?.total_marks ?? 0,

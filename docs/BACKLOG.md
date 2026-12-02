@@ -52,6 +52,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | TEST-13 | Typing test                                                                                            | todo   |
 | TEST-14 | Test series: staff group tests into named series; students see series and progress; website lists them | done   |
 | TEST-15 | Series results: one rank across all the tests of a series, and a download for Excel                    | todo   |
+| TEST-16 | Retakes: a switch per test; any number of attempts while open; the best one counts                     | done   |
 
 ## Public website (WEB)
 

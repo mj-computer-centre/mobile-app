@@ -13,7 +13,7 @@ export function TestRules({
   late = false,
   title = 'Before you start',
 }: {
-  test: Pick<TestInfo, 'description' | 'durationMinutes' | 'endsAt'>;
+  test: Pick<TestInfo, 'description' | 'durationMinutes' | 'endsAt' | 'allowRetake'>;
   /** The test's window is over and it is being taken late. */
   late?: boolean;
   title?: string;
@@ -25,7 +25,9 @@ export function TestRules({
       ? `You get the full ${minutes}. Your attempt is marked as taken late.`
       : `You get ${minutes}, or until the test closes on ${formatDayAndDate(test.endsAt)} at ${formatTime(test.endsAt)} if that comes first.`,
     'Your answers are saved as you go. If the app closes, open the test again and carry on while your time lasts.',
-    'You can take this test once.',
+    test.allowRetake && !late
+      ? `You can take this test again as many times as you like until it closes. Your best score counts.`
+      : 'You can take this test once.',
   ];
 
   return (

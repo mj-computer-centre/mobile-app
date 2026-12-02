@@ -191,6 +191,12 @@ What we still need from you is unchanged (section 8), plus: read the new privacy
 
 **Test series.** Admin → Tests now has two tabs: **Tests** and **Series**. On the Series tab you make a named series, such as "ADCA practice series" with ten tests. Inside a series you make new tests straight into it, or add tests you made before, put them in order, and take them out again. When you make a test you can also choose its series on the form, and each test in the Tests tab says which series it is in. Each test keeps its own dates and can be in more than one series. A student takes each test once, and it still shows on its own in the Tests tab. Students see each series at the top of the Tests tab, with how many tests they have done and their marks. Visitors to the website see the series' names. A series stays a draft until you switch on "Show to students". Deleting a series never deletes its tests or anyone's results.
 
+## 13. Update, 2 December 2026
+
+**Tests and series on one page.** Admin → Tests has two tabs, Tests and Series, each with its own "New" button.
+
+**Retakes.** A test can now let students take it again. Switch on "Let students retake it" when you make the test, or later when you edit it. While the test is open, a student can take it as many times as they like; their best score is the one that counts in results, rank and series, and every attempt is kept. Retakes stop when the test closes, so nobody retakes after seeing the answers. With the switch off (the default), each student takes the test once, as before.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |

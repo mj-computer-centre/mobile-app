@@ -47,6 +47,7 @@ export const testFormSchema = z
         'Enter a percentage from 1 to 100, or leave it empty',
       ),
     allowLate: z.boolean(),
+    allowRetake: z.boolean(),
     showReview: z.boolean(),
     isPublished: z.boolean(),
   })
@@ -93,6 +94,7 @@ export function newTestForm(now: Date = new Date()): TestFormValues {
     durationMinutes: '30',
     passPercent: '',
     allowLate: false,
+    allowRetake: false,
     showReview: true,
     isPublished: false,
   };
@@ -110,6 +112,7 @@ export function testFormToRow(
     duration_minutes: Number(values.durationMinutes),
     pass_percent: values.passPercent.trim() === '' ? null : Number(values.passPercent),
     allow_late: values.allowLate,
+    allow_retake: values.allowRetake,
     show_review: values.showReview,
     is_published: values.isPublished,
   };
@@ -126,6 +129,7 @@ export function testRowToForm(
     | 'duration_minutes'
     | 'pass_percent'
     | 'allow_late'
+    | 'allow_retake'
     | 'show_review'
     | 'is_published'
   >,
@@ -139,6 +143,7 @@ export function testRowToForm(
     durationMinutes: String(row.duration_minutes),
     passPercent: row.pass_percent === null ? '' : String(row.pass_percent),
     allowLate: row.allow_late,
+    allowRetake: row.allow_retake,
     showReview: row.show_review,
     isPublished: row.is_published,
   };

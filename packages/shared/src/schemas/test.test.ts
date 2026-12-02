@@ -31,6 +31,14 @@ describe('test form', () => {
     expect(Date.parse(base.endsAt) - Date.parse(base.startsAt)).toBe(60 * 60_000);
     expect(base.isPublished).toBe(false);
     expect(base.allowLate).toBe(false);
+    expect(base.allowRetake).toBe(false);
+  });
+
+  it('saves and reloads the retake switch', () => {
+    const values = testFormSchema.parse({ ...valid, allowRetake: true });
+    const row = testFormToRow(values);
+    expect(row.allow_retake).toBe(true);
+    expect(testRowToForm(row as never).allowRetake).toBe(true);
   });
 
   it('accepts a complete form', () => {

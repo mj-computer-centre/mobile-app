@@ -53,7 +53,7 @@ export async function fetchStudentTests(userId: string): Promise<StudentTestRow[
   const attempts = await run(
     supabase()
       .from('test_attempts')
-      .select('id, test_id, started_at, tests(title)')
+      .select('id, test_id, started_at, attempt_number, tests(title)')
       .eq('user_id', userId)
       .order('started_at', { ascending: false }),
   );
@@ -66,7 +66,7 @@ export async function fetchStudentTests(userId: string): Promise<StudentTestRow[
       return {
         attemptId: attempt.id,
         testId: attempt.test_id,
-        title: attempt.tests?.title ?? 'A test',
+        title: `${attempt.tests?.title ?? 'A test'}${attempt.attempt_number > 1 ? ` (attempt ${attempt.attempt_number})` : ''}`,
         startedAt: attempt.started_at,
         isFinished: row?.is_finished ?? false,
         isLate: row?.is_late ?? false,

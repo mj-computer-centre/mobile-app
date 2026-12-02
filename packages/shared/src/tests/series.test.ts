@@ -31,6 +31,10 @@ function myTest(id: string, overrides: Partial<MyTestRow> = {}): MyTest {
     attempt_is_late: null,
     score: null,
     server_now: iso(0),
+    allow_retake: false,
+    attempt_number: null,
+    attempt_count: 0,
+    best_score: null,
     ...overrides,
   });
 }
@@ -107,6 +111,28 @@ describe('seriesProgress', () => {
       myTest('soon', { starts_at: iso(HOUR), ends_at: iso(2 * HOUR) }),
     ];
     expect(seriesProgress(tests, NOW)).toMatchObject({ total: 3, done: 0, openNow: 1 });
+  });
+
+  it('counts the best attempt, and a test whose retake is running as done', () => {
+    const retaking = myTest('t1', {
+      allow_retake: true,
+      attempt_id: 'a2',
+      attempt_started_at: iso(-60_000),
+      attempt_deadline_at: iso(20 * 60_000),
+      attempt_is_late: false,
+      attempt_number: 2,
+      attempt_count: 2,
+      best_score: 9,
+    });
+    const retook = submitted('t2', 4);
+    const bestOfTwo = { ...retook, attemptCount: 2, bestScore: 8 };
+    expect(seriesProgress([retaking, bestOfTwo], NOW)).toEqual({
+      total: 2,
+      done: 2,
+      openNow: 1,
+      score: 17,
+      outOf: 20,
+    });
   });
 
   it('is empty for an empty series', () => {

@@ -20,11 +20,12 @@ import {
 } from '@/ui';
 
 import { CalendarLeaf } from '../components/calendar-leaf';
+import { RetakePanel } from '../components/retake-panel';
 import { minutesIfStartedNow, TestEntry } from '../components/test-entry';
 import { TestFacts } from '../components/test-facts';
 import { TestResult } from '../components/test-result';
 import { TestRules } from '../components/test-rules';
-import { useAttemptSummary, useMyTest, useServerNow, useStartTest } from '../hooks';
+import { useAttemptSummary, useMyTest, useRetakeTest, useServerNow, useStartTest } from '../hooks';
 
 /**
  * A test's own page. Before the test it says what the test is and when; while the test is open
@@ -42,6 +43,7 @@ export function TestScreen({ testId }: { testId: string }) {
   const summary = useAttemptSummary(attemptId);
   const refetchSummary = summary.refetch;
   const start = useStartTest();
+  const retake = useRetakeTest();
 
   // The list was fetched while the test was still running: fetch it again for the score.
   const scoreMissing = phase === 'finished' && test?.score === null;
@@ -92,6 +94,17 @@ export function TestScreen({ testId }: { testId: string }) {
     if (ok) start.mutate(test.id, { onSuccess: () => router.push(routes.takeTest(test.id)) });
   };
 
+  const again = async () => {
+    const available = minutesIfStartedNow(test, now);
+    const best = test.bestScore ?? test.score;
+    const ok = await confirmAction({
+      title: 'Take the test again?',
+      message: `The clock starts at once and cannot be paused. You have ${formatMinutes(available)}.${best !== null ? ` Your best score so far (${best} / ${test.totalMarks}) still counts if this one is lower.` : ''}`,
+      confirmLabel: 'Start again',
+    });
+    if (ok) retake.mutate(test.id, { onSuccess: () => router.push(routes.takeTest(test.id)) });
+  };
+
   return (
     <Screen
       edges={[]}
@@ -131,11 +144,21 @@ export function TestScreen({ testId }: { testId: string }) {
           onContinue={() => router.push(routes.takeTest(test.id))}
         />
       ) : result?.isFinished ? (
-        <TestResult
-          test={test}
-          summary={result}
-          onReview={() => router.push(routes.reviewTest(test.id))}
-        />
+        <>
+          <TestResult
+            test={test}
+            summary={result}
+            onReview={() => router.push(routes.reviewTest(test.id))}
+          />
+          <RetakePanel
+            test={test}
+            summary={result}
+            now={now}
+            retaking={retake.isPending}
+            retakeError={retake.error}
+            onRetake={() => void again()}
+          />
+        </>
       ) : summary.isPending ? (
         <Skeleton height={240} rounded={radius.xl} />
       ) : summary.isError ? (

@@ -830,6 +830,7 @@ export type Database = {
       };
       test_attempts: {
         Row: {
+          attempt_number: number;
           deadline_at: string;
           id: string;
           is_late: boolean;
@@ -840,6 +841,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          attempt_number?: number;
           deadline_at: string;
           id?: string;
           is_late?: boolean;
@@ -849,6 +851,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          attempt_number?: number;
           deadline_at?: string;
           id?: string;
           is_late?: boolean;
@@ -1004,6 +1007,7 @@ export type Database = {
       tests: {
         Row: {
           allow_late: boolean;
+          allow_retake: boolean;
           course_id: string | null;
           created_at: string;
           created_by: string | null;
@@ -1021,6 +1025,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           allow_late?: boolean;
+          allow_retake?: boolean;
           course_id?: string | null;
           created_at?: string;
           created_by?: string | null;
@@ -1037,6 +1042,7 @@ export type Database = {
         };
         Update: {
           allow_late?: boolean;
+          allow_retake?: boolean;
           course_id?: string | null;
           created_at?: string;
           created_by?: string | null;
@@ -1303,11 +1309,15 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           allow_late: boolean;
+          allow_retake: boolean;
+          attempt_count: number;
           attempt_deadline_at: string;
           attempt_id: string;
           attempt_is_late: boolean;
+          attempt_number: number;
           attempt_started_at: string;
           attempt_submitted_at: string;
+          best_score: number;
           course_id: string;
           course_title: string;
           description: string;
@@ -1431,6 +1441,25 @@ export type Database = {
         Args: { p_series_ids: string[] };
         Returns: undefined;
       };
+      retake_test: {
+        Args: { p_test_id: string };
+        Returns: {
+          attempt_number: number;
+          deadline_at: string;
+          id: string;
+          is_late: boolean;
+          started_at: string;
+          submitted_at: string | null;
+          test_id: string;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'test_attempts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_test_answers: {
         Args: { p_answers: Json; p_attempt_id: string };
         Returns: undefined;
@@ -1450,6 +1479,7 @@ export type Database = {
       start_test: {
         Args: { p_test_id: string };
         Returns: {
+          attempt_number: number;
           deadline_at: string;
           id: string;
           is_late: boolean;
@@ -1481,6 +1511,7 @@ export type Database = {
       submit_test: {
         Args: { p_answers?: Json; p_attempt_id: string };
         Returns: {
+          attempt_number: number;
           deadline_at: string;
           id: string;
           is_late: boolean;
@@ -1513,7 +1544,10 @@ export type Database = {
         Args: { p_attempt_id: string };
         Returns: {
           answered_count: number;
+          attempt_count: number;
           attempt_id: string;
+          attempt_number: number;
+          best_score: number;
           correct_count: number;
           deadline_at: string;
           is_finished: boolean;
@@ -1536,6 +1570,7 @@ export type Database = {
         Args: { p_test_id: string };
         Returns: {
           answered_count: number;
+          attempt_count: number;
           attempt_id: string;
           correct_count: number;
           deadline_at: string;

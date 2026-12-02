@@ -79,6 +79,7 @@ export function AdminTestRow({
             {test.allowLate ? (
               <Badge label="Late attempts on" tone="accent" icon="history" />
             ) : null}
+            {test.allowRetake ? <Badge label="Retakes on" tone="accent" icon="restart" /> : null}
             {test.questionCount === 0 ? (
               <Badge label="No questions yet" tone="danger" icon="alert-circle-outline" />
             ) : null}

@@ -149,6 +149,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   );
   set(testsKeys.paper(tests.running.testId, tests.running.attemptId), paper);
   set(testsKeys.summary(tests.finished.summary.attemptId), tests.finished.summary);
+  set(testsKeys.summary(tests.retaken.attemptId), tests.retaken);
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
 
   if (role === 'student') return;

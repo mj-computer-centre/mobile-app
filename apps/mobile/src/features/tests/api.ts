@@ -51,6 +51,15 @@ export async function startTest(testId: string): Promise<TestAttempt> {
   return toTestAttempt(row);
 }
 
+/**
+ * Takes the test again: a new attempt. The server refuses when the test allows one attempt
+ * (retake_not_allowed) or has closed (retake_closed); an attempt still running is returned.
+ */
+export async function retakeTest(testId: string): Promise<TestAttempt> {
+  const row = await run(supabase().rpc('retake_test', { p_test_id: testId }));
+  return toTestAttempt(row);
+}
+
 /** What a student needs while answering: the questions and what they have answered so far. */
 export interface TestPaper {
   questions: TestQuestion[];

@@ -22,7 +22,7 @@ import {
   fetchTestResults,
   importQuestions,
   reorderQuestions,
-  resetAttempt,
+  resetStudentAttempts,
   saveQuestion,
   setTestFlags,
   updateTest,
@@ -131,9 +131,14 @@ export function useTestResults(testId: string) {
   });
 }
 
-export function useResetAttempt() {
+/** Lets one student start a test afresh: all their attempts at it are deleted. */
+export function useResetAttempts() {
   const refresh = useRefreshTests();
-  return useMutation({ mutationFn: resetAttempt, onSuccess: refresh });
+  return useMutation({
+    mutationFn: ({ testId, userId }: { testId: string; userId: string }) =>
+      resetStudentAttempts(testId, userId),
+    onSuccess: refresh,
+  });
 }
 
 export function useExportResults() {

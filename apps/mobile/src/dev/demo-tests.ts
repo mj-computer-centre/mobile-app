@@ -88,6 +88,10 @@ interface DemoTest {
   isPublished: boolean;
   attempt?: { id: string; startedOffset: number; deadlineOffset: number; submittedOffset?: number };
   score?: number;
+  /** Retakes: the test allows them, and the student has taken it this many times. */
+  allowRetake?: boolean;
+  attemptCount?: number;
+  bestScore?: number;
 }
 
 const TESTS: DemoTest[] = [
@@ -101,6 +105,17 @@ const TESTS: DemoTest[] = [
     endOffset: 40 * MINUTE,
     allowLate: false,
     isPublished: true,
+    // Taken twice while open: 5 the first time, 3 the second. It can be taken again.
+    allowRetake: true,
+    attempt: {
+      id: demoId(601),
+      startedOffset: -14 * MINUTE,
+      deadlineOffset: 16 * MINUTE,
+      submittedOffset: -4 * MINUTE,
+    },
+    score: 3,
+    attemptCount: 2,
+    bestScore: 5,
   },
   {
     id: demoId(402),
@@ -188,6 +203,8 @@ export interface DemoTestData {
   running: { testId: string; attemptId: string; answers: Record<string, number> };
   /** The finished attempt, with its result and review. */
   finished: { testId: string; summary: AttemptSummary; review: ReviewQuestion[] };
+  /** The second attempt at a test that allows retakes and is still open. */
+  retaken: AttemptSummary;
   results: TestResult[];
 }
 
@@ -205,6 +222,7 @@ export function buildDemoTests(now: number): DemoTestData {
     endsAt: iso(test.endOffset),
     allowLate: test.allowLate,
     showReview: true,
+    allowRetake: test.allowRetake ?? false,
     passPercent: 40,
     questionCount: demoQuestions.length,
     totalMarks: TOTAL_MARKS,
@@ -219,6 +237,7 @@ export function buildDemoTests(now: number): DemoTestData {
           submittedAt:
             test.attempt.submittedOffset === undefined ? null : iso(test.attempt.submittedOffset),
           isLate: false,
+          attemptNumber: test.attemptCount ?? 1,
         }
       : null;
 
@@ -244,6 +263,8 @@ export function buildDemoTests(now: number): DemoTestData {
       ...info(test),
       attempt: attemptOf(test),
       score: test.score ?? null,
+      attemptCount: test.attempt ? (test.attemptCount ?? 1) : 0,
+      bestScore: test.bestScore ?? test.score ?? null,
     })),
     adminTests: TESTS.map((test, index) => ({
       ...info(test),
@@ -259,6 +280,7 @@ export function buildDemoTests(now: number): DemoTestData {
       starts_at: iso(test.startOffset),
       ends_at: iso(test.endOffset),
       allow_late: test.allowLate,
+      allow_retake: test.allowRetake ?? false,
       show_review: true,
       pass_percent: 40,
       is_published: test.isPublished,
@@ -303,7 +325,33 @@ export function buildDemoTests(now: number): DemoTestData {
         rank: 2,
         rankOutOf: 3,
         reviewAvailable: true,
+        attemptNumber: 1,
+        attemptCount: 1,
+        bestScore: correct.reduce((sum, item) => sum + item.marks, 0),
       },
+    },
+    // The second attempt at the open MS Word test (401): 3 of 6, best 5; no rank or answers yet.
+    retaken: {
+      attemptId: demoId(601),
+      testId: demoId(401),
+      userId: DEMO_USER,
+      startedAt: iso(-14 * MINUTE),
+      deadlineAt: iso(16 * MINUTE),
+      submittedAt: iso(-4 * MINUTE),
+      isFinished: true,
+      isLate: false,
+      score: 3,
+      correctCount: 2,
+      totalMarks: TOTAL_MARKS,
+      answeredCount: demoQuestions.length,
+      questionCount: demoQuestions.length,
+      timeTakenSeconds: 10 * 60,
+      rank: null,
+      rankOutOf: null,
+      reviewAvailable: false,
+      attemptNumber: 2,
+      attemptCount: 2,
+      bestScore: 5,
     },
     results: [
       { name: 'Demo Student 1', score: 6, correct: 5, seconds: 14 * 60 + 40, late: false },
@@ -323,6 +371,7 @@ export function buildDemoTests(now: number): DemoTestData {
       correctCount: row.correct,
       answeredCount: demoQuestions.length,
       timeTakenSeconds: row.seconds,
+      attemptCount: index === 0 ? 2 : 1,
     })),
   };
 }

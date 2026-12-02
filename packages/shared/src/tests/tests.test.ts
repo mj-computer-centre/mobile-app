@@ -10,6 +10,7 @@ import {
 } from './mappers';
 import {
   attemptIsFinished,
+  canRetake,
   groupTests,
   nextPhaseChangeAt,
   phaseLine,
@@ -47,6 +48,10 @@ function row(overrides: Partial<MyTestRow> = {}): MyTestRow {
     attempt_is_late: null,
     score: null,
     server_now: iso(0),
+    allow_retake: false,
+    attempt_number: null,
+    attempt_count: 0,
+    best_score: null,
     ...overrides,
   };
 }
@@ -65,6 +70,13 @@ describe('toMyTest', () => {
   it('has no attempt until the student starts', () => {
     expect(test().attempt).toBeNull();
     expect(test().score).toBeNull();
+    expect(test().attemptCount).toBe(0);
+  });
+
+  it('keeps the newest attempt, its number, and the best score of all of them', () => {
+    const retaken = started({ attempt_number: 3, attempt_count: 3, best_score: 18 });
+    expect(retaken.attempt?.attemptNumber).toBe(3);
+    expect([retaken.attemptCount, retaken.bestScore]).toEqual([3, 18]);
   });
 
   it('builds the attempt from the joined columns', () => {
@@ -75,12 +87,37 @@ describe('toMyTest', () => {
       deadlineAt: iso(20 * 60_000),
       submittedAt: null,
       isLate: false,
+      // A server too old to number attempts sends none: it is the first.
+      attemptNumber: 1,
     });
   });
 
   it('keeps the score only when there is an attempt', () => {
     expect(started({ attempt_submitted_at: iso(0), score: 17 }).score).toBe(17);
     expect(test({ score: 17 }).score).toBeNull();
+  });
+});
+
+describe('canRetake', () => {
+  const finished = (overrides: Partial<MyTestRow> = {}) =>
+    started({ attempt_submitted_at: iso(-60_000), score: 5, allow_retake: true, ...overrides });
+
+  it('offers a retake of a finished attempt while the test is open and allows it', () => {
+    expect(canRetake(finished(), NOW)).toBe(true);
+  });
+
+  it('does not offer one when the test allows a single attempt', () => {
+    expect(canRetake(finished({ allow_retake: false }), NOW)).toBe(false);
+  });
+
+  it('does not offer one before the first attempt or while an attempt runs', () => {
+    expect(canRetake(test({ allow_retake: true }), NOW)).toBe(false);
+    expect(canRetake(started({ allow_retake: true }), NOW)).toBe(false);
+  });
+
+  it('stops at the closing time, and never for a late attempt', () => {
+    expect(canRetake(finished({ ends_at: iso(-1) }), NOW)).toBe(false);
+    expect(canRetake(finished({ attempt_is_late: true }), NOW)).toBe(false);
   });
 });
 
@@ -186,6 +223,19 @@ describe('groupTests', () => {
     expect(groups.upcoming.map((item) => item.id)).toEqual(['u1', 'u2']);
   });
 
+  it('keeps a finished test that can be taken again with the open ones, until it closes', () => {
+    const retakeable = started({
+      id: 'r1',
+      ends_at: iso(15 * 60_000),
+      attempt_submitted_at: iso(-60_000),
+      score: 3,
+      allow_retake: true,
+    });
+    const withRetake = groupTests([open, retakeable, inProgress], NOW);
+    expect(withRetake.now.map((item) => item.id)).toEqual(['p1', 'r1', 'o1']);
+    expect(groupTests([retakeable], NOW + HOUR).past.map((item) => item.id)).toEqual(['r1']);
+  });
+
   it('separates missed tests that can still be taken', () => {
     expect(groups.late.map((item) => item.id)).toEqual(['l1']);
   });
@@ -235,6 +285,16 @@ describe('phaseLine', () => {
     );
   });
 
+  it('gives the best score after retakes', () => {
+    const retaken = started({
+      attempt_submitted_at: iso(-60_000),
+      score: 12,
+      attempt_count: 3,
+      best_score: 18,
+    });
+    expect(phaseLine(retaken, NOW)).toBe('Your best: 18 out of 20, from 3 attempts');
+  });
+
   it('tells a student who missed a test whether they can still take it', () => {
     const past = { starts_at: iso(-3 * HOUR), ends_at: iso(-HOUR) };
     expect(phaseLine(test(past), NOW)).toBe('You missed this test');
@@ -274,8 +334,12 @@ describe('other mappers', () => {
       rank_out_of: null,
       review_available: false,
       server_now: iso(0),
+      attempt_number: 2,
+      attempt_count: 2,
+      best_score: 15,
     });
     expect(summary).toMatchObject({ score: null, rank: null, answeredCount: 4, totalMarks: 20 });
+    expect(summary).toMatchObject({ attemptNumber: 2, attemptCount: 2, bestScore: 15 });
   });
 
   it('reads the answer key embedded in a question', () => {
@@ -304,6 +368,7 @@ describe('other mappers', () => {
         starts_at: iso(HOUR),
         ends_at: iso(2 * HOUR),
         allow_late: true,
+        allow_retake: false,
         show_review: true,
         pass_percent: null,
         is_published: false,
