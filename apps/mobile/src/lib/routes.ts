@@ -8,6 +8,8 @@ export const routes = {
   home: '/' as Href,
   courses: '/courses' as Href,
   tests: '/tests' as Href,
+  /** The Tests tab, on its Series tab. */
+  testSeriesTab: { pathname: '/tests', params: { tab: 'series' } } as Href,
   contact: '/contact' as Href,
   profile: '/profile' as Href,
   signIn: '/sign-in' as Href,

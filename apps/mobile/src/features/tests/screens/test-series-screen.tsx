@@ -51,8 +51,8 @@ export function TestSeriesScreen({ seriesId }: { seriesId: string }) {
       <EmptyState
         icon="format-list-numbered"
         title="This series is not available"
-        message="The centre may have taken it down. Its tests are still in the Tests tab."
-        action={{ label: 'Go to Tests', onPress: () => router.replace(routes.tests) }}
+        message="The centre may have taken it down. Its tests are still under Tests."
+        action={{ label: 'All test series', onPress: () => router.replace(routes.testSeriesTab) }}
       />
     );
 
