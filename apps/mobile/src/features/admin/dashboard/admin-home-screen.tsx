@@ -94,13 +94,13 @@ export function AdminHomeScreen() {
         <ManageRow
           icon="clipboard-text-clock-outline"
           title="Tests"
-          subtitle="Create tests, set the time, see results"
+          subtitle="Single tests: create, set the time, see results"
           onPress={() => router.push(routes.admin.tests)}
         />
         <ManageRow
           icon="format-list-numbered"
           title="Test series"
-          subtitle="Put tests together in a series students take one by one"
+          subtitle="Sets of tests, such as practice tests before an exam"
           onPress={() => router.push(routes.admin.testSeriesList)}
         />
         <ManageRow

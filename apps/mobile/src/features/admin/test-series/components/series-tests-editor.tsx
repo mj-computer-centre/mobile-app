@@ -50,8 +50,8 @@ export function SeriesTestsEditor({ series }: { series: TestSeries }) {
     <View>
       {rows.length === 0 ? (
         <AppText color="textMuted" style={styles.padded}>
-          No tests in this series yet. Add tests you have made under Tests; each keeps its own
-          dates.
+          No tests in this series yet. Make a new one here, or add tests you made before; each keeps
+          its own dates.
         </AppText>
       ) : (
         rows.map((test, index) => (
@@ -83,8 +83,14 @@ export function SeriesTestsEditor({ series }: { series: TestSeries }) {
       {rows.length > 0 ? <Divider inset={0} /> : null}
       <View style={[styles.padded, styles.actions]}>
         <Button
-          label="Add a test"
+          label="Make a new test in this series"
           icon="plus"
+          onPress={() => router.push(routes.admin.newTestIn(series.id))}
+        />
+        <Button
+          label="Add a test you made before"
+          icon="playlist-plus"
+          variant="secondary"
           loading={add.isPending}
           onPress={() => setPicking(true)}
         />
@@ -105,7 +111,7 @@ export function SeriesTestsEditor({ series }: { series: TestSeries }) {
             title: test.title,
             subtitle: `${test.isPublished ? 'Shown to students' : 'Draft'} · opens ${formatDateTime(test.startsAt)}`,
           }))}
-        emptyMessage="Every test is already in this series. Make more under Tests."
+        emptyMessage="Every test is already in this series. Make a new one with the button above."
         onPick={(testId) => add.mutate({ seriesId: series.id, testIds: [testId] })}
         onClose={() => setPicking(false)}
       />

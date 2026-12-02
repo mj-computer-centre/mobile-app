@@ -40,7 +40,8 @@ A series is a named set of tests in the centre's order, such as ten practice tes
 - Each test keeps its own window, duration, late-attempt switch and review. The series does not unlock tests one after another (the owner's choice, 1 December 2026).
 - A test can be in several series. A student takes it once; that attempt and score count in every series that holds it, and the test still appears on its own in the Tests tab.
 - Students see published series, and in them only published tests. A series with no published test is not shown. The series page shows the tests in order, how many are done, and the marks scored in the finished ones (`seriesProgress`, `packages/shared/src/tests/series.ts`), worked out from `my_tests` in the app.
-- Staff make a series under Admin → Test series, then add tests made under Tests, reorder them, take them out, or put the series up or down the list. A test's own page lists the series it is in, with "Add to a series". Taking a test out of a series, or deleting a series, never deletes a test or a result.
+- Staff work on tests and series on one page, Admin → Tests, in two tabs (`?tab=series` opens the second; Admin → Test series lands there). The Tests tab sorts tests into Current, Past and Drafts, and each row says which series the test is in. On the Series tab staff make a series and move series up or down.
+- In a series staff make a new test right inside it (New test opens with the series chosen), add tests made before, reorder them or take them out. The New test form can also put a test into a series, and a test's own page lists its series, with "Add to a series". Taking a test out of a series, or deleting a series, never deletes a test or a result.
 - Visitors see a published series' name, description and test count on the website's Tests page (`public_test_series`), never which tests it holds.
 
 ## Adding questions quickly

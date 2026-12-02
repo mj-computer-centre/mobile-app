@@ -47,8 +47,12 @@ export const routes = {
         params: { sectionId, ...(courseId ? { courseId } : {}) },
       }) as Href,
     library: '/manage/library' as Href,
+    /** The Tests page, on its Tests tab. */
     tests: '/manage/tests' as Href,
     newTest: '/manage/test/new' as Href,
+    /** New test with the series chosen already: it goes into that series when saved. */
+    newTestIn: (seriesId: string) =>
+      ({ pathname: '/manage/test/new', params: { seriesId } }) as Href,
     test: (testId: string) => ({ pathname: '/manage/test/[testId]', params: { testId } }) as Href,
     testResults: (testId: string) =>
       ({ pathname: '/manage/test/[testId]/results', params: { testId } }) as Href,
@@ -58,7 +62,8 @@ export const routes = {
         pathname: '/manage/test/[testId]/attempt/[attemptId]',
         params: { testId, attemptId },
       }) as Href,
-    testSeriesList: '/manage/test-series' as Href,
+    /** The Tests page, on its Series tab. */
+    testSeriesList: { pathname: '/manage/tests', params: { tab: 'series' } } as Href,
     newTestSeries: '/manage/test-series/new' as Href,
     testSeries: (seriesId: string) =>
       ({ pathname: '/manage/test-series/[seriesId]', params: { seriesId } }) as Href,

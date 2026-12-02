@@ -22,6 +22,7 @@ export * from './components/key-cap';
 export * from './components/list-group';
 export * from './components/list-row';
 export * from './components/notice';
+export * from './components/page-tabs';
 export * from './components/progress-bar';
 export * from './components/pulse-dot';
 export * from './components/reveal';

@@ -1,109 +1,53 @@
-import type { AdminTest } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 
-import { routes } from '@/lib/routes';
-import {
-  AppText,
-  Button,
-  EmptyState,
-  ErrorState,
-  ListGroup,
-  Screen,
-  SegmentedControl,
-  SkeletonRows,
-  spacing,
-} from '@/ui';
+import { PageTabs, Screen, type PageTab } from '@/ui';
 
-import { AdminTestRow } from './components/admin-test-row';
+import { SeriesTab } from '../test-series/components/series-tab';
+import { useAdminTestSeries } from '../test-series/hooks';
+import { TestsTab } from './components/tests-tab';
 import { useAdminTests } from './hooks';
 
-type Tab = 'current' | 'past';
+export type TestsPageTab = 'tests' | 'series';
 
-const TABS = [
-  { value: 'current', label: 'Current' },
-  { value: 'past', label: 'Past' },
-] as const;
-
-/** Every test, drafts included: the ones still to run or running, and the ones that are over. */
-export function TestsAdminScreen() {
+/**
+ * Everything about tests for staff, in two tabs: single tests, and test series. Each tab has
+ * its own "New" button. The tab is kept in the address (?tab=series), so Admin → Test series,
+ * a refresh and the back button all land on the right one.
+ */
+export function TestsAdminScreen({ tab: initialTab = 'tests' }: { tab?: TestsPageTab }) {
   const tests = useAdminTests();
-  const [tab, setTab] = useState<Tab>('current');
-  // Read once when the screen opens: enough to sort tests into Current and Past, and it keeps
-  // the clock out of rendering.
-  const [now] = useState(() => Date.now());
+  const series = useAdminTestSeries();
+  const [tab, setTab] = useState<TestsPageTab>(initialTab);
 
-  const all = tests.data ?? [];
-  const ended = (test: AdminTest) => Date.parse(test.endsAt) <= now;
-  const shown =
-    tab === 'current'
-      ? // Soonest first: the next test to run is the one staff are preparing.
-        all
-          .filter((test) => !ended(test))
-          .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
-      : // The list arrives newest first, which is the order to look back in.
-        all.filter(ended);
+  const tabs: PageTab<TestsPageTab>[] = [
+    {
+      value: 'tests',
+      label: 'Tests',
+      icon: 'clipboard-text-clock-outline',
+      count: tests.data?.length,
+    },
+    { value: 'series', label: 'Series', icon: 'format-list-numbered', count: series.data?.length },
+  ];
 
   return (
-    <Screen edges={[]} refreshing={tests.isRefetching} onRefresh={() => void tests.refetch()}>
-      <View style={{ gap: spacing.md }}>
-        <AppText color="textMuted">
-          Tests students take on a timer. Open one to change its details and questions, or see who
-          took it.
-        </AppText>
-        <Button label="New test" icon="plus" onPress={() => router.push(routes.admin.newTest)} />
-        <Button
-          label="Test series"
-          icon="format-list-numbered"
-          variant="secondary"
-          onPress={() => router.push(routes.admin.testSeriesList)}
-        />
-      </View>
-
-      {tests.isPending ? (
-        <SkeletonRows count={4} />
-      ) : tests.isError ? (
-        <ErrorState error={tests.error} onRetry={() => void tests.refetch()} />
-      ) : all.length === 0 ? (
-        <EmptyState
-          icon="clipboard-text-clock-outline"
-          title="No tests yet"
-          message="Create a test, add its questions, and choose when students can take it."
-          action={{
-            label: 'Create the first test',
-            onPress: () => router.push(routes.admin.newTest),
-          }}
-        />
-      ) : (
-        <View style={{ gap: spacing.md }}>
-          <SegmentedControl
-            accessibilityLabel="Which tests to show"
-            segments={TABS}
-            value={tab}
-            onChange={setTab}
-          />
-          {shown.length === 0 ? (
-            <AppText color="textMuted">
-              {tab === 'current'
-                ? 'No test is planned or running. Tests that have ended are under Past.'
-                : 'No test has ended yet.'}
-            </AppText>
-          ) : (
-            <ListGroup>
-              {shown.map((test) => (
-                <AdminTestRow
-                  key={test.id}
-                  test={test}
-                  now={now}
-                  onOpen={() => router.push(routes.admin.test(test.id))}
-                  onOpenResults={() => router.push(routes.admin.testResults(test.id))}
-                />
-              ))}
-            </ListGroup>
-          )}
-        </View>
-      )}
+    <Screen
+      edges={[]}
+      refreshing={tests.isRefetching || series.isRefetching}
+      onRefresh={() => {
+        void tests.refetch();
+        void series.refetch();
+      }}>
+      <PageTabs
+        accessibilityLabel="Tests or test series"
+        tabs={tabs}
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          router.setParams({ tab: next });
+        }}
+      />
+      {tab === 'tests' ? <TestsTab /> : <SeriesTab />}
     </Screen>
   );
 }

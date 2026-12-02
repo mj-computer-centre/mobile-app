@@ -1,22 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { testFormSchema, toAppError, type TestFormValues } from '@mcc/shared';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import { useCourses } from '@/features/catalog';
-import {
-  AppText,
-  Button,
-  DateTimeField,
-  FormTextField,
-  Icon,
-  radius,
-  spacing,
-  SwitchRow,
-  useTheme,
-} from '@/ui';
+import { AppText, Button, DateTimeField, FormTextField, spacing, SwitchRow } from '@/ui';
 
+import { ChoiceField } from '../../shared/choice-field';
 import { PickFromListModal } from '../../shared/pick-from-list-modal';
 
 export interface TestDetailsFormProps {
@@ -27,6 +18,8 @@ export interface TestDetailsFormProps {
   error: unknown;
   /** Edit mode: keep Save disabled until something changes. */
   disableUntilChanged?: boolean;
+  /** Fields that are not part of the test's row, shown after the course (the series, on New test). */
+  extraFields?: ReactNode;
 }
 
 /** What a test is and when it runs. Its questions are edited separately, once it exists. */
@@ -37,8 +30,8 @@ export function TestDetailsForm({
   saving,
   error,
   disableUntilChanged = false,
+  extraFields,
 }: TestDetailsFormProps) {
-  const { colors } = useTheme();
   const courses = useCourses({ includeDrafts: true });
   const [pickingCourse, setPickingCourse] = useState(false);
   const { control, handleSubmit, formState, setValue } = useForm<TestFormValues>({
@@ -67,33 +60,17 @@ export function TestDetailsForm({
         multiline
       />
 
-      <View style={styles.field}>
-        <AppText variant="label">Course (optional)</AppText>
-        <View
-          style={[
-            styles.courseBox,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}>
-          <Icon name="book-open-page-variant-outline" size={20} color="textMuted" />
-          <AppText style={styles.grow} color={courseId ? 'text' : 'textFaint'} numberOfLines={1}>
-            {courseId ? (course?.title ?? 'A course') : 'Not linked to a course'}
-          </AppText>
-        </View>
-        <View style={styles.courseActions}>
-          <Button
-            label={courseId ? 'Change' : 'Choose a course'}
-            variant="secondary"
-            compact
-            onPress={() => setPickingCourse(true)}
-          />
-          {courseId ? (
-            <Button label="Remove" variant="ghost" compact onPress={() => setCourse('')} />
-          ) : null}
-        </View>
-        <AppText variant="caption" color="textMuted">
-          A test linked to a course also appears on that course’s page.
-        </AppText>
-      </View>
+      <ChoiceField
+        label="Course (optional)"
+        icon="book-open-page-variant-outline"
+        chosen={courseId ? (course?.title ?? 'A course') : undefined}
+        placeholder="Not linked to a course"
+        chooseLabel="Choose a course"
+        hint="A test linked to a course also appears on that course’s page."
+        onChoose={() => setPickingCourse(true)}
+        onClear={() => setCourse('')}
+      />
+      {extraFields}
 
       <View style={styles.pair}>
         <View style={styles.half}>
@@ -219,18 +196,6 @@ export function TestDetailsForm({
 
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
-  field: { gap: spacing.xs + 2 },
-  grow: { flex: 1 },
-  courseBox: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-  },
-  courseActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   // Two fields side by side where there is room; one under the other on a phone.
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   half: { flexGrow: 1, flexBasis: 240, minWidth: 0 },

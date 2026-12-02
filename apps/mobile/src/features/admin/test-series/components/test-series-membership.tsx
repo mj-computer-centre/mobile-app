@@ -94,7 +94,7 @@ export function TestSeriesMembership({ testId, testTitle }: { testId: string; te
             title: item.title,
             subtitle: `${tests(item.testIds.length)} · ${item.isPublished ? 'Shown to students' : 'Draft'}`,
           }))}
-        emptyMessage="No other series. Make one under Admin → Test series."
+        emptyMessage="No other series. Make one under Tests → Series."
         onPick={(seriesId) => add.mutate({ seriesId, testIds: [testId] })}
         onClose={() => setPicking(false)}
       />

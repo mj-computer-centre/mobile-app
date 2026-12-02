@@ -13,12 +13,12 @@ export default function ManageLayout() {
       <Stack.Screen name="course/[courseId]" options={{ title: 'Edit course' }} />
       <Stack.Screen name="section/[sectionId]" options={{ title: 'Edit' }} />
       <Stack.Screen name="library" options={{ title: 'Library' }} />
-      <Stack.Screen name="tests" options={{ title: 'Tests' }} />
+      <Stack.Screen name="tests" options={{ title: 'Tests and series' }} />
       <Stack.Screen name="test/new" options={{ title: 'New test' }} />
       <Stack.Screen name="test/[testId]/index" options={{ title: 'Edit test' }} />
       <Stack.Screen name="test/[testId]/results" options={{ title: 'Results' }} />
       <Stack.Screen name="test/[testId]/attempt/[attemptId]" options={{ title: 'Answers' }} />
-      <Stack.Screen name="test-series/index" options={{ title: 'Test series' }} />
+      <Stack.Screen name="test-series/index" options={{ title: 'Tests' }} />
       <Stack.Screen name="test-series/new" options={{ title: 'New test series' }} />
       <Stack.Screen name="test-series/[seriesId]" options={{ title: 'Edit test series' }} />
       <Stack.Screen name="students" options={{ title: 'Students' }} />

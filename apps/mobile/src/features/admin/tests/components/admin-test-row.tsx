@@ -2,7 +2,7 @@ import { formatWindow, type AdminTest } from '@mcc/shared';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 
 import { CalendarLeaf, testSize } from '@/features/tests';
-import { AppText, Badge, IconButton, spacing, useTheme } from '@/ui';
+import { AppText, Badge, Icon, IconButton, spacing, useTheme } from '@/ui';
 
 type RowState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -26,12 +26,15 @@ export function AdminTestRow({
   now,
   onOpen,
   onOpenResults,
+  seriesTitles = [],
 }: {
   test: AdminTest;
   /** The device's time when the list was opened. */
   now: number;
   onOpen: () => void;
   onOpenResults: () => void;
+  /** Names of the series this test is in. */
+  seriesTitles?: string[];
 }) {
   const { colors } = useTheme();
   const open =
@@ -42,7 +45,7 @@ export function AdminTestRow({
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${test.title}. ${formatWindow(test.startsAt, test.endsAt)}${test.isPublished ? '' : '. Draft'}`}
+        accessibilityLabel={`${test.title}. ${formatWindow(test.startsAt, test.endsAt)}${test.isPublished ? '' : '. Draft'}${seriesTitles.length > 0 ? `. In ${seriesTitles.join(', ')}` : ''}`}
         accessibilityHint="Opens the test to change it"
         onPress={onOpen}
         android_ripple={{ color: colors.surfaceMuted }}
@@ -62,6 +65,14 @@ export function AdminTestRow({
             {test.courseTitle ? `${test.courseTitle} · ` : ''}
             {testSize(test)}
           </AppText>
+          {seriesTitles.length > 0 ? (
+            <View style={styles.series}>
+              <Icon name="format-list-numbered" size={16} color="primary" />
+              <AppText variant="caption" color="primary" numberOfLines={2} style={styles.grow}>
+                In {seriesTitles.join(', ')}
+              </AppText>
+            </View>
+          ) : null}
           <View style={styles.status}>
             {test.isPublished ? null : <Badge label="Draft" tone="warning" icon="pencil-outline" />}
             {open ? <Badge label="Open now" tone="success" /> : null}
@@ -103,6 +114,8 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
   },
   text: { flex: 1, gap: 2 },
+  grow: { flex: 1 },
+  series: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   status: {
     flexDirection: 'row',
     alignItems: 'center',

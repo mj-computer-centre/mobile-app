@@ -112,12 +112,19 @@ export function TestsScreen() {
         </View>
       ) : null}
 
-      <StaffActions note="Students do not see this box. Drafts, questions and results are under “Manage tests”.">
+      <StaffActions note="Students do not see this box. Drafts, questions, series and results are under “Manage tests”.">
         <Button
           label="New test"
           icon="plus"
           compact
           onPress={() => router.push(routes.admin.newTest)}
+        />
+        <Button
+          label="New series"
+          icon="format-list-numbered"
+          variant="secondary"
+          compact
+          onPress={() => router.push(routes.admin.newTestSeries)}
         />
         <Button
           label="Manage tests"
