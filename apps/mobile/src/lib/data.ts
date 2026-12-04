@@ -26,6 +26,26 @@ export async function run<R extends QueryResult>(
   return result.data as NonNullable<R['data']>;
 }
 
+/**
+ * Like run, for a request that must not hang: with no answer after `ms` it is abandoned and
+ * fails as `network`, so that the caller can send it again. A phone that changes network in the
+ * middle of a request can otherwise wait for an answer that never comes.
+ */
+export async function runWithin<R extends QueryResult>(
+  ms: number,
+  query: (signal: AbortSignal) => PromiseLike<R>,
+): Promise<NonNullable<R['data']>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await run(query(controller.signal));
+  } catch (error) {
+    throw controller.signal.aborted ? new AppError('network', { cause: error }) : error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Like run, for `.maybeSingle()` queries where "no row" is a normal answer. */
 export async function runMaybe<R extends QueryResult>(
   query: PromiseLike<R>,

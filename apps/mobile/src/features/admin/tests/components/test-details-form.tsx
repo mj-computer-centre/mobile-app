@@ -1,11 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { testFormSchema, toAppError, type TestFormValues } from '@mcc/shared';
+import {
+  LEAVE_RULE_CHOICES,
+  testFormSchema,
+  toAppError,
+  WHAT_LEAVING_IS,
+  type TestFormValues,
+} from '@mcc/shared';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import { useCourses } from '@/features/catalog';
-import { AppText, Button, DateTimeField, FormTextField, spacing, SwitchRow } from '@/ui';
+import {
+  AppText,
+  Button,
+  DateTimeField,
+  FormTextField,
+  SegmentedControl,
+  spacing,
+  SwitchRow,
+} from '@/ui';
 
 import { ChoiceField } from '../../shared/choice-field';
 import { PickFromListModal } from '../../shared/pick-from-list-modal';
@@ -155,6 +169,29 @@ export function TestDetailsForm({
       />
       <Controller
         control={control}
+        name="leaveRule"
+        render={({ field }) => (
+          <View style={styles.choice}>
+            <AppText variant="bodyStrong">If a student leaves the test</AppText>
+            <SegmentedControl
+              segments={LEAVE_RULE_CHOICES}
+              value={field.value}
+              onChange={field.onChange}
+              accessibilityLabel="If a student leaves the test"
+            />
+            <AppText variant="caption" color="textMuted">
+              {LEAVE_RULE_CHOICES.find((choice) => choice.value === field.value)?.description}
+            </AppText>
+            {field.value === 'off' ? null : (
+              <AppText variant="caption" color="textMuted">
+                {`Leaving means ${WHAT_LEAVING_IS}. The screen stays on during the test, so a phone does not lock by itself. A student still on an older version of the app is not watched, and the results say so. A change here applies to tests started after it.`}
+              </AppText>
+            )}
+          </View>
+        )}
+      />
+      <Controller
+        control={control}
         name="showReview"
         render={({ field }) => (
           <SwitchRow
@@ -211,4 +248,6 @@ const styles = StyleSheet.create({
   // Two fields side by side where there is room; one under the other on a phone.
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   half: { flexGrow: 1, flexBasis: 240, minWidth: 0 },
+  // A label, the choices and what the chosen one does: one field, like a switch row.
+  choice: { gap: spacing.sm },
 });

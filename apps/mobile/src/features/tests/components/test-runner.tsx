@@ -23,6 +23,10 @@ import {
 import type { TestPaper } from '../api';
 import { testsKeys, useSubmitTest } from '../hooks';
 import { useAnswerSaver } from '../use-answer-saver';
+import { useLeaveWatch } from '../use-leave-watch';
+import { LeaveReminderLine } from './leave-reminder-line';
+import { LeftTestPanel } from './left-test-panel';
+import { LeftTestSheet } from './left-test-sheet';
 import { QuestionGrid } from './question-grid';
 import { QuestionView } from './question-view';
 import { SaveStatusLine } from './save-status-line';
@@ -53,6 +57,9 @@ function firstUnanswered(paper: TestPaper): number {
  *
  * When the time runs out the answers are submitted by themselves. When Submit succeeds the
  * list of tests learns that the attempt is finished, and the screen that owns this one leaves.
+ *
+ * A test can count leaving (useLeaveWatch). Then there is no "Leave for now": going away from
+ * the test is reported, the first time may bring a warning, and one leave too many ends it.
  */
 export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: TestRunnerProps) {
   const { isWide } = useLayout();
@@ -69,17 +76,27 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
   const {
     mutate: submitAnswers,
     isPending: submitting,
+    isSuccess: submitted,
     error: submitError,
   } = useSubmitTest(attempt.id);
+  const { watch, status: leaving, screenStaysOn } = useLeaveWatch(attempt, submitting);
 
   // The server can call time a moment before this device's clock does.
   const timeIsUp = clockRanOut || saver.status.failure === 'test_time_over';
-  // Submitted from another phone or browser while this one was open.
-  const submittedElsewhere = saver.status.failure === 'test_already_submitted';
-  const paletteVisible = paletteOpen && !timeIsUp;
-  const blocked = paletteVisible || timeIsUp || submitting || submittedElsewhere;
-
   const question = questions[Math.min(index, total - 1)];
+  // Submit was pressed or the time is up: the test is ending by itself, and going away from
+  // here on is not "leaving the test".
+  const ending = submitting || submitted || timeIsUp || !question;
+  // A watched test that was left once too often is over; the database submits it.
+  const leftTooOften = leaving?.phase === 'ended' && !ending;
+  // Submitted from another phone or browser while this one was open. A test the database
+  // submitted for leaving refuses answers in the same way, and that is not "elsewhere".
+  const submittedElsewhere = saver.status.failure === 'test_already_submitted' && !leftTooOften;
+  const over = ending || submittedElsewhere || leftTooOften;
+  const warned = leaving?.warning === true && !over;
+  const paletteVisible = paletteOpen && !over && !warned;
+  const blocked = paletteVisible || over || warned;
+
   const answered = questions.filter((item) => answers[item.id] !== undefined).length;
   const left = total - answered;
   const isLast = index >= total - 1;
@@ -139,17 +156,27 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
     }
   };
 
+  // A watched test cannot be left for later: the back button offers to submit it instead, and
+  // does nothing once the test is over.
+  const onBack = async () => {
+    if (!watch) await askLeave();
+    else if (!over) await askSubmit();
+  };
+  // Closing or reloading the tab asks first when answers are unsent, when a submit is on its
+  // way, or when the tab going away would be counted as leaving.
+  const guardsUnload = () => saver.hasUnsaved() || submitting || (watch !== null && !over);
+
   // The listeners below are attached once; this keeps them calling the newest handlers.
-  const latest = useRef({ onKey, askLeave, hasUnsaved: saver.hasUnsaved });
+  const latest = useRef({ onKey, onBack, guardsUnload });
   useEffect(() => {
-    latest.current = { onKey, askLeave, hasUnsaved: saver.hasUnsaved };
+    latest.current = { onKey, onBack, guardsUnload };
   });
 
   useEffect(() => {
     if (Platform.OS === 'android') {
       // The back button asks before leaving, like the Leave button does.
       const back = BackHandler.addEventListener('hardwareBackPress', () => {
-        void latest.current.askLeave();
+        void latest.current.onBack();
         return true;
       });
       return () => back.remove();
@@ -157,9 +184,8 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
     if (Platform.OS !== 'web') return undefined;
 
     const keydown = (event: KeyboardEvent) => latest.current.onKey(event);
-    // Closing or reloading the tab with unsent answers asks first.
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (latest.current.hasUnsaved()) event.preventDefault();
+      if (latest.current.guardsUnload()) event.preventDefault();
     };
     window.addEventListener('keydown', keydown);
     window.addEventListener('beforeunload', beforeUnload);
@@ -182,6 +208,14 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
   useEffect(() => {
     if (submittedElsewhere) void queryClient.invalidateQueries({ queryKey: testsKeys.mine });
   }, [submittedElsewhere, queryClient]);
+
+  // The watch sends the answers along with a leave, and stops reporting once the test is ending.
+  useEffect(() => {
+    watch?.noteAnswers(answers);
+  }, [watch, answers]);
+  useEffect(() => {
+    watch?.setPaused(ending || submittedElsewhere);
+  }, [watch, ending, submittedElsewhere]);
 
   const watcher = (
     <TimeUpWatcher
@@ -219,6 +253,22 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
           sending={submitting}
           error={submitError}
           onRetry={() => submitAnswers(answers)}
+          onLeave={onLeave}
+        />
+      </Screen>
+    );
+  }
+  if (watch && leaving && leftTooOften) {
+    return (
+      <Screen edges={['bottom']}>
+        <Stack.Screen options={{ title: test.title, headerRight: () => null }} />
+        {/* The clock goes on: if the time runs out before the report gets through, "Time is up" takes over. */}
+        {watcher}
+        <LeftTestPanel
+          sending={leaving.sending}
+          failure={leaving.failure}
+          givenUp={leaving.givenUp}
+          onRetry={() => watch.retry(true)}
           onLeave={onLeave}
         />
       </Screen>
@@ -276,6 +326,24 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
       }}
     />
   );
+  // On a watched test: the rule, kept in sight, and the warning after a leave that was counted.
+  const reminder =
+    watch && leaving ? (
+      <LeaveReminderLine
+        leavesAllowed={watch.leavesAllowed}
+        leaveCount={leaving.leaveCount}
+        screenStaysOn={screenStaysOn}
+      />
+    ) : null;
+  const leftSheet =
+    watch && leaving ? (
+      <LeftTestSheet
+        visible={warned}
+        leavesAllowed={watch.leavesAllowed}
+        leaveCount={leaving.leaveCount}
+        onClose={() => watch.dismissWarning()}
+      />
+    ) : null;
 
   if (isWide) {
     return (
@@ -333,9 +401,17 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
               onPress={() => void askSubmit()}
             />
             <SaveStatusLine status={saver.status} />
-            <Button label="Leave for now" variant="ghost" compact onPress={() => void askLeave()} />
+            {reminder ?? (
+              <Button
+                label="Leave for now"
+                variant="ghost"
+                compact
+                onPress={() => void askLeave()}
+              />
+            )}
           </View>
         </View>
+        {leftSheet}
       </Screen>
     );
   }
@@ -393,6 +469,7 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
       <View style={styles.top}>
         {progress}
         <SaveStatusLine status={saver.status} />
+        {reminder}
       </View>
       {failureNotice}
       {questionView}
@@ -409,8 +486,11 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
           loading={submitting}
           onPress={() => void askSubmit()}
         />
-        <Button label="Leave for now" variant="ghost" onPress={() => void askLeave()} />
+        {watch ? null : (
+          <Button label="Leave for now" variant="ghost" onPress={() => void askLeave()} />
+        )}
       </Sheet>
+      {leftSheet}
     </Screen>
   );
 }

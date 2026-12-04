@@ -74,14 +74,20 @@ export function useMyTest(testId: string) {
  * Puts an attempt the server just returned into the cached list of tests. The list is fetched
  * again straight after, but on a poor connection that can fail; without this the screens would
  * go on showing a test as not started (or not submitted) when the server says otherwise.
+ *
+ * An answer about an earlier attempt can arrive after a retake has begun (a report that was
+ * slow to get through): it never replaces the newer attempt.
  */
-function rememberAttempt(queryClient: QueryClient, attempt: TestAttempt): void {
+export function rememberAttempt(queryClient: QueryClient, attempt: TestAttempt): void {
   queryClient.setQueryData<MyTestsResult>(testsKeys.mine, (current) =>
     current
       ? {
           ...current,
           tests: current.tests.map((test) =>
-            test.id === attempt.testId ? { ...test, attempt } : test,
+            test.id === attempt.testId &&
+            (test.attempt === null || test.attempt.attemptNumber <= attempt.attemptNumber)
+              ? { ...test, attempt }
+              : test,
           ),
         }
       : current,

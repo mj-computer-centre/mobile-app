@@ -32,6 +32,20 @@ describe('test form', () => {
     expect(base.isPublished).toBe(false);
     expect(base.allowLate).toBe(false);
     expect(base.allowRetake).toBe(false);
+    expect(base.leaveRule).toBe('off');
+  });
+
+  it('saves and reloads what happens when a student leaves the test', () => {
+    expect(testFormToRow(valid).leaves_allowed).toBeNull();
+    for (const [rule, allowed] of [
+      ['warn', 1],
+      ['strict', 0],
+    ] as const) {
+      const row = testFormToRow(testFormSchema.parse({ ...valid, leaveRule: rule }));
+      expect(row.leaves_allowed).toBe(allowed);
+      expect(testRowToForm(row as never).leaveRule).toBe(rule);
+    }
+    expect(messages({ ...valid, leaveRule: 'sometimes' as never })).toHaveProperty('leaveRule');
   });
 
   it('saves and reloads the retake switch', () => {

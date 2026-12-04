@@ -1,4 +1,10 @@
-import { formatDayAndDate, formatMinutes, formatTime, type TestInfo } from '@mcc/shared';
+import {
+  formatDayAndDate,
+  formatMinutes,
+  formatTime,
+  leaveRuleLine,
+  type TestInfo,
+} from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, spacing } from '@/ui';
@@ -6,25 +12,34 @@ import { AppText, Icon, spacing } from '@/ui';
 /**
  * What a student should know before starting: the centre's own instructions, then the rules
  * that hold for every test. The wording changes for a test taken late, which gets its full
- * time but is marked.
+ * time but is marked, and for a test that counts leaving, which cannot be left and come back to.
  */
 export function TestRules({
   test,
   late = false,
   title = 'Before you start',
 }: {
-  test: Pick<TestInfo, 'description' | 'durationMinutes' | 'endsAt' | 'allowRetake'>;
+  test: Pick<
+    TestInfo,
+    'description' | 'durationMinutes' | 'endsAt' | 'allowRetake' | 'leavesAllowed'
+  >;
   /** The test's window is over and it is being taken late. */
   late?: boolean;
   title?: string;
 }) {
   const minutes = formatMinutes(test.durationMinutes);
+  const staying = leaveRuleLine(test.leavesAllowed);
   const rules = [
     'The clock starts when you press Start. It cannot be paused.',
     late
       ? `You get the full ${minutes}. Your attempt is marked as taken late.`
       : `You get ${minutes}, or until the test closes on ${formatDayAndDate(test.endsAt)} at ${formatTime(test.endsAt)} if that comes first.`,
-    'Your answers are saved as you go. If the app closes, open the test again and carry on while your time lasts.',
+    // A test that counts leaving cannot promise "close the app and carry on later".
+    ...(staying
+      ? [staying, 'Your answers are saved as you go.']
+      : [
+          'Your answers are saved as you go. If the app closes, open the test again and carry on while your time lasts.',
+        ]),
     test.allowRetake && !late
       ? `You can take this test again as many times as you like until it closes. Your best score counts.`
       : 'You can take this test once.',

@@ -106,9 +106,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="lesson/[lessonId]" options={{ title: 'Lesson' }} />
         <Stack.Screen name="notes/[lessonId]" options={{ title: 'Notes' }} />
         <Stack.Screen name="test/[testId]/index" options={{ title: 'Test' }} />
-        {/* No back gesture or header button out of a running test: leaving is a choice made on the screen. */}
+        {/* No back gesture or header button out of a running test: leaving is a choice made on
+            the screen. Singular: a double tap on "Start" opens one screen, not two. */}
         <Stack.Screen
           name="test/[testId]/take"
+          dangerouslySingular
           options={{ title: 'Test', headerBackVisible: false, gestureEnabled: false }}
         />
         <Stack.Screen name="test/[testId]/review" options={{ title: 'Answers' }} />

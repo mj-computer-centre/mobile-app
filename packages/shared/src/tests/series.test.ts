@@ -35,6 +35,8 @@ function myTest(id: string, overrides: Partial<MyTestRow> = {}): MyTest {
     attempt_number: null,
     attempt_count: 0,
     best_score: null,
+    leaves_allowed: null,
+    attempt_leaves_allowed: null,
     ...overrides,
   });
 }

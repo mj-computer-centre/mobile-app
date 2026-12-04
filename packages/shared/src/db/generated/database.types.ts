@@ -1,4 +1,4 @@
-// Database types generated from the linked Supabase project (last on 2 Dec 2026).
+// Database types generated from the linked Supabase project (last on 4 Dec 2026).
 // Regenerate after every migration is pushed, then run prettier on the file:
 //   pnpm dlx supabase gen types --remote --lang typescript --schema public > packages/shared/src/db/generated/database.types.ts
 // When that is not possible (no access to the project) update it by hand: it must match
@@ -1027,34 +1027,55 @@ export type Database = {
       test_attempts: {
         Row: {
           attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
           deadline_at: string;
+          ended_for_leaving: boolean;
           id: string;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
           user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
         };
         ComputedFields: never;
         Insert: {
           attempt_number?: number;
+          away_seconds?: number;
+          away_since?: string | null;
           deadline_at: string;
+          ended_for_leaving?: boolean;
           id?: string;
           is_late?: boolean;
+          leave_count?: number;
+          leaves_allowed?: number | null;
           started_at?: string;
           submitted_at?: string | null;
           test_id: string;
           user_id: string;
+          visit_id?: string | null;
+          visit_ids?: string[];
         };
         Update: {
           attempt_number?: number;
+          away_seconds?: number;
+          away_since?: string | null;
           deadline_at?: string;
+          ended_for_leaving?: boolean;
           id?: string;
           is_late?: boolean;
+          leave_count?: number;
+          leaves_allowed?: number | null;
           started_at?: string;
           submitted_at?: string | null;
           test_id?: string;
           user_id?: string;
+          visit_id?: string | null;
+          visit_ids?: string[];
         };
         Relationships: [
           {
@@ -1212,6 +1233,7 @@ export type Database = {
           ends_at: string;
           id: string;
           is_published: boolean;
+          leaves_allowed: number | null;
           pass_percent: number | null;
           show_review: boolean;
           starts_at: string;
@@ -1230,6 +1252,7 @@ export type Database = {
           ends_at: string;
           id?: string;
           is_published?: boolean;
+          leaves_allowed?: number | null;
           pass_percent?: number | null;
           show_review?: boolean;
           starts_at: string;
@@ -1247,6 +1270,7 @@ export type Database = {
           ends_at?: string;
           id?: string;
           is_published?: boolean;
+          leaves_allowed?: number | null;
           pass_percent?: number | null;
           show_review?: boolean;
           starts_at?: string;
@@ -1561,10 +1585,7 @@ export type Database = {
         };
         Returns: string;
       };
-      delete_comment: {
-        Args: { p_comment_id: string };
-        Returns: undefined;
-      };
+      delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
       delete_test_question: {
         Args: { p_question_id: string };
         Returns: undefined;
@@ -1581,6 +1602,37 @@ export type Database = {
         Args: { p_body: string; p_comment_id: string };
         Returns: undefined;
       };
+      enter_test_attempt: {
+        Args: {
+          p_attempt_id: string;
+          p_away_seconds?: number;
+          p_seconds_ago?: number;
+          p_visit: string;
+        };
+        Returns: {
+          attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
+          deadline_at: string;
+          ended_for_leaving: boolean;
+          id: string;
+          is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
+          started_at: string;
+          submitted_at: string | null;
+          test_id: string;
+          user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'test_attempts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       hide_comment_author: {
         Args: { p_comment_id: string };
         Returns: undefined;
@@ -1588,6 +1640,37 @@ export type Database = {
       import_test_questions: {
         Args: { p_questions: Json; p_test_id: string };
         Returns: number;
+      };
+      leave_test_attempt: {
+        Args: {
+          p_answers?: Json;
+          p_attempt_id: string;
+          p_seconds_ago?: number;
+          p_visit: string;
+        };
+        Returns: {
+          attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
+          deadline_at: string;
+          ended_for_leaving: boolean;
+          id: string;
+          is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
+          started_at: string;
+          submitted_at: string | null;
+          test_id: string;
+          user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'test_attempts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>;
@@ -1637,6 +1720,7 @@ export type Database = {
           attempt_deadline_at: string;
           attempt_id: string;
           attempt_is_late: boolean;
+          attempt_leaves_allowed: number;
           attempt_number: number;
           attempt_started_at: string;
           attempt_submitted_at: string;
@@ -1647,6 +1731,7 @@ export type Database = {
           duration_minutes: number;
           ends_at: string;
           id: string;
+          leaves_allowed: number;
           pass_percent: number;
           question_count: number;
           score: number;
@@ -1782,21 +1867,25 @@ export type Database = {
         Args: { p_body: string; p_comment_id: string };
         Returns: string;
       };
-      report_comment: {
-        Args: { p_comment_id: string };
-        Returns: undefined;
-      };
+      report_comment: { Args: { p_comment_id: string }; Returns: undefined };
       retake_test: {
         Args: { p_test_id: string };
         Returns: {
           attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
           deadline_at: string;
+          ended_for_leaving: boolean;
           id: string;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
           user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
         };
         SetofOptions: {
           from: '*';
@@ -1848,13 +1937,20 @@ export type Database = {
         Args: { p_test_id: string };
         Returns: {
           attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
           deadline_at: string;
+          ended_for_leaving: boolean;
           id: string;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
           user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
         };
         SetofOptions: {
           from: '*';
@@ -1880,13 +1976,20 @@ export type Database = {
         Args: { p_answers?: Json; p_attempt_id: string };
         Returns: {
           attempt_number: number;
+          away_seconds: number;
+          away_since: string | null;
           deadline_at: string;
+          ended_for_leaving: boolean;
           id: string;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
           user_id: string;
+          visit_id: string | null;
+          visit_ids: string[];
         };
         SetofOptions: {
           from: '*';
@@ -1915,11 +2018,15 @@ export type Database = {
           attempt_count: number;
           attempt_id: string;
           attempt_number: number;
+          away_seconds: number;
           best_score: number;
           correct_count: number;
           deadline_at: string;
+          ended_for_leaving: boolean;
           is_finished: boolean;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number;
           question_count: number;
           rank: number;
           rank_out_of: number;
@@ -1932,6 +2039,7 @@ export type Database = {
           time_taken_seconds: number;
           total_marks: number;
           user_id: string;
+          watched: boolean;
         }[];
       };
       test_leaderboard: {
@@ -1953,18 +2061,24 @@ export type Database = {
           answered_count: number;
           attempt_count: number;
           attempt_id: string;
+          attempts_with_leaves: number;
+          away_seconds: number;
           correct_count: number;
           deadline_at: string;
           email: string;
+          ended_for_leaving: boolean;
           full_name: string;
           is_finished: boolean;
           is_late: boolean;
+          leave_count: number;
+          leaves_allowed: number;
           phone: string;
           score: number;
           started_at: string;
           submitted_at: string;
           time_taken_seconds: number;
           user_id: string;
+          watched: boolean;
         }[];
       };
       unhide_comment_author: {

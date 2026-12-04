@@ -3,6 +3,7 @@ import {
   formatMinutes,
   formatTime,
   formatWindow,
+  leaveStartWarning,
   phaseLine,
   testPhase,
 } from '@mcc/shared';
@@ -104,9 +105,13 @@ export function TestScreen({ testId }: { testId: string }) {
         : `You have ${formatMinutes(test.durationMinutes)}.`;
     const ok = await confirmAction({
       title: late ? 'Take the test late?' : 'Start the test now?',
-      message: `The clock starts at once and cannot be paused. ${time}${
-        late ? ' Your attempt will be marked as taken late.' : ''
-      }`,
+      message: [
+        `The clock starts at once and cannot be paused. ${time}`,
+        late ? 'Your attempt will be marked as taken late.' : '',
+        leaveStartWarning(test.leavesAllowed),
+      ]
+        .filter(Boolean)
+        .join(' '),
       confirmLabel: 'Start test',
     });
     if (ok) start.mutate(test.id, { onSuccess: () => router.push(routes.takeTest(test.id)) });
@@ -126,7 +131,15 @@ export function TestScreen({ testId }: { testId: string }) {
     const best = test.bestScore ?? test.score;
     const ok = await confirmAction({
       title: 'Take the test again?',
-      message: `The clock starts at once and cannot be paused. You have ${formatMinutes(available)}.${best !== null ? ` Your best score so far (${best} / ${test.totalMarks}) still counts if this one is lower.` : ''}`,
+      message: [
+        `The clock starts at once and cannot be paused. You have ${formatMinutes(available)}.`,
+        best !== null
+          ? `Your best score so far (${best} / ${test.totalMarks}) still counts if this one is lower.`
+          : '',
+        leaveStartWarning(test.leavesAllowed),
+      ]
+        .filter(Boolean)
+        .join(' '),
       confirmLabel: 'Start again',
     });
     if (ok) retake.mutate(test.id, { onSuccess: () => router.push(routes.takeTest(test.id)) });

@@ -1,4 +1,4 @@
-import { formatDateTime, formatIndianMobile, toAppError } from '@mcc/shared';
+import { formatDateTime, formatIndianMobile, leaveReport, toAppError } from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -50,6 +50,7 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
   }
 
   const attempt = summary.data;
+  const leaving = leaveReport(attempt);
   const student = results.data?.find((result) => result.attemptId === attemptId);
   const name = student ? resultName(student) : 'Student';
   const contact = [student?.phone ? formatIndianMobile(student.phone) : null, student?.email]
@@ -110,6 +111,15 @@ export function TestAttemptScreen({ testId, attemptId }: { testId: string; attem
           ) : null}
         </View>
       </View>
+
+      {leaving ? (
+        <Notice
+          tone={leaving.serious ? 'danger' : attempt.leaveCount > 0 ? 'warning' : 'neutral'}
+          icon={attempt.watched ? 'exit-run' : 'eye-off-outline'}
+          title={leaving.title}>
+          {leaving.message}
+        </Notice>
+      ) : null}
 
       {attempt.isFinished ? (
         <Scorecard summary={attempt} passPercent={admin.test?.passPercent ?? null} />

@@ -16,7 +16,8 @@ function takenBy(test: AdminTest, now: number): string | null {
 
 /**
  * One test in the admin list: its day, name, window and size, and what staff most need to know
- * at a glance (still a draft, open right now, late attempts allowed, no questions yet).
+ * at a glance (still a draft, open right now, late attempts allowed, leaving watched, no
+ * questions yet).
  *
  * Only the main area opens the test; the results button sits beside it, because a button inside
  * a pressable row is invalid on the web and confusing to screen readers.
@@ -80,6 +81,9 @@ export function AdminTestRow({
               <Badge label="Late attempts on" tone="accent" icon="history" />
             ) : null}
             {test.allowRetake ? <Badge label="Retakes on" tone="accent" icon="restart" /> : null}
+            {test.leavesAllowed !== null ? (
+              <Badge label="Leaving watched" tone="accent" icon="eye-outline" />
+            ) : null}
             {test.questionCount === 0 ? (
               <Badge label="No questions yet" tone="danger" icon="alert-circle-outline" />
             ) : null}

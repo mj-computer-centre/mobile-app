@@ -32,14 +32,14 @@ Course covers and home banners are kept on Cloudinary, not in Supabase Storage (
 
 ## Modules
 
-| Layer          | Path                  | Depends on                                  | Notes                                                                                                        |
-| -------------- | --------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Domain         | `packages/shared`     | Zod only                                    | Types, form schemas, mappers, YouTube parsing, navigation policy, test status and import, dates, money, CSV. |
-| Routes         | `apps/mobile/src/app` | features                                    | Thin: each route renders one feature screen. Access gate in `_layout.tsx`.                                   |
-| App shell      | `src/app-shell`       | features, lib, ui                           | Providers (query cache, auth, navigation theme), fonts, the three navigation bars, setup screen.             |
-| Features       | `src/features/*`      | lib, ui, shared, other features' `index.ts` | auth, profile, catalog, player, notes, tests, comments, notifications, contact, home, site, legal, admin.    |
-| Infrastructure | `src/lib`             | shared                                      | env, Supabase client, data helpers, query client and persistence, routes, page titles, platform helpers.     |
-| Design system  | `src/ui`              | shared (types and formatters)               | Tokens and components. See [design-system.md](design-system.md).                                             |
+| Layer          | Path                  | Depends on                                  | Notes                                                                                                                         |
+| -------------- | --------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Domain         | `packages/shared`     | Zod only                                    | Types, form schemas, mappers, YouTube parsing, navigation policy, test status, import and the leave watch, dates, money, CSV. |
+| Routes         | `apps/mobile/src/app` | features                                    | Thin: each route renders one feature screen. Access gate in `_layout.tsx`.                                                    |
+| App shell      | `src/app-shell`       | features, lib, ui                           | Providers (query cache, auth, navigation theme), fonts, the three navigation bars, setup screen.                              |
+| Features       | `src/features/*`      | lib, ui, shared, other features' `index.ts` | auth, profile, catalog, player, notes, tests, comments, notifications, contact, home, site, legal, admin.                     |
+| Infrastructure | `src/lib`             | shared                                      | env, Supabase client, data helpers, query client and persistence, routes, page titles, platform helpers.                      |
+| Design system  | `src/ui`              | shared (types and formatters)               | Tokens and components. See [design-system.md](design-system.md).                                                              |
 
 ### Module boundaries
 
@@ -81,7 +81,7 @@ The admin feature has one folder per area (`courses/`, `sections/`, `lessons/`, 
 - **Reads**: hooks call `api.ts`, which runs typed Supabase queries through `run()` (throws `AppError`) and maps rows with `@mcc/shared` mappers. Course detail is two round trips: the nested course tree, then the notes PDFs its videos point to.
 - **Writes**: mutations call `api.ts`; on success they invalidate the query keys of what staff see and what students see (`useRefreshContent`, `useRefreshTests`) so edits show at once.
 - **Ordering**: positions are changed only by database functions that lock the parent row and keep positions gap-free.
-- **Tests**: the clock, the one-attempt rule and marking are in the database; the app shows them. See [tests.md](tests.md).
+- **Tests**: the clock, the one-attempt rule and marking are in the database; the app shows them. A test can also count the times a student leaves it: the app reports each leave and return, the database counts and submits. See [tests.md](tests.md).
 - **Comments and the bell**: read and written only through database functions, which add authors' names and check every rule; notifications are rows made by triggers, and the bell asks for the unread count every minute. See [comments.md](comments.md).
 - **Offline**: successful `catalog` queries are persisted on the phone for a week (expo-sqlite key-value store); PDFs are cached by react-native-pdf. Admin data, profiles, test results, comments and notifications are never persisted.
 - **Errors**: one vocabulary of codes (`packages/shared/src/errors.ts`) across database (`mcc:<code>`), edge functions (`{ error: { code } }`) and UI.

@@ -92,6 +92,8 @@ interface DemoTest {
   allowRetake?: boolean;
   attemptCount?: number;
   bestScore?: number;
+  /** What happens when a student leaves the test: 1 warns once, 0 submits at once. */
+  leavesAllowed?: number;
 }
 
 const TESTS: DemoTest[] = [
@@ -127,6 +129,8 @@ const TESTS: DemoTest[] = [
     endOffset: 2 * HOUR,
     allowLate: false,
     isPublished: true,
+    // Being taken now, and watched: leaving it once warns, twice submits it.
+    leavesAllowed: 1,
     attempt: { id: demoId(602), startedOffset: -3 * MINUTE, deadlineOffset: 12 * MINUTE },
   },
   {
@@ -139,6 +143,7 @@ const TESTS: DemoTest[] = [
     endOffset: 2 * DAY + HOUR,
     allowLate: true,
     isPublished: true,
+    leavesAllowed: 0,
   },
   {
     id: demoId(404),
@@ -161,6 +166,7 @@ const TESTS: DemoTest[] = [
     endOffset: -3 * DAY,
     allowLate: false,
     isPublished: true,
+    leavesAllowed: 1,
     attempt: {
       id: demoId(605),
       startedOffset: -3 * DAY - 50 * MINUTE,
@@ -201,6 +207,8 @@ export interface DemoTestData {
   publicTests: PublicTest[];
   /** The attempt in progress, whose questions the runner shows. */
   running: { testId: string; attemptId: string; answers: Record<string, number> };
+  /** The result of that attempt once it is submitted for leaving (dev/demo-test-leaving.ts). */
+  runningEnded: AttemptSummary;
   /** The finished attempt, with its result and review. */
   finished: { testId: string; summary: AttemptSummary; review: ReviewQuestion[] };
   /** The second attempt at a test that allows retakes and is still open. */
@@ -223,6 +231,7 @@ export function buildDemoTests(now: number): DemoTestData {
     allowLate: test.allowLate,
     showReview: true,
     allowRetake: test.allowRetake ?? false,
+    leavesAllowed: test.leavesAllowed ?? null,
     passPercent: 40,
     questionCount: demoQuestions.length,
     totalMarks: TOTAL_MARKS,
@@ -238,6 +247,7 @@ export function buildDemoTests(now: number): DemoTestData {
             test.attempt.submittedOffset === undefined ? null : iso(test.attempt.submittedOffset),
           isLate: false,
           attemptNumber: test.attemptCount ?? 1,
+          leavesAllowed: test.leavesAllowed ?? null,
         }
       : null;
 
@@ -281,6 +291,7 @@ export function buildDemoTests(now: number): DemoTestData {
       ends_at: iso(test.endOffset),
       allow_late: test.allowLate,
       allow_retake: test.allowRetake ?? false,
+      leaves_allowed: test.leavesAllowed ?? null,
       show_review: true,
       pass_percent: 40,
       is_published: test.isPublished,
@@ -328,7 +339,41 @@ export function buildDemoTests(now: number): DemoTestData {
         attemptNumber: 1,
         attemptCount: 1,
         bestScore: correct.reduce((sum, item) => sum + item.marks, 0),
+        // The demo student left this test once, was warned, and carried on.
+        leavesAllowed: 1,
+        leaveCount: 1,
+        awaySeconds: 48,
+        endedForLeaving: false,
+        watched: true,
       },
+    },
+    // The running attempt (402) after a second leave: submitted with the two answers chosen.
+    runningEnded: {
+      attemptId: running.attempt?.id ?? '',
+      testId: running.id,
+      userId: DEMO_USER,
+      startedAt: iso(-3 * MINUTE),
+      deadlineAt: iso(12 * MINUTE),
+      submittedAt: iso(0),
+      isFinished: true,
+      isLate: false,
+      score: 2,
+      correctCount: 2,
+      totalMarks: TOTAL_MARKS,
+      answeredCount: 2,
+      questionCount: demoQuestions.length,
+      timeTakenSeconds: 3 * 60,
+      rank: null,
+      rankOutOf: null,
+      reviewAvailable: false,
+      attemptNumber: 1,
+      attemptCount: 1,
+      bestScore: 2,
+      leavesAllowed: 1,
+      leaveCount: 2,
+      awaySeconds: 20,
+      endedForLeaving: true,
+      watched: true,
     },
     // The second attempt at the open MS Word test (401): 3 of 6, best 5; no rank or answers yet.
     retaken: {
@@ -352,11 +397,36 @@ export function buildDemoTests(now: number): DemoTestData {
       attemptNumber: 2,
       attemptCount: 2,
       bestScore: 5,
+      leavesAllowed: null,
+      leaveCount: 0,
+      awaySeconds: 0,
+      endedForLeaving: false,
+      watched: true,
     },
+    // One student for each thing the results can say about leaving: stayed (but left in an
+    // earlier attempt), left once and carried on, taken in an older app, submitted for leaving.
     results: [
       { name: 'Demo Student 1', score: 6, correct: 5, seconds: 14 * 60 + 40, late: false },
-      { name: 'Priya Kumari', score: 4, correct: 4, seconds: 18 * 60 + 12, late: false },
-      { name: 'Demo Student 2', score: 3, correct: 3, seconds: 25 * 60, late: true },
+      {
+        name: 'Priya Kumari',
+        score: 4,
+        correct: 4,
+        seconds: 18 * 60 + 12,
+        late: false,
+        left: 1,
+        away: 48,
+      },
+      { name: 'Demo Student 2', score: 3, correct: 3, seconds: 25 * 60, late: true, oldApp: true },
+      {
+        name: 'Demo Student 3',
+        score: 2,
+        correct: 2,
+        seconds: 6 * 60 + 5,
+        late: false,
+        left: 2,
+        away: 130,
+        ended: true,
+      },
     ].map((row, index) => ({
       attemptId: index === 1 ? doneAttempt.id : demoId(610 + index),
       userId: index === 1 ? DEMO_USER : demoId(900 + index),
@@ -372,6 +442,12 @@ export function buildDemoTests(now: number): DemoTestData {
       answeredCount: demoQuestions.length,
       timeTakenSeconds: row.seconds,
       attemptCount: index === 0 ? 2 : 1,
+      leavesAllowed: 1,
+      leaveCount: row.left ?? 0,
+      awaySeconds: row.away ?? 0,
+      endedForLeaving: row.ended ?? false,
+      watched: !row.oldApp,
+      attemptsWithLeaves: index === 0 || row.left ? 1 : 0,
     })),
   };
 }

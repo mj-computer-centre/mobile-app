@@ -151,6 +151,8 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   );
   set(testsKeys.paper(tests.running.testId, tests.running.attemptId), paper);
   set(testsKeys.summary(tests.finished.summary.attemptId), tests.finished.summary);
+  // Read only once the running test has been submitted for leaving (dev/demo-test-leaving.ts).
+  set(testsKeys.summary(tests.runningEnded.attemptId), tests.runningEnded);
   set(testsKeys.summary(tests.retaken.attemptId), tests.retaken);
   // Leaderboards: the demo student is 4th in the tests they took, 12th in the others.
   const nowMs = Date.now();
@@ -222,6 +224,10 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
     set(testsKeys.summary(result.attemptId), {
       ...tests.finished.summary,
       attemptId: result.attemptId,
+      leaveCount: result.leaveCount,
+      awaySeconds: result.awaySeconds,
+      endedForLeaving: result.endedForLeaving,
+      watched: result.watched,
     });
     set(testsKeys.review(result.attemptId), tests.finished.review);
   }

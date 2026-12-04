@@ -78,12 +78,17 @@ export function TestEntry({
   }
 
   if (phase === 'in_progress') {
+    // Being here with a watched test running means the student has left it.
+    const away =
+      test.attempt && test.attempt.leavesAllowed !== null
+        ? 'The clock does not stop while you are away, and this test counts each time you leave it. Go back in now.'
+        : 'The clock does not stop while you are away.';
     return (
       <View style={styles.block}>
         <Notice tone="warning" icon="timer-sand" title="Your test is running">
           {test.attempt
-            ? `Time left: ${formatCountdown(timeLeftMs(test.attempt, now))}. The clock does not stop while you are away.`
-            : 'The clock does not stop while you are away.'}
+            ? `Time left: ${formatCountdown(timeLeftMs(test.attempt, now))}. ${away}`
+            : away}
         </Notice>
         <Button
           label="Continue test"

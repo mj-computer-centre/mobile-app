@@ -6,6 +6,7 @@ import type { TableRow, ViewRow } from '../db';
 import type {
   AdminTest,
   AnswerSheet,
+  AttemptPresence,
   AttemptSummary,
   MyTest,
   PublicTest,
@@ -45,6 +46,8 @@ export interface MyTestRow {
   attempt_number: number | null;
   attempt_count: number;
   best_score: number | null;
+  leaves_allowed: number | null;
+  attempt_leaves_allowed: number | null;
 }
 
 export function toTestAttempt(row: TestAttemptRow): TestAttempt {
@@ -56,6 +59,17 @@ export function toTestAttempt(row: TestAttemptRow): TestAttempt {
     submittedAt: row.submitted_at,
     isLate: row.is_late,
     attemptNumber: row.attempt_number,
+    // A database from before the leaving rule sends none: not watched.
+    leavesAllowed: row.leaves_allowed ?? null,
+  };
+}
+
+/** The answer of `enter_test_attempt` and `leave_test_attempt`. */
+export function toAttemptPresence(row: TestAttemptRow): AttemptPresence {
+  return {
+    attempt: toTestAttempt(row),
+    leaveCount: row.leave_count,
+    endedForLeaving: row.ended_for_leaving,
   };
 }
 
@@ -70,6 +84,7 @@ export function toMyTest(row: MyTestRow): MyTest {
           submittedAt: row.attempt_submitted_at,
           isLate: Boolean(row.attempt_is_late),
           attemptNumber: row.attempt_number ?? 1,
+          leavesAllowed: row.attempt_leaves_allowed ?? null,
         }
       : null;
   return {
@@ -84,6 +99,7 @@ export function toMyTest(row: MyTestRow): MyTest {
     allowLate: row.allow_late,
     showReview: row.show_review,
     allowRetake: row.allow_retake,
+    leavesAllowed: row.leaves_allowed ?? null,
     passPercent: row.pass_percent,
     questionCount: row.question_count,
     totalMarks: row.total_marks,
@@ -153,6 +169,11 @@ export interface AttemptSummaryRow {
   attempt_number: number;
   attempt_count: number;
   best_score: number | null;
+  leaves_allowed: number | null;
+  leave_count: number;
+  away_seconds: number;
+  ended_for_leaving: boolean;
+  watched: boolean;
 }
 
 export function toAttemptSummary(row: AttemptSummaryRow): AttemptSummary {
@@ -177,6 +198,11 @@ export function toAttemptSummary(row: AttemptSummaryRow): AttemptSummary {
     attemptNumber: row.attempt_number,
     attemptCount: row.attempt_count,
     bestScore: row.best_score,
+    leavesAllowed: row.leaves_allowed ?? null,
+    leaveCount: row.leave_count ?? 0,
+    awaySeconds: row.away_seconds ?? 0,
+    endedForLeaving: row.ended_for_leaving ?? false,
+    watched: row.watched ?? false,
   };
 }
 
@@ -222,6 +248,12 @@ export interface TestResultRow {
   answered_count: number;
   time_taken_seconds: number;
   attempt_count: number;
+  leaves_allowed: number | null;
+  leave_count: number;
+  away_seconds: number;
+  ended_for_leaving: boolean;
+  watched: boolean;
+  attempts_with_leaves: number;
 }
 
 export function toTestResult(row: TestResultRow): TestResult {
@@ -240,6 +272,12 @@ export function toTestResult(row: TestResultRow): TestResult {
     answeredCount: row.answered_count,
     timeTakenSeconds: row.time_taken_seconds,
     attemptCount: row.attempt_count,
+    leavesAllowed: row.leaves_allowed ?? null,
+    leaveCount: row.leave_count ?? 0,
+    awaySeconds: row.away_seconds ?? 0,
+    endedForLeaving: row.ended_for_leaving ?? false,
+    watched: row.watched ?? false,
+    attemptsWithLeaves: row.attempts_with_leaves ?? 0,
   };
 }
 
@@ -260,6 +298,7 @@ export function toAdminTest(
     allowLate: row.allow_late,
     showReview: row.show_review,
     allowRetake: row.allow_retake,
+    leavesAllowed: row.leaves_allowed,
     passPercent: row.pass_percent,
     questionCount: usage?.question_count ?? 0,
     totalMarks: usage?.total_marks ?? 0,

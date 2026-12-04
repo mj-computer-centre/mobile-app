@@ -17,6 +17,12 @@ export interface TestInfo {
   showReview: boolean;
   /** Students may take the test again while it is open; their best attempt counts. */
   allowRetake: boolean;
+  /**
+   * What happens when a student leaves the test (another app or tab, the home screen, a locked
+   * phone): how many times they may before it is submitted. 1 is one warning, 0 is none; null
+   * means leaving is not watched. See tests/leaving.ts.
+   */
+  leavesAllowed: number | null;
   passPercent: number | null;
   questionCount: number;
   totalMarks: number;
@@ -32,6 +38,22 @@ export interface TestAttempt {
   isLate: boolean;
   /** 1 for the first attempt; retakes count up. */
   attemptNumber: number;
+  /**
+   * The leaving rule this attempt started under. It stays the same when staff change the
+   * test's rule afterwards. Null: leaving is not watched for this attempt.
+   */
+  leavesAllowed: number | null;
+}
+
+/**
+ * A watched attempt as the database answers when the app reports that the student came in or
+ * left: the attempt (submitted, when that leave was one too many) and what has been counted.
+ */
+export interface AttemptPresence {
+  attempt: TestAttempt;
+  leaveCount: number;
+  /** The database submitted the attempt because the student left more often than allowed. */
+  endedForLeaving: boolean;
 }
 
 /**
@@ -100,6 +122,16 @@ export interface AttemptSummary {
   attemptCount: number;
   /** The student's best finished score at this test, whichever attempt this is. */
   bestScore: number | null;
+  /** The leaving rule the attempt was taken under; null when leaving was not watched. */
+  leavesAllowed: number | null;
+  /** How many times the student left the test. */
+  leaveCount: number;
+  /** Seconds they were away in all. */
+  awaySeconds: number;
+  /** The test was submitted because they left more often than its rule allows. */
+  endedForLeaving: boolean;
+  /** False when the attempt was taken in an app that does not report leaving (an older build). */
+  watched: boolean;
 }
 
 export interface ReviewQuestion extends TestQuestion {
@@ -126,6 +158,14 @@ export interface TestResult {
   timeTakenSeconds: number;
   /** How many times the student took it; the row is their best attempt. */
   attemptCount: number;
+  /** The next five describe that best attempt, as on AttemptSummary. */
+  leavesAllowed: number | null;
+  leaveCount: number;
+  awaySeconds: number;
+  endedForLeaving: boolean;
+  watched: boolean;
+  /** How many of the student's attempts they left during, the best one included. */
+  attemptsWithLeaves: number;
 }
 
 /** A test in the admin list, with counts. */

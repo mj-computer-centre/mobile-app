@@ -108,6 +108,32 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Student: finishing the last video of a chapter offers the first video of the next chapter.
 - [ ] A phone with the build from before this change still shows every course, each unit with all its videos and PDFs.
 
+### Leaving a test
+
+Needs a student phone with the new build, a browser, and a staff account. Make three short tests, one for each choice of **If a student leaves the test**. See [tests.md](architecture/tests.md), "Leaving a test".
+
+- [ ] The test's page, before starting: "Before you start" states the rule, and the question before the clock starts repeats it. A test set to **Nothing** says neither.
+- [ ] **Warn once**, on the phone: start, press Home, come back. A sheet says you left once; the line on the screen now says the next leave submits the test. Press Home again and come back: "You left the test", then the result with **Submitted because you left the test**. The answers chosen before leaving are marked.
+- [ ] **Submit it**, on the phone: start, open the recent-apps screen and come back: the test is over, with the same notice.
+- [ ] During a watched test: pull down the notification shade, open "All questions", press Submit and cancel: none of these counts. Leave the phone alone for longer than its screen timeout: the screen stays on.
+- [ ] During a watched test there is no **Leave for now**, and the Back button asks to submit the test.
+- [ ] Double-tap **Start test** or **Continue test** as fast as you can: one test screen opens, and no leave is counted.
+- [ ] On a phone with gesture navigation: start a swipe up from the bottom edge and bring it back down without letting go at the top: it does not count. Finishing the swipe does.
+- [ ] Press **Submit**, confirm, and press Home at once: the test is submitted and the results show no leave.
+- [ ] On a slow connection (or with the network throttled), press **Submit**, confirm, and swipe the app away before it finishes. If the test did not get submitted, open the app and continue it: no leave is counted, and no warning shows.
+- [ ] Staff switch **Show to students** off while a student is in a watched test: the student sees that the test is not available, and the results show no leave for them.
+- [ ] A test with retakes and a leaving rule: leave once, come back, submit, and press **Take the test again** straight away: the new attempt opens and stays open.
+- [ ] Lock the phone with the power button during a watched test: it counts as leaving.
+- [ ] Aeroplane mode on, leave and come back (**Submit it**): "You left the test" shows at once and stays; aeroplane mode off: within a few seconds the test is submitted and the result opens.
+- [ ] Swipe the app away during a **Warn once** test and open it again: the test's page says the test is running; **Continue test** opens it with the warning. Do it a second time: the test is submitted.
+- [ ] Website: during a watched test switch to another tab and back (warning, then submitted the second time); closing or reloading the tab asks "Leave site?" first, and counts as leaving when you come back.
+- [ ] Website: the browser's Back button during a watched test, then Forward: one leave, with the warning; it never counts twice.
+- [ ] A test set to **Nothing**: Home and back any number of times; **Leave for now** is there; the results show no marks about leaving.
+- [ ] A phone with the build from before this change takes a watched test: nothing stops it, and the results say **Not watched: older app**.
+- [ ] Staff, the results of the watched tests: the number of students who left; **Left once**, **Submitted for leaving** and **Not watched: older app** on the right rows; a student's page says how many times and for how long; the downloaded file has Leaving, Times left and Time away.
+- [ ] Staff: **Let this student take the test again** on a test that was submitted for leaving: the student can start afresh, with no leaves counted.
+- [ ] Staff change a test from **Warn once** to **Submit it** while a student is taking it: that student still gets their warning; a student who starts afterwards does not.
+
 ### Comments and the bell
 
 Needs two student phones (or a phone and a browser) and a staff account. See [comments.md](architecture/comments.md).

@@ -1,6 +1,7 @@
 import {
   serverClockOffset,
   toAnswerSheet,
+  toAttemptPresence,
   toAttemptSummary,
   toMyTest,
   toReviewQuestion,
@@ -10,6 +11,7 @@ import {
   type AttemptSummary,
   type AttemptSummaryRow,
   type Json,
+  type LeaveWatchTransport,
   type MyTest,
   type MyTestRow,
   type ReviewQuestion,
@@ -18,7 +20,9 @@ import {
   type TestQuestion,
 } from '@mcc/shared';
 
-import { run, runVoid } from '@/lib/data';
+import { demoLeaveReports } from '@/dev/demo-test-leaving';
+import { run, runVoid, runWithin } from '@/lib/data';
+import { devBypass } from '@/lib/dev-bypass';
 import { supabase } from '@/lib/supabase';
 
 export interface MyTestsResult {
@@ -102,6 +106,48 @@ export async function submitTest(attemptId: string, answers: AnswerSheet): Promi
     supabase().rpc('submit_test', { p_attempt_id: attemptId, p_answers: answers satisfies Json }),
   );
   return toTestAttempt(row);
+}
+
+// A report with no answer after this long is abandoned and sent again: one request that hangs
+// must not hold up the reports behind it. The database knows every visit it has seen, so a
+// report that got through after all is not counted twice.
+const REPORT_TIMEOUT_MS = 15_000;
+
+/**
+ * How the app tells the database that a student came into a watched test, or left it. The
+ * database counts the leaves and submits the test when they are one too many; its answer is
+ * the attempt as it now stands.
+ */
+export function leaveReports(attempt: TestAttempt): LeaveWatchTransport {
+  if (devBypass) return demoLeaveReports(attempt);
+  return {
+    enter: async (visit, awaySeconds, secondsAgo) =>
+      toAttemptPresence(
+        await runWithin(REPORT_TIMEOUT_MS, (signal) =>
+          supabase()
+            .rpc('enter_test_attempt', {
+              p_attempt_id: attempt.id,
+              p_visit: visit,
+              p_seconds_ago: secondsAgo,
+              ...(awaySeconds === null ? {} : { p_away_seconds: awaySeconds }),
+            })
+            .abortSignal(signal),
+        ),
+      ),
+    leave: async (visit, answers, secondsAgo) =>
+      toAttemptPresence(
+        await runWithin(REPORT_TIMEOUT_MS, (signal) =>
+          supabase()
+            .rpc('leave_test_attempt', {
+              p_attempt_id: attempt.id,
+              p_visit: visit,
+              p_answers: answers satisfies Json,
+              p_seconds_ago: secondsAgo,
+            })
+            .abortSignal(signal),
+        ),
+      ),
+  };
 }
 
 /** Null when the attempt does not exist or belongs to someone else. */

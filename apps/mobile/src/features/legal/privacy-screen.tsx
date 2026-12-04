@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '3 December 2026';
+const LAST_UPDATED = '4 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -22,7 +22,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     points: [
       'From Google, when you sign in: your name, your email address and the address of your Google profile picture. We use your name and email. We do not show or use the picture.',
       'From the form you fill in after signing in: your mobile number, your village or town if you give it, and the course you are interested in if you choose one.',
-      'From the tests you take: the answers you chose, your score, when you started and finished, and whether you took the test late.',
+      'From the tests you take: the answers you chose, your score, when you started and finished, and whether you took the test late. For a test that the centre has set to count leaving (you are told before you start), also how many times you left the test while taking it, for how long you were away, and whether the test was submitted because you left. Leaving means opening another app or tab, going to the home screen, or locking the phone. The app notes only that you left: it never sees which app or page you went to, and it does not use your camera, microphone or screen.',
       'From the lessons you open: which videos you watched and how far into each you got, how many minutes of video you watched each day, which PDF notes you opened, and when.',
       'From using the app and the website: the days you opened them, and how many times on each day.',
       'From the comments you write: your doubts, comments and replies under videos and tests, which comments you reported, and the people whose comments you chose to hide.',
@@ -45,7 +45,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     heading: 'Who can see it',
     points: [
       'You see your own details and your own results.',
-      'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched.',
+      'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched. With a test result they also see whether the student left a test that counts leaving, how many times and for how long.',
       'Other signed-in students see the leaderboard of each test and test series: the top 10 students’ full names, their best scores and how long they took, and each student’s own place. If you take a test in time, your name and best score can appear there. Nobody else sees your email address, mobile number, village or town, or your answers.',
       'Other signed-in students also see the comments and replies you write under a video or a test, with your full name. A doubt you ask the teacher privately is seen only by you and the centre’s staff. The centre’s staff see every comment, who wrote it and which were reported, and can hide or delete one. Nobody is told that you reported a comment or hid a person’s comments, except the centre’s staff, who see the reports.',
     ],
@@ -73,6 +73,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     points: [
       'Your sign-in, so you do not have to sign in every time.',
       'In the Android app, the list of courses, their pictures and the PDF notes you have opened, so they open faster and work without internet.',
+      'While a test you have pressed Submit on is still being sent: a note of which test it is, so that closing the app at that moment is not taken for leaving the test. It holds no answers and is removed as soon as the test is submitted.',
     ],
     closing: 'We do not use advertising or tracking cookies.',
   },

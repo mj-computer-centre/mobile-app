@@ -217,6 +217,25 @@ What we still need from you is unchanged (section 8), plus: read the new privacy
 
 **For the Play Store.** Because students can now write comments, the "Data safety" answers in Play Console need one more line before the next app update is sent for review. The words to use are in the Play Store listing notes.
 
+## 15. Update, 4 December 2026
+
+**Leaving a test.** A test can now watch whether a student stays in it. On the test form there is a new choice, **If a student leaves the test**:
+
+- **Nothing**: as before. A student can leave and come back while their time lasts.
+- **Warn once**: the first time a student leaves, they get a warning. The second time, their test is submitted as it is.
+- **Submit it**: the test is submitted the first time a student leaves.
+
+Leaving means opening another app or tab, going to the home screen, or locking the phone. On the website it means switching to another tab or minimising the browser. The student is told the rule before they start, a line on the screen reminds them during the test, and the phone's screen stays on so that it does not lock by itself.
+
+**In the results** you see how many students left, and on each student's row: "Left once", "Submitted for leaving", or "Not watched: older app". Opening a student shows how many times they left and for how long. The file you download has the same.
+
+Things to know:
+
+- It stops a student switching to another app or tab on the same phone or computer. It cannot see a second phone, a book, or a friend sitting beside them.
+- A student whose app is older than this update is not watched. They can still take the test, and the results say "Not watched: older app". Ask students to update the app from the Play Store before an important test.
+- If a test is submitted by mistake (a phone call, a dead battery), open the student from the results and press **Let this student take the test again**.
+- **Warn once** is the safer choice for most tests: one accident costs a warning, not the test.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |

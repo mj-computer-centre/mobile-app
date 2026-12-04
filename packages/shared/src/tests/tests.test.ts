@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   toAdminTest,
   toAnswerSheet,
+  toAttemptPresence,
   toAttemptSummary,
   toMyTest,
   toTestQuestionWithKey,
+  toTestResult,
   type MyTestRow,
 } from './mappers';
 import {
@@ -52,6 +54,8 @@ function row(overrides: Partial<MyTestRow> = {}): MyTestRow {
     attempt_number: null,
     attempt_count: 0,
     best_score: null,
+    leaves_allowed: null,
+    attempt_leaves_allowed: null,
     ...overrides,
   };
 }
@@ -89,7 +93,31 @@ describe('toMyTest', () => {
       isLate: false,
       // A server too old to number attempts sends none: it is the first.
       attemptNumber: 1,
+      leavesAllowed: null,
     });
+  });
+
+  it('treats a database from before the leaving rule as not watching', () => {
+    const {
+      leaves_allowed: _rule,
+      attempt_leaves_allowed: _own,
+      ...older
+    } = row({
+      attempt_id: 'a1',
+      attempt_started_at: iso(-10 * 60_000),
+      attempt_deadline_at: iso(20 * 60_000),
+    });
+    const mapped = toMyTest(older as MyTestRow);
+    expect(mapped.leavesAllowed).toBeNull();
+    expect(mapped.attempt?.leavesAllowed).toBeNull();
+  });
+
+  it("keeps the test's leaving rule apart from the rule the attempt started under", () => {
+    // Staff made the rule stricter after this student had started.
+    const changed = started({ leaves_allowed: 0, attempt_leaves_allowed: 1 });
+    expect(changed.leavesAllowed).toBe(0);
+    expect(changed.attempt?.leavesAllowed).toBe(1);
+    expect(test({ leaves_allowed: 1 }).leavesAllowed).toBe(1);
   });
 
   it('keeps the score only when there is an attempt', () => {
@@ -337,9 +365,77 @@ describe('other mappers', () => {
       attempt_number: 2,
       attempt_count: 2,
       best_score: 15,
+      leaves_allowed: 1,
+      leave_count: 1,
+      away_seconds: 42,
+      ended_for_leaving: false,
+      watched: true,
     });
     expect(summary).toMatchObject({ score: null, rank: null, answeredCount: 4, totalMarks: 20 });
     expect(summary).toMatchObject({ attemptNumber: 2, attemptCount: 2, bestScore: 15 });
+    expect(summary).toMatchObject({
+      leavesAllowed: 1,
+      leaveCount: 1,
+      awaySeconds: 42,
+      endedForLeaving: false,
+      watched: true,
+    });
+  });
+
+  it('reads what the database counted when a student left or came back', () => {
+    const presence = toAttemptPresence({
+      id: 'a1',
+      test_id: 't1',
+      user_id: 'u1',
+      started_at: iso(-60_000),
+      deadline_at: iso(HOUR),
+      submitted_at: iso(0),
+      is_late: false,
+      attempt_number: 1,
+      leaves_allowed: 0,
+      leave_count: 1,
+      away_since: null,
+      away_seconds: 0,
+      visit_id: 'v1',
+      visit_ids: ['v1'],
+      ended_for_leaving: true,
+    });
+    expect(presence).toMatchObject({ leaveCount: 1, endedForLeaving: true });
+    expect(presence.attempt).toMatchObject({ id: 'a1', submittedAt: iso(0), leavesAllowed: 0 });
+  });
+
+  it('carries the leaving flags of a result row', () => {
+    const result = toTestResult({
+      attempt_id: 'a1',
+      user_id: 'u1',
+      full_name: 'Asha Kumari',
+      email: 'asha@example.com',
+      phone: '9876543210',
+      started_at: iso(-HOUR),
+      submitted_at: iso(-30 * 60_000),
+      deadline_at: iso(0),
+      is_finished: true,
+      is_late: false,
+      score: 12,
+      correct_count: 12,
+      answered_count: 15,
+      time_taken_seconds: 1800,
+      attempt_count: 2,
+      leaves_allowed: 1,
+      leave_count: 2,
+      away_seconds: 95,
+      ended_for_leaving: true,
+      watched: true,
+      attempts_with_leaves: 1,
+    });
+    expect(result).toMatchObject({
+      leavesAllowed: 1,
+      leaveCount: 2,
+      awaySeconds: 95,
+      endedForLeaving: true,
+      watched: true,
+      attemptsWithLeaves: 1,
+    });
   });
 
   it('reads the answer key embedded in a question', () => {
@@ -369,6 +465,7 @@ describe('other mappers', () => {
         ends_at: iso(2 * HOUR),
         allow_late: true,
         allow_retake: false,
+        leaves_allowed: 1,
         show_review: true,
         pass_percent: null,
         is_published: false,
@@ -384,6 +481,7 @@ describe('other mappers', () => {
       attemptCount: 0,
       courseTitle: 'DCA',
       isPublished: false,
+      leavesAllowed: 1,
     });
   });
 });

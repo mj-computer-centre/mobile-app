@@ -4,9 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { spacing, Stat } from '@/ui';
 
 /**
- * How a test went, in four numbers worked out from the results themselves. Averages and the
+ * How a test went, in a few numbers worked out from the results themselves. Averages and the
  * highest score count only students who have finished; someone still answering would drag
- * them down.
+ * them down. A test that counts leaving also says how many students left it.
  */
 export function ResultsFigures({
   results,
@@ -27,6 +27,8 @@ export function ResultsFigures({
     passPercent === null
       ? null
       : scores.filter((score) => testOutcome(score, totalMarks, passPercent) === 'passed').length;
+  const watched = results.some((result) => result.leavesAllowed !== null);
+  const left = results.filter((result) => result.attemptsWithLeaves > 0).length;
 
   return (
     <View style={styles.figures}>
@@ -39,6 +41,13 @@ export function ResultsFigures({
       <Stat value={highest} label="highest score" style={styles.figure} />
       {passed !== null ? (
         <Stat value={passed} label={`passed (${passPercent}% needed)`} style={styles.figure} />
+      ) : null}
+      {watched ? (
+        <Stat
+          value={left}
+          label={left === 1 ? 'student left the test' : 'students left the test'}
+          style={styles.figure}
+        />
       ) : null}
     </View>
   );

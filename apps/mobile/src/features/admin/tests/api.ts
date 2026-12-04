@@ -1,6 +1,7 @@
 import {
   formatDateTime,
   formatTimeTaken,
+  leaveStatus,
   questionFormToArgs,
   testFormToRow,
   toAdminTest,
@@ -177,6 +178,16 @@ export async function exportResultsCsv(
       header: 'Status',
       value: (result) =>
         !result.isFinished ? 'Still taking it' : result.isLate ? 'Taken late' : 'On time',
+    },
+    // The next three stay empty for a test that does not count leaving.
+    { header: 'Leaving', value: (result) => leaveStatus(result) },
+    {
+      header: 'Times left',
+      value: (result) => (result.leavesAllowed !== null && result.watched ? result.leaveCount : ''),
+    },
+    {
+      header: 'Time away',
+      value: (result) => (result.leaveCount > 0 ? formatTimeTaken(result.awaySeconds) : ''),
     },
   ]);
   const name = test.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'test';

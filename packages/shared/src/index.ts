@@ -27,6 +27,8 @@ export * from './tests/import-questions';
 export * from './tests/docx-text';
 export * from './tests/series';
 export * from './tests/leaderboard';
+export * from './tests/leaving';
+export * from './tests/leave-watch';
 
 export * from './comments/comments';
 export * from './comments/notifications';

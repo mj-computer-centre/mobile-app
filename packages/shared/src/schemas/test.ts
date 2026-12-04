@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { TableInsert, TableRow } from '../db';
 import { MAX_OPTIONS, MIN_OPTIONS } from '../tests/import-questions';
+import { leaveRule, leavesAllowedFor } from '../tests/leaving';
 import type { TestQuestionWithKey } from '../tests/types';
 
 export const MAX_TEST_MINUTES = 300;
@@ -48,6 +49,8 @@ export const testFormSchema = z
       ),
     allowLate: z.boolean(),
     allowRetake: z.boolean(),
+    /** What happens when a student leaves the test while taking it (tests/leaving.ts). */
+    leaveRule: z.enum(['off', 'warn', 'strict']),
     showReview: z.boolean(),
     isPublished: z.boolean(),
   })
@@ -95,6 +98,7 @@ export function newTestForm(now: Date = new Date()): TestFormValues {
     passPercent: '',
     allowLate: false,
     allowRetake: false,
+    leaveRule: 'off',
     showReview: true,
     isPublished: false,
   };
@@ -113,6 +117,7 @@ export function testFormToRow(
     pass_percent: values.passPercent.trim() === '' ? null : Number(values.passPercent),
     allow_late: values.allowLate,
     allow_retake: values.allowRetake,
+    leaves_allowed: leavesAllowedFor(values.leaveRule),
     show_review: values.showReview,
     is_published: values.isPublished,
   };
@@ -130,6 +135,7 @@ export function testRowToForm(
     | 'pass_percent'
     | 'allow_late'
     | 'allow_retake'
+    | 'leaves_allowed'
     | 'show_review'
     | 'is_published'
   >,
@@ -144,6 +150,7 @@ export function testRowToForm(
     passPercent: row.pass_percent === null ? '' : String(row.pass_percent),
     allowLate: row.allow_late,
     allowRetake: row.allow_retake,
+    leaveRule: leaveRule(row.leaves_allowed),
     showReview: row.show_review,
     isPublished: row.is_published,
   };
