@@ -37,7 +37,7 @@ Course covers and home banners are kept on Cloudinary, not in Supabase Storage (
 | Domain         | `packages/shared`     | Zod only                                    | Types, form schemas, mappers, YouTube parsing, navigation policy, test status and import, dates, money, CSV. |
 | Routes         | `apps/mobile/src/app` | features                                    | Thin: each route renders one feature screen. Access gate in `_layout.tsx`.                                   |
 | App shell      | `src/app-shell`       | features, lib, ui                           | Providers (query cache, auth, navigation theme), fonts, the three navigation bars, setup screen.             |
-| Features       | `src/features/*`      | lib, ui, shared, other features' `index.ts` | auth, profile, catalog, player, notes, tests, contact, home, site, legal, admin.                             |
+| Features       | `src/features/*`      | lib, ui, shared, other features' `index.ts` | auth, profile, catalog, player, notes, tests, comments, notifications, contact, home, site, legal, admin.    |
 | Infrastructure | `src/lib`             | shared                                      | env, Supabase client, data helpers, query client and persistence, routes, page titles, platform helpers.     |
 | Design system  | `src/ui`              | shared (types and formatters)               | Tokens and components. See [design-system.md](design-system.md).                                             |
 
@@ -56,6 +56,7 @@ Feature dependencies flow one way:
 auth    ◀─ profile ◀─ home
 auth    ◀─ tests, catalog, site, legal, admin   (who is signed in, and whether they are staff)
 tests   ◀─ catalog ◀─ profile, player, notes, home, site, admin
+notifications ◀─ comments ◀─ player, tests, admin   (the bell; doubts under videos and tests)
 contact ◀─ profile, home, site, legal, admin
 site    ◀─ legal        (the public website; only routes and the legal pages use it)
 ```
@@ -73,7 +74,7 @@ features/<name>/
   screens/          composition of components and hooks
 ```
 
-The admin feature has one folder per area (`courses/`, `sections/`, `lessons/`, `tests/`, `people/`, `home-content/`, `library/`, `dashboard/`, `shared/`), each following the same shape.
+The admin feature has one folder per area (`courses/`, `sections/`, `lessons/`, `tests/`, `test-series/`, `comments/`, `people/`, `home-content/`, `library/`, `dashboard/`, `shared/`), each following the same shape.
 
 ## Data flow
 
@@ -81,19 +82,20 @@ The admin feature has one folder per area (`courses/`, `sections/`, `lessons/`, 
 - **Writes**: mutations call `api.ts`; on success they invalidate the query keys of what staff see and what students see (`useRefreshContent`, `useRefreshTests`) so edits show at once.
 - **Ordering**: positions are changed only by database functions that lock the parent row and keep positions gap-free.
 - **Tests**: the clock, the one-attempt rule and marking are in the database; the app shows them. See [tests.md](tests.md).
-- **Offline**: successful `catalog` queries are persisted on the phone for a week (expo-sqlite key-value store); PDFs are cached by react-native-pdf. Admin data, profiles and test results are never persisted.
+- **Comments and the bell**: read and written only through database functions, which add authors' names and check every rule; notifications are rows made by triggers, and the bell asks for the unread count every minute. See [comments.md](comments.md).
+- **Offline**: successful `catalog` queries are persisted on the phone for a week (expo-sqlite key-value store); PDFs are cached by react-native-pdf. Admin data, profiles, test results, comments and notifications are never persisted.
 - **Errors**: one vocabulary of codes (`packages/shared/src/errors.ts`) across database (`mcc:<code>`), edge functions (`{ error: { code } }`) and UI.
 
 ## Access gate
 
 `src/app/_layout.tsx` derives one state from the session, the profile and the staff row (`useAccess`):
 
-| State         | On the phone                                                  | On the website                                                      |
-| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| loading       | splash                                                        | the M mark                                                          |
-| signed-out    | sign-in                                                       | the public pages: home, courses, a course's outline, tests, contact |
-| needs-profile | complete-profile                                              | complete-profile                                                    |
-| ready         | tabs, course, lesson, notes, tests; plus `manage/*` for staff | the same                                                            |
+| State         | On the phone                                                                                   | On the website                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| loading       | splash                                                                                         | the M mark                                                          |
+| signed-out    | sign-in                                                                                        | the public pages: home, courses, a course's outline, tests, contact |
+| needs-profile | complete-profile                                                                               | complete-profile                                                    |
+| ready         | tabs, course, lesson, notes, tests, a comment thread, notifications; plus `manage/*` for staff | the same                                                            |
 
 Privacy policy and account-deletion pages are always reachable (Google Play needs public URLs). The same rules are enforced again by row-level security: what a signed-out visitor can read is exactly what the `anon` policies and the `public_*` functions allow, and a student who has not saved the form with a mobile number gets no lessons and cannot start a test (`private.can_learn`; [data-model.md](data-model.md)). The app's gate asks for the same thing: a completed profile with a number, or a staff row.
 

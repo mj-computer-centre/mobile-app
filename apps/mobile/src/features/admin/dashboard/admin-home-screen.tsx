@@ -1,4 +1,4 @@
-import { moveItem } from '@mcc/shared';
+import { moveItem, type AdminCommentCounts } from '@mcc/shared';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,14 +22,27 @@ import {
   type IconName,
 } from '@/ui';
 
+import { useAdminCommentCounts } from '../comments/hooks';
 import { useSaveCourseOrder } from '../courses/hooks';
 import { useDashboardStats } from '../people/hooks';
 import { AdminSection } from '../shared/admin-section';
 import { ReorderControls } from '../shared/reorder-controls';
 
+/** "3 wait for a reply · 1 reported", or what the page is for when nothing waits. */
+function commentsLine(counts: AdminCommentCounts | undefined): string {
+  const waiting = [
+    counts?.unanswered
+      ? `${counts.unanswered} wait${counts.unanswered === 1 ? 's' : ''} for a reply`
+      : null,
+    counts?.reported ? `${counts.reported} reported` : null,
+  ].filter(Boolean);
+  return waiting.length > 0 ? waiting.join(' · ') : 'Doubts and comments on videos and tests';
+}
+
 export function AdminHomeScreen() {
   const role = useStaffRole();
   const stats = useDashboardStats();
+  const commentCounts = useAdminCommentCounts();
   const courses = useCourses({ includeDrafts: true });
   const saveOrder = useSaveCourseOrder();
   const { isWide } = useLayout();
@@ -102,6 +115,12 @@ export function AdminHomeScreen() {
           title="Test series"
           subtitle="Sets of tests, such as practice tests before an exam"
           onPress={() => router.push(routes.admin.testSeriesList)}
+        />
+        <ManageRow
+          icon="comment-text-multiple-outline"
+          title="Comments"
+          subtitle={commentsLine(commentCounts.data)}
+          onPress={() => router.push(routes.admin.comments)}
         />
         <ManageRow
           icon="bookshelf"

@@ -56,6 +56,21 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | TEST-17 | Leaderboards for every test and series: top 10 with medals, the student's own place, live              | done   |
 | TEST-18 | Upload a Word file (.docx) of questions; Word's own numbering understood                               | done   |
 
+## Comments and notifications (CMT)
+
+| ID     | Story                                                                                                                   | Status  |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| CMT-01 | Comments under videos and closed tests: public or asked privately, replies one level deep, edit and delete your own     | done    |
+| CMT-02 | Access in the database: tables with no grants, read and written through functions; SQL tests                            | done    |
+| CMT-03 | Moderation: report (three reports hide until staff look), staff hide, restore, pin and delete; hide a person's comments | done    |
+| CMT-04 | Comment rules accepted before a first comment; shown on the privacy page; 10 comments an hour                           | done    |
+| CMT-05 | The bell: notifications read and unread, for the people a reply concerns; opening one opens the thread                  | done    |
+| CMT-06 | Admin → Comments: to answer, reported, private, all                                                                     | done    |
+| CMT-07 | Update the Play Console's Data safety form for comments (docs/operations/play-store-listing.md)                         | blocked |
+| CMT-08 | Push notifications to the phone for replies (with LTR-01: Firebase, device tokens, an edge function)                    | todo    |
+| CMT-09 | Pictures in comments; mentioning a person; comments under PDFs                                                          | todo    |
+| CMT-10 | Check comments on a real phone: the keyboard over the reply box, the sheet menus (with TST-02)                          | todo    |
+
 ## Public website (WEB)
 
 | ID     | Story                                                                                          | Status |

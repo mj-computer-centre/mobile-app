@@ -16,11 +16,13 @@ export { TestAttemptScreen } from './tests/test-attempt-screen';
 export { TestEditorScreen } from './tests/test-editor-screen';
 export { TestResultsScreen } from './tests/test-results-screen';
 export { TestsAdminScreen } from './tests/tests-admin-screen';
+export { CommentsAdminScreen } from './comments/comments-admin-screen';
 export { NewTestSeriesScreen } from './test-series/new-test-series-screen';
 export { TestSeriesEditorScreen } from './test-series/test-series-editor-screen';
 
 // Query keys and data shapes, for code that fills the cache (dev-bypass demo data).
 export { adminKeys } from './shared/keys';
+export { adminCommentKeys } from './comments/hooks';
 export type { CourseRecord } from './courses/api';
 export type { SectionDetail, LibrarySection } from './sections/api';
 export type { ContentEntry } from './content/api';

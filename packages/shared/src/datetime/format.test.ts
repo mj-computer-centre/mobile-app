@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   calendarLeaf,
+  formatAgo,
   formatCountdown,
   formatDate,
   formatDateTime,
@@ -100,6 +101,23 @@ describe('durations', () => {
     expect(formatDistance(3 * 3_600_000)).toBe('3 hours');
     expect(formatDistance(2 * 86_400_000)).toBe('2 days');
     expect(formatDistance(-86_400_000)).toBe('1 day');
+  });
+});
+
+describe('formatAgo', () => {
+  const now = morning.getTime();
+  const before = (ms: number) => new Date(now - ms);
+
+  it('says how long ago, in the largest unit that fits', () => {
+    expect(formatAgo(before(20_000), now)).toBe('Just now');
+    expect(formatAgo(before(5 * 60_000), now)).toBe('5 minutes ago');
+    expect(formatAgo(before(3 * 3_600_000), now)).toBe('3 hours ago');
+    expect(formatAgo(before(2 * 86_400_000), now)).toBe('2 days ago');
+  });
+
+  it('gives the date once it is a week old, and "Just now" for a clock that runs behind', () => {
+    expect(formatAgo(new Date(2026, 10, 20, 9, 0), now)).toBe('20 Nov 2026');
+    expect(formatAgo(new Date(now + 30_000), now)).toBe('Just now');
   });
 });
 

@@ -20,6 +20,7 @@ import {
   useTestLookup,
   type TestLookup,
 } from '@/features/catalog';
+import { CommentsSection } from '@/features/comments';
 import { useMyProgress, useRecordProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import {
@@ -224,6 +225,16 @@ function VideoLessonView({
     </View>
   );
 
+  // Doubts and answers about this video. Under the video on a wide screen; on a phone folded
+  // under its heading, so the next videos stay within reach.
+  const comments = (
+    <CommentsSection
+      target={{ type: 'lesson', id: lesson.id }}
+      courseId={courseId}
+      collapsible={!isWide}
+    />
+  );
+
   return (
     <Screen edges={[]} padded={isWide} width="wide">
       <Stack.Screen options={{ title: placeName }} />
@@ -232,6 +243,7 @@ function VideoLessonView({
           <View style={styles.main}>
             <View style={styles.rounded}>{player}</View>
             {details}
+            {comments}
           </View>
           <View style={styles.side}>{playlist}</View>
         </View>
@@ -240,6 +252,7 @@ function VideoLessonView({
           {player}
           <View style={styles.body}>
             {details}
+            {comments}
             {playlist}
           </View>
         </>

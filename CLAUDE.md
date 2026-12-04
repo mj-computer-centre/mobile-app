@@ -4,7 +4,7 @@ Guidance for Claude Code (and any engineer) working in this repository. Read thi
 
 ## What this is
 
-A learning app for **Mishra Ji Computer Centre** (Makhdumpur, Jehanabad, Bihar). Students sign in with Google and follow the centre's courses (ADCA, DCA, Tally…): YouTube videos that play **inside the app**, PDF notes read **inside the app**, and **timed tests**. The owner manages courses → units → videos and PDFs, and tests, from an admin panel, and gives each course a cover picture: uploaded, or drawn by AI. Free now; paid courses are planned (backlog PAY-\*).
+A learning app for **Mishra Ji Computer Centre** (Makhdumpur, Jehanabad, Bihar). Students sign in with Google and follow the centre's courses (ADCA, DCA, Tally…): YouTube videos that play **inside the app**, PDF notes read **inside the app**, and **timed tests**. They ask doubts in **comments** under videos and tests, and a bell tells them of replies. The owner manages courses → units → videos and PDFs, and tests, from an admin panel, and gives each course a cover picture: uploaded, or drawn by AI. Free now; paid courses are planned (backlog PAY-\*).
 
 One Expo codebase is three things:
 
@@ -23,6 +23,7 @@ One Expo codebase is three things:
 | How it is built, module boundaries, who sees what on the website               | [docs/architecture/overview.md](docs/architecture/overview.md)                 |
 | Tables, relationships, access rules                                            | [docs/architecture/data-model.md](docs/architecture/data-model.md)             |
 | How tests behave (window, deadline, late attempts, answers)                    | [docs/architecture/tests.md](docs/architecture/tests.md)                       |
+| How comments and the bell behave (who sees what, reports, who is told)         | [docs/architecture/comments.md](docs/architecture/comments.md)                 |
 | The look: tokens, components, and the rules that keep it                       | [docs/architecture/design-system.md](docs/architecture/design-system.md)       |
 | Why videos can never leave the app                                             | [docs/architecture/video-playback.md](docs/architecture/video-playback.md)     |
 | Why it is built that way                                                       | [docs/adr/](docs/adr/README.md)                                                |
@@ -70,9 +71,9 @@ Inside `apps/mobile/src`:
 ```
 app/         Expo Router routes. One line each where possible: import a screen from a feature.
 app-shell/   Providers, fonts, the three navigation bars (bottom tabs, sidebar, public top bar).
-features/    auth, profile, catalog, player, notes, tests, contact, home, site (the public
-             website), legal, admin (sub-areas inside). Each feature exposes a public index.ts;
-             nothing imports a feature's internals.
+features/    auth, profile, catalog, player, notes, tests, comments, notifications, contact,
+             home, site (the public website), legal, admin (sub-areas inside). Each feature
+             exposes a public index.ts; nothing imports a feature's internals.
 lib/         Infrastructure: env, Supabase client, data helpers, query client, routes, page titles.
 ui/          Design system: theme tokens and components. Knows nothing about features.
 dev/         Demo data for the dev bypass.
@@ -88,11 +89,12 @@ dev/         Demo data for the dev bypass.
 6. **Database types match migrations.** After a migration, regenerate `packages/shared/src/db/generated/database.types.ts` (or update it by hand when you cannot reach the project) in the same change.
 7. **Money is integer paise**; format with `formatInr`.
 8. **No secrets in the app.** Only `EXPO_PUBLIC_*` public values in `apps/mobile` (its `.env.local` included); the service-role key, the YouTube API key, the Cloudinary keys and the Cloudflare token live in Supabase secrets, and on a developer's machine in the git-ignored `supabase/functions/.env`. The Play Console key lives outside the repo, in `~/.config/mjcc/`. Secret names are `UPPER_SNAKE_CASE`, prefixed with the service (`CLOUDINARY_API_SECRET`). Never print a key.
-9. **Personal data stays out of logs and the on-device cache.** Only `catalog` queries are persisted to disk (`lib/query-persister.ts`); profiles, test attempts and scores never are.
+9. **Personal data stays out of logs and the on-device cache.** Only `catalog` queries are persisted to disk (`lib/query-persister.ts`); profiles, test attempts, scores, comments and notifications never are.
 10. **File size.** No code file over **600 lines** (`.ts .tsx .js .jsx .mjs .cjs .css .sql`). See below.
 11. **The dev bypass stays dev-only.** `EXPO_PUBLIC_DEV_AUTH_BYPASS` (`src/lib/dev-bypass.ts`) is read only when `__DEV__`; `supabase()` throws `demo_mode` while it is on; `app.config.ts` fails release builds while it is set; demo data lives only in `src/dev/` and the query cache. Keep all four guards. New screens that need data in demo mode get fixtures in `src/dev/`.
 12. **The privacy policy says what the app does.** A change to what is collected, stored or shown to others changes `features/legal/privacy-screen.tsx` and its date in the same change.
 13. **Pictures go through the functions.** Course covers and banners are stored with `storeImage` (the `upload-image` function) and shown through `fileUrls().mediaUrl`, which asks Cloudinary for the right size. Never upload a picture to Supabase Storage or build a Cloudinary URL by hand. The AI prompt never contains a course's name or description: the model paints any word it is given ([ADR 0012](docs/adr/0012-ai-course-pictures.md)).
+14. **Comments and notifications go through their functions.** Their tables have row-level security and no grants: every read and write is a database function that checks the caller and adds the author's name ([comments.md](docs/architecture/comments.md), [ADR 0015](docs/adr/0015-comments-and-notifications.md)). Names and words leave the database, never an email or a mobile number, and a user id only to staff. A new way to read or write a comment is a function with a check in `supabase/tests/19_comments.test.sql`. Showing comments to anyone new changes the privacy policy (rule 12) and the comment rules stay in `COMMENT_RULES`.
 
 ## File size (600-line rule)
 

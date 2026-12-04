@@ -94,9 +94,21 @@ Data types, all **collected, not shared**, processed for **App functionality** a
 | Personal info → Phone number                                                                                                                                          | Required                                | Developer communications (the centre calls about courses and results)                                |
 | Personal info → Address (village or town)                                                                                                                             | Optional                                |                                                                                                      |
 | App activity → Other user-generated content (test answers)                                                                                                            | Required to take a test                 |                                                                                                      |
+| App activity → Other user-generated content (comments and replies under videos and tests, since 3 Dec 2026)                                                           | Optional (only if the student comments) | Shown to other signed-in students with the student's name, unless asked privately                    |
 | App activity → App interactions (scores and when a test was taken; videos watched and how far, PDFs opened; the days the app was opened and minutes watched each day) | Required (collected as the app is used) | App functionality and Analytics (since 1 Dec 2026: staff see how many students use the app each day) |
 
 Not collected: location, contacts, photos, files, device IDs, financial or health data. Nothing is used for advertising.
+
+### User-generated content (comments)
+
+Since 3 Dec 2026 students write comments under videos and tests, so Google Play's user-generated content policy applies. What it asks for, and where the app has it:
+
+- **Users accept rules before posting**: the comment rules sheet before a first comment (the rules are also on the privacy page).
+- **Reporting content**: three dots on any comment → Report this comment. Three reports hide a comment until staff have looked.
+- **Blocking a person**: three dots → Hide this person's comments; undone from Hidden people.
+- **Moderation**: Admin → Comments (reported comments first); staff hide or delete a comment, and can delete a student's account (Admin → Students).
+
+If the content rating questionnaire asks whether users can interact or exchange content, answer **Yes** (comments, moderated, with reporting and blocking). Update the Data safety form with the row above before the build with comments goes to review (backlog CMT-07).
 
 ## Checklist for the day the review Gmail is ready
 

@@ -28,6 +28,7 @@ export default function ManageLayout() {
       <Stack.Screen name="test-series/index" options={{ title: 'Tests' }} />
       <Stack.Screen name="test-series/new" options={{ title: 'New test series' }} />
       <Stack.Screen name="test-series/[seriesId]" options={{ title: 'Edit test series' }} />
+      <Stack.Screen name="comments" options={{ title: 'Comments' }} />
       <Stack.Screen name="students" options={{ title: 'Students' }} />
       <Stack.Screen name="student/[userId]" options={{ title: 'Student' }} />
       <Stack.Screen name="banners" options={{ title: 'Home banners' }} />

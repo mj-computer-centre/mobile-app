@@ -1,9 +1,13 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 
+import { router } from 'expo-router';
+
 import { useStaffRole } from '@/features/auth';
+import { badgeCount, useUnreadNotificationCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile';
-import { AppText, Avatar, BrandLockup, radius, spacing, useTheme, webStyle } from '@/ui';
+import { routes } from '@/lib/routes';
+import { AppText, Avatar, BrandLockup, Icon, radius, spacing, useTheme, webStyle } from '@/ui';
 
 import { navItems, type NavItem } from './nav-items';
 
@@ -53,6 +57,8 @@ export function SideNav(props: BottomTabBarProps) {
         ))}
       </View>
 
+      <NotificationsLink />
+
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
         <Avatar name={name} size={38} />
         <View style={styles.grow}>
@@ -69,6 +75,37 @@ export function SideNav(props: BottomTabBarProps) {
 }
 
 type ItemState = PressableStateCallbackType & { hovered?: boolean };
+
+/** The bell, as a row of the sidebar: opens the notifications, and carries the unread number. */
+function NotificationsLink() {
+  const { colors } = useTheme();
+  const unread = useUnreadNotificationCount().data ?? 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+      onPress={() => router.push(routes.notifications)}
+      style={(state: ItemState) => [
+        styles.item,
+        webStyle({ transitionProperty: 'background-color', transitionDuration: '160ms' }),
+        { backgroundColor: state.hovered || state.pressed ? colors.surfaceMuted : 'transparent' },
+      ]}>
+      <View style={styles.bell}>
+        <Icon name={unread > 0 ? 'bell' : 'bell-outline'} size={22} color="textMuted" />
+      </View>
+      <AppText variant="label" style={styles.grow}>
+        Notifications
+      </AppText>
+      {unread > 0 ? (
+        <View style={[styles.count, { backgroundColor: colors.accent }]}>
+          <AppText variant="tag" color="onAccent">
+            {badgeCount(unread)}
+          </AppText>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
 
 function SideNavItem({ item }: { item: NavItem }) {
   const { colors, dark } = useTheme();
@@ -117,6 +154,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   marker: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
+  // The same width as a tab's icon pill, so the label lines up with the tabs above.
+  bell: { width: 56, height: 30, alignItems: 'center', justifyContent: 'center' },
+  count: {
+    minWidth: 24,
+    paddingHorizontal: spacing.xs + 2,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+  },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

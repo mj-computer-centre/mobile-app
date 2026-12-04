@@ -6,6 +6,7 @@ import { TabIcon } from '@/app-shell/nav-items';
 import { PublicNav } from '@/app-shell/public-nav';
 import { SideNav } from '@/app-shell/side-nav';
 import { useIsSignedIn, useStaffRole } from '@/features/auth';
+import { NotificationBell } from '@/features/notifications';
 import { BrandLockup, fonts, useLayout, useTheme } from '@/ui';
 
 /**
@@ -36,6 +37,9 @@ export default function TabsLayout() {
         headerTitleAlign: 'left',
         // Wide screens and the public website start each page with its own title.
         headerShown: signedIn && !isWide,
+        // The bell rides in every tab's header on a phone; the sidebar carries it on a wide screen.
+        headerRight: () => <NotificationBell />,
+        headerRightContainerStyle: { paddingRight: 8 },
         tabBarPosition: !signedIn ? 'top' : isWide ? 'left' : 'bottom',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,

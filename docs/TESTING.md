@@ -108,6 +108,22 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Student: finishing the last video of a chapter offers the first video of the next chapter.
 - [ ] A phone with the build from before this change still shows every course, each unit with all its videos and PDFs.
 
+### Comments and the bell
+
+Needs two student phones (or a phone and a browser) and a staff account. See [comments.md](architecture/comments.md).
+
+- [ ] Student A, under a video: **Ask a doubt or comment** shows the comment rules the first time; agree, and the comment posts. It never asks again, also on another phone.
+- [ ] Student B sees A's comment with A's full name, and replies. A's bell shows 1; pressing the notification opens the thread with B's reply picked out, and the bell goes back to 0.
+- [ ] Staff: Admin → Comments shows A's thread under **To answer**. Reply: it carries a "Centre" badge; A and B are both notified, a third student is not.
+- [ ] Student A ticks **Ask the teacher privately**: B does not see it anywhere; staff see it marked Private and reply; only A is notified.
+- [ ] Three students report one comment: it disappears for everyone but its author (who sees it marked hidden) and staff. Staff restore it from the three dots; more reports do not hide it again.
+- [ ] Student B: three dots → **Hide this person's comments** on A's comment: A's comments are gone for B; **Hidden people** under the comments brings them back.
+- [ ] Staff: pin a comment (it moves to the top with a Pinned badge), hide one, delete one with replies.
+- [ ] A test that is open: the page says comments open when it closes. After it closes, students can comment. With late attempts on, a student who has not taken it still cannot.
+- [ ] Write 10 comments quickly as a student: the 11th is refused with a plain message.
+- [ ] On a phone: typing a reply keeps the box above the keyboard; the three-dots sheet opens and closes; the bell is in every tab's header.
+- [ ] Not signed in on the website: no comments anywhere, and `/notifications` asks to sign in.
+
 ### Light and motion
 
 - [ ] On a low-end Android phone: Home scrolls smoothly while the stage's lights drift; the sign-in keyboard types without stutter; answering a question in a test is instant.

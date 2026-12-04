@@ -7,7 +7,6 @@ import { routes } from '@/lib/routes';
 import {
   AppText,
   Button,
-  Divider,
   EmptyState,
   ErrorState,
   ListGroup,
@@ -81,24 +80,22 @@ export function SeriesTab() {
         <View style={styles.list}>
           <ListGroup>
             {list.map((item, index) => (
-              <View key={item.id}>
-                {index > 0 ? <Divider /> : null}
-                <ListRow
-                  title={item.title}
-                  subtitle={describe(item, testsById, now)}
-                  accessibilityHint="Opens the series"
-                  onPress={() => router.push(routes.admin.testSeries(item.id))}
-                  trailing={
-                    <ReorderControls
-                      itemLabel={item.title}
-                      index={index}
-                      count={list.length}
-                      disabled={move.isPending}
-                      onMove={(from, to) => move.mutate({ list, from, to })}
-                    />
-                  }
-                />
-              </View>
+              <ListRow
+                key={item.id}
+                title={item.title}
+                subtitle={describe(item, testsById, now)}
+                accessibilityHint="Opens the series"
+                onPress={() => router.push(routes.admin.testSeries(item.id))}
+                trailing={
+                  <ReorderControls
+                    itemLabel={item.title}
+                    index={index}
+                    count={list.length}
+                    disabled={move.isPending}
+                    onMove={(from, to) => move.mutate({ list, from, to })}
+                  />
+                }
+              />
             ))}
           </ListGroup>
           <AppText variant="caption" color="textMuted">

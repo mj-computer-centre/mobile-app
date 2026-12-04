@@ -182,6 +182,166 @@ export type Database = {
         };
         Relationships: [];
       };
+      comment_blocks: {
+        Row: {
+          blocked_user_id: string;
+          created_at: string;
+          id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_user_id: string;
+          created_at?: string;
+          id?: string;
+          user_id: string;
+        };
+        Update: {
+          blocked_user_id?: string;
+          created_at?: string;
+          id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      comment_reports: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          resolved_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          resolved_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          resolved_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comment_reports_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      comment_rules_accepted: {
+        Row: {
+          accepted_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string;
+          user_id: string;
+        };
+        Update: {
+          accepted_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      comments: {
+        Row: {
+          body: string;
+          course_id: string | null;
+          created_at: string;
+          edited_at: string | null;
+          id: string;
+          is_hidden: boolean;
+          is_pinned: boolean;
+          is_private: boolean;
+          lesson_id: string | null;
+          parent_id: string | null;
+          reviewed_at: string | null;
+          test_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          course_id?: string | null;
+          created_at?: string;
+          edited_at?: string | null;
+          id?: string;
+          is_hidden?: boolean;
+          is_pinned?: boolean;
+          is_private?: boolean;
+          lesson_id?: string | null;
+          parent_id?: string | null;
+          reviewed_at?: string | null;
+          test_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          course_id?: string | null;
+          created_at?: string;
+          edited_at?: string | null;
+          id?: string;
+          is_hidden?: boolean;
+          is_pinned?: boolean;
+          is_private?: boolean;
+          lesson_id?: string | null;
+          parent_id?: string | null;
+          reviewed_at?: string | null;
+          test_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
+          },
+          {
+            foreignKeyName: 'comments_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_parent_id_fkey';
+            columns: ['parent_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'test_usage';
+            referencedColumns: ['test_id'];
+          },
+          {
+            foreignKeyName: 'comments_test_id_fkey';
+            columns: ['test_id'];
+            isOneToOne: false;
+            referencedRelation: 'tests';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       course_items: {
         Row: {
           child_course_id: string | null;
@@ -529,6 +689,42 @@ export type Database = {
             columns: ['notes_lesson_id'];
             isOneToOne: false;
             referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          read_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
             referencedColumns: ['id'];
           },
         ];
@@ -1196,6 +1392,10 @@ export type Database = {
       };
     };
     Functions: {
+      accept_comment_rules: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       add_content: {
         Args: {
           p_item_ids: string[];
@@ -1227,6 +1427,34 @@ export type Database = {
         Args: { p_series_id: string; p_test_ids: string[] };
         Returns: undefined;
       };
+      admin_comment_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          reported: number;
+          unanswered: number;
+        }[];
+      };
+      admin_comment_threads: {
+        Args: { p_filter?: string; p_limit?: number };
+        Returns: {
+          author_is_staff: boolean;
+          author_name: string;
+          body: string;
+          created_at: string;
+          id: string;
+          is_hidden: boolean;
+          is_pinned: boolean;
+          is_private: boolean;
+          last_activity_at: string;
+          open_reports: number;
+          reply_count: number;
+          staff_replied: boolean;
+          target_id: string;
+          target_title: string;
+          target_type: string;
+          user_id: string;
+        }[];
+      };
       admin_dashboard_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1251,6 +1479,50 @@ export type Database = {
       attach_section: {
         Args: { p_course_id: string; p_section_id: string };
         Returns: number;
+      };
+      comment_feed: {
+        Args: { p_limit?: number; p_target_id: string; p_target_type: string };
+        Returns: {
+          author_is_staff: boolean;
+          author_name: string;
+          body: string;
+          comment_total: number;
+          created_at: string;
+          edited_at: string;
+          id: string;
+          is_hidden: boolean;
+          is_mine: boolean;
+          is_pinned: boolean;
+          is_private: boolean;
+          open_reports: number;
+          parent_id: string;
+          reported_by_me: boolean;
+          thread_total: number;
+          user_id: string;
+        }[];
+      };
+      comment_thread: {
+        Args: { p_comment_id: string };
+        Returns: {
+          author_is_staff: boolean;
+          author_name: string;
+          body: string;
+          course_id: string;
+          created_at: string;
+          edited_at: string;
+          id: string;
+          is_hidden: boolean;
+          is_mine: boolean;
+          is_pinned: boolean;
+          is_private: boolean;
+          open_reports: number;
+          parent_id: string;
+          reported_by_me: boolean;
+          target_id: string;
+          target_title: string;
+          target_type: string;
+          user_id: string;
+        }[];
       };
       course_tree: {
         Args: { p_course_id: string };
@@ -1289,6 +1561,10 @@ export type Database = {
         };
         Returns: string;
       };
+      delete_comment: {
+        Args: { p_comment_id: string };
+        Returns: undefined;
+      };
       delete_test_question: {
         Args: { p_question_id: string };
         Returns: undefined;
@@ -1301,9 +1577,56 @@ export type Database = {
         Args: { p_course_id: string; p_section_id: string };
         Returns: undefined;
       };
+      edit_comment: {
+        Args: { p_body: string; p_comment_id: string };
+        Returns: undefined;
+      };
+      hide_comment_author: {
+        Args: { p_comment_id: string };
+        Returns: undefined;
+      };
       import_test_questions: {
         Args: { p_questions: Json; p_test_id: string };
         Returns: number;
+      };
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      mark_notification_read: {
+        Args: { p_notification_id: string };
+        Returns: undefined;
+      };
+      mark_thread_notifications_read: {
+        Args: { p_thread_id: string };
+        Returns: undefined;
+      };
+      my_hidden_comment_authors: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          hidden_at: string;
+          id: string;
+        }[];
+      };
+      my_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          actor_is_staff: boolean;
+          actor_name: string;
+          comment_id: string;
+          created_at: string;
+          id: string;
+          is_private: boolean;
+          is_reply_to_me: boolean;
+          kind: string;
+          read_at: string;
+          snippet: string;
+          target_id: string;
+          target_title: string;
+          target_type: string;
+          thread_id: string;
+        }[];
       };
       my_tests: {
         Args: Record<PropertyKey, never>;
@@ -1333,6 +1656,20 @@ export type Database = {
           title: string;
           total_marks: number;
         }[];
+      };
+      my_unread_notification_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      post_comment: {
+        Args: {
+          p_body: string;
+          p_course_id?: string;
+          p_is_private?: boolean;
+          p_target_id: string;
+          p_target_type: string;
+        };
+        Returns: string;
       };
       public_course_outline: {
         Args: { p_course_id: string };
@@ -1441,6 +1778,14 @@ export type Database = {
         Args: { p_series_ids: string[] };
         Returns: undefined;
       };
+      reply_to_comment: {
+        Args: { p_body: string; p_comment_id: string };
+        Returns: string;
+      };
+      report_comment: {
+        Args: { p_comment_id: string };
+        Returns: undefined;
+      };
       retake_test: {
         Args: { p_test_id: string };
         Returns: {
@@ -1490,6 +1835,14 @@ export type Database = {
           time_taken_seconds: number;
           total_marks: number;
         }[];
+      };
+      set_comment_hidden: {
+        Args: { p_comment_id: string; p_hidden: boolean };
+        Returns: undefined;
+      };
+      set_comment_pinned: {
+        Args: { p_comment_id: string; p_pinned: boolean };
+        Returns: undefined;
       };
       start_test: {
         Args: { p_test_id: string };
@@ -1613,6 +1966,10 @@ export type Database = {
           time_taken_seconds: number;
           user_id: string;
         }[];
+      };
+      unhide_comment_author: {
+        Args: { p_block_id: string };
+        Returns: undefined;
       };
       use_ai_image_allowance: {
         Args: Record<PropertyKey, never>;

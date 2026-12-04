@@ -35,6 +35,12 @@ export const ERROR_CODES = [
   'too_many_questions',
   'word_file_old_format',
   'word_file_unreadable',
+  'comment_not_found',
+  'comments_closed',
+  'comment_rules_required',
+  'comment_rate_limited',
+  'invalid_comment',
+  'comment_action_not_allowed',
   'series_not_found',
   'too_many_tests_in_series',
   'ai_images_not_set_up',
@@ -94,6 +100,14 @@ const MESSAGES: Record<ErrorCode, string> = {
     'This is an old Word file (.doc). Open it in Word, choose Save As → Word Document (.docx), and upload that.',
   word_file_unreadable:
     'This file could not be read as a Word document. Choose a .docx file, or copy the questions and paste them instead.',
+  comment_not_found: 'This comment is no longer here.',
+  comments_closed:
+    'Comments are not open here. On a test they open after it closes; a hidden comment takes no replies.',
+  comment_rules_required: 'Please read and accept the comment rules first.',
+  comment_rate_limited:
+    'You have written 10 comments in the last hour. Wait a little, then try again.',
+  invalid_comment: 'Write your comment in up to 1,000 characters.',
+  comment_action_not_allowed: 'That cannot be done to this comment.',
   series_not_found: 'This test series no longer exists.',
   too_many_tests_in_series: 'A test series can hold up to 200 tests.',
   ai_images_not_set_up:

@@ -14,6 +14,7 @@ export const routes = {
   profile: '/profile' as Href,
   signIn: '/sign-in' as Href,
   completeProfile: '/complete-profile' as Href,
+  notifications: '/notifications' as Href,
   privacy: '/privacy' as Href,
   deleteAccountInfo: '/delete-account' as Href,
   course: (courseId: string) => ({ pathname: '/course/[courseId]', params: { courseId } }) as Href,
@@ -38,6 +39,15 @@ export const routes = {
   /** A test series: its tests in order, and how far the student has got. */
   testSeries: (seriesId: string) =>
     ({ pathname: '/test-series/[seriesId]', params: { seriesId } }) as Href,
+  /**
+   * One comment thread by itself: what a notification opens. `commentId` is any comment of the
+   * thread; `focus` is the one to pick out (the reply the notification was about).
+   */
+  commentThread: (commentId: string, focus?: string) =>
+    ({
+      pathname: '/comment/[commentId]',
+      params: { commentId, ...(focus && focus !== commentId ? { focus } : {}) },
+    }) as Href,
   admin: {
     home: '/admin' as Href,
     newCourse: '/manage/course/new' as Href,
@@ -69,6 +79,7 @@ export const routes = {
     newTestSeries: '/manage/test-series/new' as Href,
     testSeries: (seriesId: string) =>
       ({ pathname: '/manage/test-series/[seriesId]', params: { seriesId } }) as Href,
+    comments: '/manage/comments' as Href,
     students: '/manage/students' as Href,
     /** One student's progress: courses, recent lessons and tests. */
     student: (userId: string) =>

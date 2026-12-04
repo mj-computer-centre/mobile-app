@@ -42,6 +42,10 @@ function rootUp(name: string, params: Params): UpTarget | null {
         : { href: routes.tests, label: 'Back to Tests' };
     case 'test-series/[seriesId]':
       return { href: routes.testSeriesTab, label: 'Back to Tests' };
+    case 'comment/[commentId]':
+      return { href: routes.notifications, label: 'Back to Notifications' };
+    case 'notifications':
+      return { href: routes.home, label: 'Back to Home' };
     case 'privacy':
     case 'delete-account':
     case '+not-found':

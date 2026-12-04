@@ -203,6 +203,20 @@ What we still need from you is unchanged (section 8), plus: read the new privacy
 
 **Easier to use.** Every search box has a magnifying glass, a hint of what to type and a clear button. A page opened from a link or refreshed in the browser now has an arrow back to the page above it.
 
+## 14. Update, 3 December 2026
+
+**Comments and doubts.** Under every video, and under a test once it has closed, students can now write a comment or ask a doubt, and reply to each other. Your replies, and your staff's, carry a "Centre" badge so the teacher's answer stands out.
+
+- A student can tick **Ask the teacher privately**: then only that student and your staff see the doubt and its replies.
+- Comments show at once. Any student can **report** a comment; when three students report one, it is hidden until you or your staff have looked. A student can also hide everything one person writes.
+- You and your staff can reply, **pin** a useful comment to the top, hide or restore a comment, and delete one. All of this is in **Admin → Comments**, which lists first what is waiting for a reply.
+- Before their first comment, each student agrees to a short list of rules (be respectful, no advertisements, no phone numbers, no test answers). Google Play asks this of every app where people write.
+- Comments are text only, up to 1,000 characters, and a student can write at most 10 in an hour.
+
+**The bell.** A bell at the top of the app, and in the side menu on the website, shows how many notifications are unread. A student is told when someone replies to their comment; your staff are told when a student comments, asks a private doubt, or reports a comment. Pressing a notification opens that comment. A reply only tells the people in that discussion, never everyone. For now the bell updates while the app is open; notifications that arrive when the app is closed are a later step.
+
+**For the Play Store.** Because students can now write comments, the "Data safety" answers in Play Console need one more line before the next app update is sent for review. The words to use are in the Play Store listing notes.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |

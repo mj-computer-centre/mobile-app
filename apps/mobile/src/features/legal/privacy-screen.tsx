@@ -1,4 +1,4 @@
-import { formatIndianMobile } from '@mcc/shared';
+import { COMMENT_RULES, COMMENT_RULES_NOTE, formatIndianMobile } from '@mcc/shared';
 import { Link, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '2 December 2026';
+const LAST_UPDATED = '3 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -25,6 +25,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'From the tests you take: the answers you chose, your score, when you started and finished, and whether you took the test late.',
       'From the lessons you open: which videos you watched and how far into each you got, how many minutes of video you watched each day, which PDF notes you opened, and when.',
       'From using the app and the website: the days you opened them, and how many times on each day.',
+      'From the comments you write: your doubts, comments and replies under videos and tests, which comments you reported, and the people whose comments you chose to hide.',
     ],
     closing:
       'That is all. The app does not use your location, contacts, camera or microphone, and it shows no advertisements of its own. Only the centre’s staff choose pictures from their own phones, to add course covers and banners.',
@@ -36,6 +37,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'So the centre can contact you about courses, admissions and your results.',
       'To show you your own scores, and to show the centre’s teachers how their students did.',
       'To start each video where you left it, mark what you have finished, and show the centre’s teachers how far each student has got.',
+      'So you can ask a doubt and be answered by the centre’s teachers and other students, and be told inside the app when someone replies.',
     ],
     closing: 'We do not sell your information, and we do not share it with advertisers.',
   },
@@ -45,7 +47,14 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'You see your own details and your own results.',
       'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched.',
       'Other signed-in students see the leaderboard of each test and test series: the top 10 students’ full names, their best scores and how long they took, and each student’s own place. If you take a test in time, your name and best score can appear there. Nobody else sees your email address, mobile number, village or town, or your answers.',
+      'Other signed-in students also see the comments and replies you write under a video or a test, with your full name. A doubt you ask the teacher privately is seen only by you and the centre’s staff. The centre’s staff see every comment, who wrote it and which were reported, and can hide or delete one. Nobody is told that you reported a comment or hid a person’s comments, except the centre’s staff, who see the reports.',
     ],
+  },
+  {
+    heading: 'Comment rules',
+    intro: 'Everyone accepts these rules before their first comment:',
+    points: [...COMMENT_RULES],
+    closing: COMMENT_RULES_NOTE,
   },
   {
     heading: 'Who helps us run the app',
@@ -70,7 +79,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
   {
     heading: 'How long we keep it',
     intro:
-      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results, your record of watched videos and opened notes, and the record of the days you used the app are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
+      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results, your comments and the replies under them, your record of watched videos and opened notes, and the record of the days you used the app are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
   },
   {
     heading: 'Children',

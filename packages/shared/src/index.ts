@@ -28,6 +28,9 @@ export * from './tests/docx-text';
 export * from './tests/series';
 export * from './tests/leaderboard';
 
+export * from './comments/comments';
+export * from './comments/notifications';
+
 export * from './site/outline';
 
 export * from './ai/course-image-contract';
@@ -48,3 +51,4 @@ export * from './schemas/centre';
 export * from './schemas/staff';
 export * from './schemas/test';
 export * from './schemas/test-series';
+export * from './schemas/comment';

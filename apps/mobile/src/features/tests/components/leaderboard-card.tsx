@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import {
   AppText,
   Badge,
-  Divider,
   ErrorState,
   ListGroup,
   PlaceMedal,
@@ -77,10 +76,12 @@ export function LeaderboardCard({
           </View>
           <ListGroup>
             {board.top.map((entry, index) => (
-              <View key={`${entry.place}-${index}`}>
-                {index > 0 ? <Divider /> : null}
-                <LeaderboardRow entry={entry} board={board} testCount={testCount} />
-              </View>
+              <LeaderboardRow
+                key={`${entry.place}-${index}`}
+                entry={entry}
+                board={board}
+                testCount={testCount}
+              />
             ))}
             {board.me ? (
               <>

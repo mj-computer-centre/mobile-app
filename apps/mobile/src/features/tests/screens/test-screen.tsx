@@ -1,9 +1,17 @@
-import { formatMinutes, formatTime, formatWindow, phaseLine, testPhase } from '@mcc/shared';
+import {
+  formatDateTime,
+  formatMinutes,
+  formatTime,
+  formatWindow,
+  phaseLine,
+  testPhase,
+} from '@mcc/shared';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { StaffActions } from '@/features/auth';
+import { CommentsSection } from '@/features/comments';
 import { confirmAction } from '@/lib/platform/confirm';
 import { routes } from '@/lib/routes';
 import {
@@ -104,6 +112,15 @@ export function TestScreen({ testId }: { testId: string }) {
     if (ok) start.mutate(test.id, { onSuccess: () => router.push(routes.takeTest(test.id)) });
   };
 
+  // Comments open when the test closes, so nobody reads answers before taking it; and while
+  // it can still be taken late, only to a student who has finished it. The database decides
+  // (private.can_comment_on); this is the sentence that says why.
+  const commentsLock = !closed
+    ? `Comments open when this test closes, on ${formatDateTime(test.endsAt)}.`
+    : test.allowLate && phase !== 'finished'
+      ? 'Comments open to you once you have taken this test.'
+      : null;
+
   const again = async () => {
     const available = minutesIfStartedNow(test, now);
     const best = test.bestScore ?? test.score;
@@ -191,6 +208,10 @@ export function TestScreen({ testId }: { testId: string }) {
 
       {phase === 'upcoming' || phase === 'open' || phase === 'late_open' ? (
         <TestRules test={test} late={phase === 'late_open'} />
+      ) : null}
+
+      {phase !== 'upcoming' ? (
+        <CommentsSection target={{ type: 'test', id: test.id }} lockedMessage={commentsLock} />
       ) : null}
 
       <StaffActions note="This is the page students see. Students do not see this box.">

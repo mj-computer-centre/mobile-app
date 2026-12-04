@@ -13,6 +13,7 @@ import { testsKeys, type MyTestsResult, type TestPaper } from '@/features/tests'
 import { DEV_USER_ID, type DevBypassRole } from '@/lib/dev-bypass';
 
 import { seedAdminContentCache } from './demo-admin-content';
+import { seedDemoComments } from './demo-comments';
 import { demoCourses, demoId, demoLessons, outlineOf, toDetail, toSummary } from './demo-content';
 import {
   demoStudentsWithProgress,
@@ -171,6 +172,8 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
     );
   }
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
+  // Comments under a video and a closed test, and the bell.
+  seedDemoComments(set, role, now);
 
   if (role === 'student') return;
   const demo = demoStudentsWithProgress(now);

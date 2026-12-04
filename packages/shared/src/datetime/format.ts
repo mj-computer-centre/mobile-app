@@ -149,6 +149,18 @@ export function formatDistance(milliseconds: number): string {
 }
 
 /**
+ * How long ago something happened, for comments and notifications: "Just now", "5 minutes ago",
+ * "3 hours ago", "2 days ago", and after a week the date ("30 Nov 2026"). `now` is passed in so
+ * a screen reads the clock once, not while rendering.
+ */
+export function formatAgo(value: DateInput, now: number): string {
+  const elapsed = now - toDate(value).getTime();
+  if (elapsed < 60_000) return 'Just now';
+  if (elapsed < 7 * 24 * 60 * 60_000) return `${formatDistance(elapsed)} ago`;
+  return formatDate(value);
+}
+
+/**
  * The weeks of a month for a calendar that starts on Sunday. Days outside the month are null,
  * so every row has seven cells.
  */
