@@ -53,7 +53,8 @@ export function QuestionsEditor({
     <View>
       {questions.length === 0 ? (
         <AppText color="textMuted" style={styles.padded}>
-          No questions yet. Add them one at a time, or paste a whole paper at once.
+          No questions yet. Add them one at a time, or upload a Word file or paste a whole paper at
+          once.
         </AppText>
       ) : (
         questions.map((question, index) => (
@@ -86,7 +87,7 @@ export function QuestionsEditor({
       <View style={[styles.padded, styles.actions]}>
         <Button label="Add a question" icon="plus" onPress={() => setEditing('new')} />
         <Button
-          label="Paste many questions"
+          label="Upload or paste many questions"
           icon="clipboard-text-outline"
           variant="secondary"
           onPress={() => setImporting(true)}

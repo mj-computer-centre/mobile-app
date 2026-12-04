@@ -33,6 +33,8 @@ export const ERROR_CODES = [
   'invalid_question',
   'question_not_found',
   'too_many_questions',
+  'word_file_old_format',
+  'word_file_unreadable',
   'series_not_found',
   'too_many_tests_in_series',
   'ai_images_not_set_up',
@@ -88,6 +90,10 @@ const MESSAGES: Record<ErrorCode, string> = {
     'Check the question: it needs text, two to six options, and one of them marked correct.',
   question_not_found: 'This question no longer exists.',
   too_many_questions: 'A test can have up to 200 questions.',
+  word_file_old_format:
+    'This is an old Word file (.doc). Open it in Word, choose Save As → Word Document (.docx), and upload that.',
+  word_file_unreadable:
+    'This file could not be read as a Word document. Choose a .docx file, or copy the questions and paste them instead.',
   series_not_found: 'This test series no longer exists.',
   too_many_tests_in_series: 'A test series can hold up to 200 tests.',
   ai_images_not_set_up:

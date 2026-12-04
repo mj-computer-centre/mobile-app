@@ -54,6 +54,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | TEST-15 | Series results: one rank across all the tests of a series, and a download for Excel                    | todo   |
 | TEST-16 | Retakes: a switch per test; any number of attempts while open; the best one counts                     | done   |
 | TEST-17 | Leaderboards for every test and series: top 10 with medals, the student's own place, live              | done   |
+| TEST-18 | Upload a Word file (.docx) of questions; Word's own numbering understood                               | done   |
 
 ## Public website (WEB)
 

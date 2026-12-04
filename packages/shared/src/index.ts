@@ -24,6 +24,7 @@ export * from './tests/types';
 export * from './tests/status';
 export * from './tests/mappers';
 export * from './tests/import-questions';
+export * from './tests/docx-text';
 export * from './tests/series';
 export * from './tests/leaderboard';
 

@@ -1,4 +1,5 @@
 import {
+  docxToText,
   IMPORT_EXAMPLE,
   parseQuestionsText,
   questionFormSchema,
@@ -8,6 +9,7 @@ import {
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { pickWordFile, readPickedBytes } from '@/lib/platform/picked-file';
 import { AppText, Button, Notice, radius, Sheet, spacing, TextField, useTheme } from '@/ui';
 
 import { useQuestionActions } from '../hooks';
@@ -33,8 +35,8 @@ function tooLongProblems(questions: ImportedQuestion[]): string[] {
 }
 
 /**
- * Add a whole paper at once: paste questions typed the way teachers already write them, see
- * straight away what was understood, and add them all in one go.
+ * Add a whole paper at once: upload a Word file or paste questions typed the way teachers
+ * already write them, see straight away what was understood, and add them all in one go.
  */
 export function ImportQuestionsSheet({
   testId,
@@ -54,6 +56,9 @@ function ImportForm({ testId, onClose }: { testId: string; onClose: () => void }
   const { colors } = useTheme();
   const { importMany } = useQuestionActions(testId);
   const [text, setText] = useState('');
+  const [reading, setReading] = useState(false);
+  // What happened to the last Word file: its name once read, or why it could not be.
+  const [upload, setUpload] = useState<{ name: string } | { error: string } | null>(null);
   const { questions, problems: formatProblems } = parseQuestionsText(text);
   const problems = [
     ...formatProblems.map((problem) => `Question ${problem.question}: ${problem.message}`),
@@ -62,16 +67,49 @@ function ImportForm({ testId, onClose }: { testId: string; onClose: () => void }
   const ready = questions.length;
   const canAdd = ready > 0 && problems.length === 0;
 
+  const uploadWordFile = async () => {
+    const file = await pickWordFile();
+    if (!file) return;
+    setReading(true);
+    try {
+      // The file's text goes into the box, where it is checked like pasted text and can be
+      // corrected before anything is added.
+      setText(docxToText(await readPickedBytes(file)));
+      setUpload({ name: file.name });
+    } catch (error) {
+      setUpload({ error: toAppError(error).message });
+    } finally {
+      setReading(false);
+    }
+  };
+
   return (
-    <Sheet visible tall onClose={onClose} title="Paste many questions" closeLabel="Cancel">
+    <Sheet visible tall onClose={onClose} title="Add many questions" closeLabel="Cancel">
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         <AppText color="textMuted">
-          Type or paste your questions like the example. Put a star after the right option, or write
-          “Answer: B” under the options.
+          Upload a Word file, or type or paste your questions, written like the example. Put a star
+          after the right option, or write “Answer: B” under the options. “Explanation:” and
+          “Marks:” lines are optional.
         </AppText>
+        <View style={styles.upload}>
+          <Button
+            label="Upload a Word file (.docx)"
+            icon="file-word-outline"
+            variant="secondary"
+            loading={reading}
+            onPress={() => void uploadWordFile()}
+          />
+          {upload && 'name' in upload ? (
+            <AppText variant="caption" color="textMuted">
+              Read “{upload.name}”. Check the questions below, then add them.
+            </AppText>
+          ) : upload ? (
+            <Notice tone="danger">{upload.error}</Notice>
+          ) : null}
+        </View>
         <View
           style={[styles.example, { backgroundColor: colors.surfaceMuted }]}
           accessible
@@ -138,4 +176,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingBottom: spacing.xl },
   example: { borderRadius: radius.md, padding: spacing.md },
   problems: { gap: spacing.sm },
+  upload: { gap: spacing.sm },
 });

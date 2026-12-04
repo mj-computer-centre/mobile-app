@@ -46,6 +46,30 @@ export async function pickPdf(): Promise<PickedFile | null> {
   };
 }
 
+/**
+ * Pick a Word file. Old .doc files can be chosen too, so the reader can say how to save them as
+ * .docx rather than the picker hiding them.
+ */
+export async function pickWordFile(): Promise<PickedFile | null> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: [
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
+    ],
+    copyToCacheDirectory: true,
+    multiple: false,
+  });
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return null;
+  return {
+    uri: asset.uri,
+    name: asset.name,
+    sizeBytes: asset.size ?? null,
+    mimeType: asset.mimeType ?? 'application/octet-stream',
+    ...(asset.file ? { webFile: asset.file } : {}),
+  };
+}
+
 /** Pick a picture, cropped to 16:9 for course covers and banners. */
 export async function pickImage(): Promise<PickedFile | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
@@ -63,6 +87,12 @@ export async function pickImage(): Promise<PickedFile | null> {
     mimeType: asset.mimeType ?? 'image/jpeg',
     ...(asset.file ? { webFile: asset.file } : {}),
   };
+}
+
+/** The file's contents as bytes, for reading it in the app (a Word file's questions). */
+export async function readPickedBytes(file: PickedFile): Promise<Uint8Array> {
+  const contents = await readPickedFile(file);
+  return new Uint8Array(contents instanceof ArrayBuffer ? contents : await contents.arrayBuffer());
 }
 
 /** The file's contents, ready to upload. */

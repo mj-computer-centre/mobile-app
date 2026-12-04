@@ -199,6 +199,8 @@ What we still need from you is unchanged (section 8), plus: read the new privacy
 
 **Leaderboards.** Every test and every test series now shows a leaderboard to signed-in students: the top 10 by full name, with gold, silver and bronze medals for the first three, and each student's own place if they are lower. It updates as students finish ("So far") and becomes final when the test closes. Each student's best attempt counts; late attempts and staff are left out. The privacy policy now says that other students see these names and scores.
 
+**Questions from a Word file.** In a test's Questions, "Upload or paste many questions" now also takes a Word file (.docx) written the same way as pasted questions; Word's own automatic numbering works too. The questions appear in the box to check, then one press adds them all.
+
 **Easier to use.** Every search box has a magnifying glass, a hint of what to type and a clear button. A page opened from a link or refreshed in the browser now has an arrow back to the page above it.
 
 ## Appendix: technical details (for the developer)

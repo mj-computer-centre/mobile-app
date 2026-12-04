@@ -56,7 +56,7 @@ Every test and every test series has a leaderboard on its page, for signed-in st
 
 ## Adding questions quickly
 
-Admin → Tests → a test → "Paste many questions" accepts plain text in the form teachers already type:
+Admin → Tests → a test → "Upload or paste many questions" takes a Word file (.docx) or plain text, in the form teachers already type:
 
 ```
 1. Full form of CPU?
@@ -72,6 +72,8 @@ Marks: 2
 ```
 
 The correct option is marked with `*` (or a tick) or named on an `Answer:` line. `Marks:` and `Explanation:` lines are optional. Hindi option letters (क ख ग घ) and `उत्तर:` work too. The parser is `parseQuestionsText` (`packages/shared/src/tests/import-questions.ts`), with its cases in the test file beside it; the import is all or nothing.
+
+A Word file is read in the app, not on a server (`docxToText`, `packages/shared/src/tests/docx-text.ts`, with the zip library `fflate`): its paragraphs become lines in the same box, where they are checked like pasted text and can be corrected before anything is added. Numbers and letters made by Word's numbering button are put back from the file's list settings (decimal, letters, roman, Hindi letters), and numbers saved as typed text and a tab ("1⇥…", which Pages and Google Docs write) become "1." and "A)". An old .doc file, or a file that is not Word, gets a message saying what to do.
 
 ## Not built
 
