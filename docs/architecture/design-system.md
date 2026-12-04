@@ -70,7 +70,7 @@ Each weight is its own family (`fonts.display`, `fonts.heading`, `fonts.label`),
 | Rows that belong together               | `ListGroup` + `ListRow`, `Divider`                                                                                                          |
 | One self-contained thing                | `Card` (sparingly)                                                                                                                          |
 | A heading over a block                  | `SectionHeader` (`large` on public pages)                                                                                                   |
-| Two to four views of one list           | `SegmentedControl`                                                                                                                          |
+| Two to five views of one list           | `SegmentedControl`; a segment can carry a count (`detail`), which goes under the label on a phone (`stacked`)                               |
 | The halves of one page (Tests / Series) | `PageTabs`: icon, label and count; bigger than `SegmentedControl`, so the two never look alike on one screen                                |
 | A search over a list                    | `SearchField`: magnifying glass, a placeholder saying what can be searched, a clear button; no label above                                  |
 | A place in a ranking                    | `PlaceMedal`: gold, silver and bronze medals (`medalGold`, `medalSilver`, `medalBronze` and their `…Soft` discs) for 1 to 3, a number after |

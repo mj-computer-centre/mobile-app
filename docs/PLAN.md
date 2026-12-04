@@ -236,6 +236,8 @@ Things to know:
 - If a test is submitted by mistake (a phone call, a dead battery), open the student from the results and press **Let this student take the test again**.
 - **Warn once** is the safer choice for most tests: one accident costs a warning, not the test.
 
+**Following the testers.** Admin → Students has one more tab, **Daily**: the students who have been seen every day since 1 December, on the app or the website. Each row shows the Google account the student signs in with and a square for each day, so you can match them with the testers in Play Console. A student who has not opened the app yet today stays on the list until midnight; the line above the list says how many have been seen today. The list you download has two more columns: the days each student was seen since 1 December, and whether they missed none.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |

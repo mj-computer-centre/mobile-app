@@ -1,11 +1,12 @@
 // Demo progress for the dev bypass: the demo student has watched the first video of the first
 // course and stopped half-way through the second, and staff see three demo students' reports.
 import {
+  activityFromDay,
   addDays,
   contentProgress,
   daysBetween,
+  daysSince,
   indiaDay,
-  lastDays,
   lessonsInOrder,
   type CourseDetail,
   type CourseProgress,
@@ -93,7 +94,9 @@ const DEMO_NAMES = [
 const DEMO_TOWNS = ['Makhdumpur', 'Paibigha', 'Kespa', 'Jehanabad', 'Tekari'] as const;
 
 /** Days ago each demo student signed up: 12 of them a week ago, so the closed test is running. */
-const joinedDaysAgo = (n: number) => (n <= 12 ? 5 + (n % 3) : 1);
+/** Three demo students have been there, and seen, every day for weeks: the "Daily" tab's list. */
+const isDaily = (n: number) => n === 1 || n === 2 || n === 5;
+const joinedDaysAgo = (n: number) => (isDaily(n) ? 70 : n <= 12 ? 5 + (n % 3) : 1);
 
 /**
  * A demo student's day `daysAgo` days back, or null when they were not seen. Fixed patterns,
@@ -102,7 +105,10 @@ const joinedDaysAgo = (n: number) => (n <= 12 ? 5 + (n % 3) : 1);
 function demoDay(n: number, daysAgo: number, today: string): DailyActivity | null {
   if (daysAgo > joinedDaysAgo(n)) return null;
   if ((n === 4 || n === 9) && daysAgo < 4) return null; // gone quiet
-  const seen = (n * 31 + daysAgo * 17) % 10 < (n % 3 === 0 ? 4 : 8);
+  // One of the daily three has not opened the app yet today.
+  const seen = isDaily(n)
+    ? !(n === 5 && daysAgo === 0)
+    : (n * 31 + daysAgo * 17) % 10 < (n % 3 === 0 ? 4 : 8);
   if (!seen) return null;
   const studied = (n * 13 + daysAgo * 7) % 10 < 7;
   return {
@@ -121,7 +127,7 @@ function demoDay(n: number, daysAgo: number, today: string): DailyActivity | nul
 const demoStudentId = (n: number) =>
   `00000000-0000-4000-8000-0000000009${String(n).padStart(2, '0')}`;
 
-/** Fourteen demo students for the admin Students page, and each one's 30 days. */
+/** Fourteen demo students for the admin Students page, and each one's days, as far back as the page asks. */
 export function demoStudentsWithProgress(now: number): {
   students: Student[];
   days: DailyActivity[];
@@ -130,7 +136,7 @@ export function demoStudentsWithProgress(now: number): {
   const days: DailyActivity[] = [];
   const students = DEMO_NAMES.map((name, index): Student => {
     const n = index + 1;
-    const mine = lastDays(today, 30).flatMap((day) => {
+    const mine = daysSince(activityFromDay(today, 30), today).flatMap((day) => {
       const found = demoDay(n, daysBetween(day, today), today);
       return found ? [found] : [];
     });
@@ -162,8 +168,9 @@ export function seedDemoStudentPages(
   course: CourseDetail | undefined,
   now: number,
 ) {
+  // The list asks further back than one student's page does (see useDailyActivity, useStudent).
+  set(adminKeys.activity(activityFromDay(indiaDay(now), 30)), days);
   const fromDay = addDays(indiaDay(now), -29);
-  set(adminKeys.activity(fromDay), days);
   const videos = course
     ? lessonsInOrder(course.contents).flatMap(({ item }) => (item.kind === 'video' ? [item] : []))
     : [];
@@ -171,7 +178,7 @@ export function seedDemoStudentPages(
     if (!student.id) continue;
     const key = adminKeys.student(student.id);
     const watched = student.videos_watched ?? 0;
-    const mine = days.filter((day) => day.userId === student.id);
+    const mine = days.filter((day) => day.userId === student.id && day.day >= fromDay);
     set([...key, 'summary'], student);
     set(
       [...key, 'courses'],

@@ -1,6 +1,8 @@
 import {
   activeDayCount,
+  formatDay,
   secondsWatchedIn,
+  seenEveryDay,
   toCsv,
   type DailyActivity,
   type StaffRole,
@@ -45,6 +47,8 @@ export interface StudentsExport {
   activity: ReadonlyMap<string, ReadonlyMap<string, DailyActivity>>;
   /** The last 14 days, for the day columns. */
   days: readonly string[];
+  /** The days the "Daily" tab goes by, from the day it counts from up to today. */
+  since: readonly string[];
 }
 
 /** Downloads (web) or shares (phone) the students list as a CSV that opens in Excel. */
@@ -52,7 +56,9 @@ export async function exportStudentsCsv({
   students,
   activity,
   days,
+  since,
 }: StudentsExport): Promise<void> {
+  const from = since[0] ? formatDay(since[0]) : 'the start';
   const daysOf = (s: Student) => (s.id ? activity.get(s.id) : undefined);
   const csv = toCsv(students, [
     { header: 'Name', value: (s) => s.full_name },
@@ -73,6 +79,15 @@ export async function exportStudentsCsv({
     {
       header: `Minutes watched (last ${days.length} days)`,
       value: (s) => String(Math.floor(secondsWatchedIn(daysOf(s), days) / 60)),
+    },
+    // For following Google Play's testers: who has not missed a day.
+    {
+      header: `Days seen since ${from} (of ${since.length})`,
+      value: (s) => String(activeDayCount(daysOf(s), since)),
+    },
+    {
+      header: `Seen every day since ${from}`,
+      value: (s) => (seenEveryDay(daysOf(s), since) ? 'Yes' : 'No'),
     },
   ]);
   const stamp = new Date().toISOString().slice(0, 10);

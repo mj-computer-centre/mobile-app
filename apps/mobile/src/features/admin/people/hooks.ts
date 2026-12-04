@@ -1,4 +1,4 @@
-import { addDays, indiaDay, type StaffRole } from '@mcc/shared';
+import { activityFromDay, addDays, indiaDay, type StaffRole } from '@mcc/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -34,9 +34,12 @@ export function useIndiaToday(): string {
   return today;
 }
 
-/** Every student's days over the last ACTIVITY_DAYS days. */
+/**
+ * Every student's days over the last ACTIVITY_DAYS days, and further back to the day the
+ * "Daily" tab counts from when that is earlier.
+ */
 export function useDailyActivity(today: string) {
-  const fromDay = addDays(today, -(ACTIVITY_DAYS - 1));
+  const fromDay = activityFromDay(today, ACTIVITY_DAYS);
   return useQuery({
     queryKey: adminKeys.activity(fromDay),
     queryFn: () => fetchDailyActivity(fromDay),

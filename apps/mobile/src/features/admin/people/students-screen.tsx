@@ -3,11 +3,14 @@ import {
   activityLevel,
   closedTestProgress,
   dailyCounts,
+  dailyDays,
   daysBetween,
+  formatDay,
   groupByStudent,
   indiaDay,
   lastDays,
   secondsWatchedIn,
+  seenEveryDay,
   toAppError,
   type DailyActivity,
 } from '@mcc/shared';
@@ -39,11 +42,24 @@ import { StudentRow } from './components/student-row';
 import { StudentsOverview } from './components/students-overview';
 import { useDailyActivity, useExportStudents, useIndiaToday, useStudents } from './hooks';
 
-type Show = 'all' | 'today' | 'week' | 'away';
+// "daily": seen on every day since the first of December, for following Google Play's testers.
+type Show = 'all' | 'today' | 'week' | 'daily' | 'away';
 type Order = 'active' | 'joined' | 'watched';
 
 /** A student not seen for this many days or more is "away". */
 const AWAY_DAYS = 3;
+
+/** What the "Daily" list is, and how today stands for the students on it. */
+function dailyLine(since: string, listed: number, seenToday: number): string {
+  const waiting = listed - seenToday;
+  const today =
+    listed === 0
+      ? ''
+      : waiting === 0
+        ? ' All of them have been seen today.'
+        : ` ${seenToday} have been seen today; ${waiting} not yet, and ${waiting === 1 ? 'leaves' : 'leave'} this list tomorrow unless seen by midnight.`;
+  return `Seen every day since ${formatDay(since)}, on the app or the website. Each row shows the Google account the student signs in with.${today}`;
+}
 
 export function StudentsScreen() {
   const { colors } = useTheme();
@@ -68,6 +84,7 @@ export function StudentsScreen() {
 
   const fortnight = lastDays(today, 14);
   const week = lastDays(today, 7);
+  const since = dailyDays(today);
   const rows: DailyActivity[] = activity.data ?? [];
   const byStudent = groupByStudent(rows);
   const daysOf = (s: Student) => (s.id ? byStudent.get(s.id) : undefined);
@@ -80,6 +97,7 @@ export function StudentsScreen() {
     all: () => true,
     today: (s) => activityLevel(daysOf(s)?.get(today)) !== 'none',
     week: (s) => activeDayCount(daysOf(s), week) > 0,
+    daily: (s) => seenEveryDay(daysOf(s), since),
     away: (s) => {
       const seen = lastSeen(s);
       return seen === null || daysBetween(seen, today) >= AWAY_DAYS;
@@ -117,7 +135,7 @@ export function StudentsScreen() {
       disabled={total === 0}
       onPress={() =>
         exportCsv.mutate(
-          { students: students.data, activity: byStudent, days: fortnight },
+          { students: students.data, activity: byStudent, days: fortnight, since },
           { onError: (error) => showMessage('Could not export', toAppError(error).message) },
         )
       }
@@ -173,11 +191,14 @@ export function StudentsScreen() {
           <View style={isWide ? styles.grow : undefined}>
             <SegmentedControl<Show>
               accessibilityLabel="Show"
+              // Five on a phone: the counts go under the names.
+              stacked={!isWide}
               segments={[
-                { value: 'all', label: `All ${total}` },
-                { value: 'today', label: `Today ${count('today')}` },
-                { value: 'week', label: `7 days ${count('week')}` },
-                { value: 'away', label: `Away ${count('away')}` },
+                { value: 'all', label: 'All', detail: String(total) },
+                { value: 'today', label: 'Today', detail: String(count('today')) },
+                { value: 'week', label: '7 days', detail: String(count('week')) },
+                { value: 'daily', label: 'Daily', detail: String(count('daily')) },
+                { value: 'away', label: 'Away', detail: String(count('away')) },
               ]}
               value={show}
               onChange={setShow}
@@ -199,6 +220,15 @@ export function StudentsScreen() {
         {show === 'away' ? (
           <AppText variant="caption" color="textMuted">
             {`Not seen for ${AWAY_DAYS} days or more. A call may bring them back.`}
+          </AppText>
+        ) : null}
+        {show === 'daily' && since[0] ? (
+          <AppText variant="caption" color="textMuted">
+            {dailyLine(
+              since[0],
+              count('daily'),
+              students.data.filter(isShown.daily).filter(isShown.today).length,
+            )}
           </AppText>
         ) : null}
       </View>
@@ -243,7 +273,8 @@ export function StudentsScreen() {
           <StudentRow
             student={s}
             activity={daysOf(s)}
-            days={fortnight}
+            days={show === 'daily' ? since.slice(-14) : fortnight}
+            showEmail={show === 'daily'}
             onPress={() => {
               if (s.id) router.push(routes.admin.student(s.id));
             }}

@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   activeDayCount,
+  activityFromDay,
   activityLevel,
   addDays,
   closedTestProgress,
+  DAILY_SINCE,
   dailyCounts,
+  dailyDays,
   daysBetween,
+  daysSince,
   describeDay,
   formatDay,
   formatWatchTime,
@@ -14,6 +18,7 @@ import {
   indiaDay,
   lastDays,
   secondsWatchedIn,
+  seenEveryDay,
   toDailyActivity,
   type DailyActivity,
 } from './daily';
@@ -118,6 +123,63 @@ describe('across students and days', () => {
       { day: '2026-11-30', active: 1, studied: 0 },
       { day: '2026-12-01', active: 2, studied: 1 },
     ]);
+  });
+});
+
+describe('seen every day', () => {
+  const seenOn = (...days: string[]) =>
+    groupByStudent(days.map((on) => day({ userId: 'a', day: on, appOpens: 1 }))).get('a');
+
+  it('lists the days from a day up to today', () => {
+    expect(daysSince('2026-12-01', '2026-12-04')).toEqual([
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+    ]);
+    expect(daysSince('2026-12-04', '2026-12-04')).toEqual(['2026-12-04']);
+    expect(daysSince('2026-12-05', '2026-12-04')).toEqual([]);
+  });
+
+  it('counts from the first of December, sixty days at the most', () => {
+    expect(DAILY_SINCE).toBe('2026-12-01');
+    expect(dailyDays('2026-12-04')).toHaveLength(4);
+    expect(dailyDays('2026-11-30')).toEqual([]);
+    const later = dailyDays('2027-03-01');
+    expect(later).toHaveLength(60);
+    expect(later.at(-1)).toBe('2027-03-01');
+  });
+
+  it('asks the database for thirty days, or back to the first of December when that is more', () => {
+    expect(activityFromDay('2026-12-04', 30)).toBe('2026-11-05');
+    expect(activityFromDay('2027-01-10', 30)).toBe('2026-12-01');
+    expect(activityFromDay('2027-03-01', 30)).toBe(addDays('2027-03-01', -59));
+    expect(activityFromDay('2026-11-20', 30)).toBe('2026-10-22');
+  });
+
+  it('wants every day before today, and does not wait for today', () => {
+    const days = daysSince('2026-12-01', '2026-12-04');
+    expect(seenEveryDay(seenOn('2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'), days)).toBe(
+      true,
+    );
+    // Not seen yet today: the day is not over.
+    expect(seenEveryDay(seenOn('2026-12-01', '2026-12-02', '2026-12-03'), days)).toBe(true);
+    // Missed the second of December.
+    expect(seenEveryDay(seenOn('2026-12-01', '2026-12-03', '2026-12-04'), days)).toBe(false);
+    // Joined on the third: not there from the first.
+    expect(seenEveryDay(seenOn('2026-12-03', '2026-12-04'), days)).toBe(false);
+    expect(seenEveryDay(undefined, days)).toBe(false);
+  });
+
+  it('counts studying as being seen, and asks for today when there is no day before it', () => {
+    const studied = groupByStudent([
+      day({ userId: 'a', day: '2026-12-01', videos: 1 }),
+      day({ userId: 'a', day: '2026-12-02', tests: 1 }),
+    ]).get('a');
+    expect(seenEveryDay(studied, daysSince('2026-12-01', '2026-12-03'))).toBe(true);
+    expect(seenEveryDay(seenOn('2026-12-01'), ['2026-12-01'])).toBe(true);
+    expect(seenEveryDay(undefined, ['2026-12-01'])).toBe(false);
+    expect(seenEveryDay(seenOn('2026-12-01'), [])).toBe(false);
   });
 });
 

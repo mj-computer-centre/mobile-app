@@ -123,6 +123,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-16 | Delete a student's account from their page in Admin → Students (`remove-student` function; staff are refused)                                                                                                                  | done   |
 | ADM-18 | Students page day by day: closed-test tracker (12 testers × 14 days), students seen each day, search, filters (today, 7 days, away), 14-day strip per student; each student's 30 days with minutes watched and lessons per day | done   |
 | ADM-17 | Coming soon: a published course announced before it opens; its card shows, what it holds stays hidden from students and visitors                                                                                               | done   |
+| ADM-19 | Students page: a "Daily" tab with the students seen every day since 1 Dec, their Google accounts and days, for following Google Play's testers                                                                                 | done   |
 
 ## Pictures (IMG)
 

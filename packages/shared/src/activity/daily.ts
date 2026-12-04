@@ -146,6 +146,51 @@ export function dailyCounts(
   });
 }
 
+/**
+ * The day from which the Students page counts who has been seen every day: the first day with
+ * a full daily record, while Google Play's closed test was under way. The owner follows the
+ * testers' accounts from it (the "Daily" tab).
+ */
+export const DAILY_SINCE = '2026-12-01';
+
+/** The most days the Students page ever asks for, however long ago DAILY_SINCE gets. */
+const MOST_ACTIVITY_DAYS = 60;
+
+/** The days from `since` up to and including `today`, oldest first; none when `since` is later. */
+export function daysSince(since: string, today: string): string[] {
+  const count = daysBetween(since, today) + 1;
+  return count > 0 ? lastDays(today, count) : [];
+}
+
+/** The days the "seen every day" list goes by: from DAILY_SINCE to today, 60 at the most. */
+export function dailyDays(today: string): string[] {
+  return daysSince(DAILY_SINCE, today).slice(-MOST_ACTIVITY_DAYS);
+}
+
+/**
+ * The first day the Students page asks the database for: `lookBack` days up to today, and
+ * further back to the first of `dailyDays` when that is earlier.
+ */
+export function activityFromDay(today: string, lookBack: number): string {
+  const usual = addDays(today, -(lookBack - 1));
+  const since = dailyDays(today)[0] ?? usual;
+  return since < usual ? since : usual;
+}
+
+/**
+ * Whether a student has been seen on every one of `days` so far. The last of them is today,
+ * which is not over: a student who has not opened the app yet this morning has not missed it.
+ * So today is asked for only when it is the only day there is.
+ */
+export function seenEveryDay(
+  activity: ReadonlyMap<string, DailyActivity> | undefined,
+  days: readonly string[],
+): boolean {
+  if (days.length === 0) return false;
+  const asked = days.length > 1 ? days.slice(0, -1) : days;
+  return asked.every((day) => activityLevel(activity?.get(day)) !== 'none');
+}
+
 /** Google Play's rule for a new account: 12 testers opted in, for 14 days in a row. */
 export const CLOSED_TEST_TESTERS = 12;
 export const CLOSED_TEST_DAYS = 14;

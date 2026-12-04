@@ -42,17 +42,23 @@ function describeRecent(
     .join(' · ');
 }
 
-/** One student in the list: who they are, their last 14 days as squares, and a Call key. */
+/**
+ * One student in the list: who they are, their last days as squares, and a Call key. With
+ * `showEmail` the line under the name gives the Google account they sign in with, in place of
+ * their village and the day they joined: for the list that follows Google Play's testers.
+ */
 export function StudentRow({
   student: s,
   activity,
   days,
+  showEmail = false,
   onPress,
 }: {
   student: Student;
   activity: ReadonlyMap<string, DailyActivity> | undefined;
-  /** The last 14 days, oldest first; the last one is today. */
+  /** The days to draw, oldest first (14 at the most); the last one is today. */
   days: readonly string[];
+  showEmail?: boolean;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -60,11 +66,15 @@ export function StudentRow({
   const name = s.full_name || s.email || 'Unnamed';
   const today = days[days.length - 1];
   const level = today ? activityLevel(activity?.get(today)) : 'none';
-  const meta = [
-    s.phone ? formatIndianMobile(s.phone) : null,
-    s.city,
-    s.created_at ? `joined ${formatDate(s.created_at)}` : null,
-  ]
+  const meta = (
+    showEmail
+      ? [s.phone ? formatIndianMobile(s.phone) : null, s.full_name ? s.email : null]
+      : [
+          s.phone ? formatIndianMobile(s.phone) : null,
+          s.city,
+          s.created_at ? `joined ${formatDate(s.created_at)}` : null,
+        ]
+  )
     .filter(Boolean)
     .join(' · ');
   const strip = <ActivityStrip days={days} activity={activity} size={isWide ? 14 : 12} />;
