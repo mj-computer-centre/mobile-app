@@ -1,4 +1,4 @@
-import { EMPTY_COURSE_FORM } from '@mcc/shared';
+import { EMPTY_COURSE_FORM, toContentColor } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -33,6 +33,7 @@ export function NewCourseScreen() {
             <CoverPicker
               title={typed.title}
               description={typed.description}
+              color={toContentColor(typed.color)}
               imageUri={cover?.uri ?? null}
               busy={create.isPending}
               onPick={setCover}

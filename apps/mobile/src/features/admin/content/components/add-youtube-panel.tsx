@@ -1,9 +1,11 @@
 import {
   formatDuration,
+  liveLine,
   MAX_PLAYLIST_ITEMS,
   parseYouTubeUrl,
   playbackProblem,
   type YoutubeMetaResponse,
+  type YoutubeVideoMeta,
 } from '@mcc/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -31,9 +33,17 @@ function summary(result: YoutubeMetaResponse): string {
   return result.playlistTitle ? `${count} in the playlist “${result.playlistTitle}”` : count;
 }
 
+/** "Live class · Today at 5:00 PM": what the centre is told about a stream it is adding. */
+function liveNote(item: YoutubeVideoMeta, now: number): string | null {
+  if (item.live === 'none') return null;
+  const when = liveLine({ status: item.live, startsAt: item.liveStartsAt }, now);
+  return `Live class · ${when}. Students will see it on Home.`;
+}
+
 /**
  * Paste a YouTube video or playlist link → see what YouTube has → choose which videos to add.
  * Videos that cannot play inside the app (Private, embedding off) are flagged and left unticked.
+ * A live stream's link works the same way, and is marked: it becomes a live class.
  */
 export function AddYoutubePanel({
   parent,
@@ -47,6 +57,8 @@ export function AddYoutubePanel({
   const [url, setUrl] = useState('');
   const [result, setResult] = useState<YoutubeMetaResponse | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // When the answer came: "Starts in 12 minutes" is counted from then.
+  const [foundAt, setFoundAt] = useState(0);
   const lookup = useYoutubeLookup();
   const save = useSaveVideoLessons();
   const { add } = useContentActions(parent);
@@ -58,6 +70,7 @@ export function AddYoutubePanel({
     lookup.mutate(url, {
       onSuccess: (meta) => {
         setResult(meta);
+        setFoundAt(Date.now());
         setSelected(
           new Set(meta.items.filter((item) => !playbackProblem(item)).map((item) => item.videoId)),
         );
@@ -117,6 +130,7 @@ export function AddYoutubePanel({
           <View>
             {result.items.map((item, index) => {
               const problem = playbackProblem(item);
+              const live = liveNote(item, foundAt);
               const checked = selected.has(item.videoId);
               return (
                 <View key={item.videoId}>
@@ -124,7 +138,7 @@ export function AddYoutubePanel({
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}
-                    accessibilityLabel={problem ? `${item.title}. ${problem}` : item.title}
+                    accessibilityLabel={[item.title, live, problem].filter(Boolean).join('. ')}
                     onPress={() => toggle(item.videoId)}
                     android_ripple={{ color: colors.surfaceMuted }}
                     style={({ pressed }) => [
@@ -147,6 +161,14 @@ export function AddYoutubePanel({
                       <AppText variant="bodyStrong" numberOfLines={2}>
                         {item.title}
                       </AppText>
+                      {live ? (
+                        <View style={styles.problem}>
+                          <Icon name="access-point" size={15} color="primary" />
+                          <AppText variant="caption" color="primary" style={styles.problemText}>
+                            {live}
+                          </AppText>
+                        </View>
+                      ) : null}
                       {problem ? (
                         <View style={styles.problem}>
                           <Icon name="alert-outline" size={15} color="warning" />

@@ -2,7 +2,7 @@ import { formatDuration, formatMinutes, type OutlineNode } from '@mcc/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Divider, Icon, radius, spacing, useTheme, type IconName } from '@/ui';
+import { AppText, Divider, Icon, radius, spacing, useTheme, useTint, type IconName } from '@/ui';
 
 type Container = Extract<OutlineNode, { type: 'course' | 'group' }>;
 
@@ -83,17 +83,23 @@ export function OutlineTree({ nodes }: { nodes: readonly OutlineNode[] }) {
 
 function OutlinePanel({ node, open }: { node: Container; open: boolean }) {
   const { colors } = useTheme();
+  // The colour the centre gave it, as in the app: its heading stands on it.
+  const tint = useTint(node.color);
   const [expanded, setExpanded] = useState(open);
   const summary = summaryOf(node);
   return (
-    <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      style={[
+        styles.panel,
+        { backgroundColor: colors.surface, borderColor: tint?.line ?? colors.border },
+      ]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${node.label}, ${summary}`}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.header}>
-        <Icon name={iconOf(node)} size={22} color="primary" />
+        style={[styles.header, tint ? { backgroundColor: tint.soft } : null]}>
+        <Icon name={iconOf(node)} size={22} color="primary" ink={tint?.ink} />
         <View style={styles.grow}>
           <AppText variant="subheading">{node.label}</AppText>
           <AppText variant="caption" color="textMuted">
@@ -126,10 +132,21 @@ function OutlineChildren({ nodes, depth }: { nodes: readonly OutlineNode[]; dept
 
 function OutlineLine({ node, depth }: { node: OutlineNode; depth: number }) {
   const container = node.type === 'course' || node.type === 'group';
+  const tint = useTint(container ? node.color : null);
   const detail = detailOf(node);
   return (
-    <View style={[styles.line, { paddingLeft: spacing.lg + (depth - 1) * spacing.xl }]}>
-      <Icon name={iconOf(node)} size={20} color={container ? 'primary' : 'textMuted'} />
+    <View
+      style={[
+        styles.line,
+        { paddingLeft: spacing.lg + (depth - 1) * spacing.xl },
+        tint ? { backgroundColor: tint.soft } : null,
+      ]}>
+      <Icon
+        name={iconOf(node)}
+        size={20}
+        color={container ? 'primary' : 'textMuted'}
+        ink={tint?.ink}
+      />
       <AppText variant={container ? 'bodyStrong' : 'body'} style={styles.grow} numberOfLines={2}>
         {container ? node.label : node.title}
       </AppText>

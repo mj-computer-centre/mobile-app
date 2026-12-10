@@ -49,6 +49,7 @@ export const ERROR_CODES = [
   'images_not_set_up',
   'image_not_accepted',
   'image_upload_failed',
+  'invalid_rating',
   'invalid_youtube_link',
   'youtube_not_found',
   'youtube_unavailable',
@@ -119,6 +120,7 @@ const MESSAGES: Record<ErrorCode, string> = {
     'Pictures cannot be saved yet. Ask the developer to add the Cloudinary keys to the project.',
   image_not_accepted: 'This is not a picture the app can use. Choose a JPG, PNG or WebP picture.',
   image_upload_failed: 'Could not save the picture. Check your connection and try again.',
+  invalid_rating: 'Give one to five stars.',
   invalid_youtube_link: 'This is not a YouTube video or playlist link.',
   youtube_not_found:
     'YouTube could not find this video or playlist. Check that it is Public or Unlisted.',

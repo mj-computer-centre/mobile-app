@@ -23,7 +23,6 @@ export const adminKeys = {
   activity: (fromDay: string) => ['admin', 'activity', fromDay] as const,
   /** One student's page: their line of the report, courses, recent lessons and tests. */
   student: (userId: string) => ['admin', 'student', userId] as const,
-  banners: ['admin', 'banners'] as const,
   staff: ['admin', 'staff'] as const,
 };
 

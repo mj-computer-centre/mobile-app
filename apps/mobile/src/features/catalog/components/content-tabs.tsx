@@ -2,6 +2,7 @@ import { notesIn, testsIn, type ContentNode } from '@mcc/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useLiveMarks } from '@/features/live';
 import { useProgressByLesson } from '@/features/progress';
 import { SegmentedControl, spacing } from '@/ui';
 
@@ -13,8 +14,9 @@ import { useTestLookup } from './use-test-lookup';
 type Tab = 'lessons' | 'notes' | 'tests';
 
 /**
- * What a course, unit, lesson or chapter holds, three ways: everything in order, only the notes,
- * or only the tests. The notes and tests include everything below, at any depth.
+ * What a course, unit, lesson or chapter holds, in three tabs: its videos (inside their units,
+ * lessons and chapters), its PDF notes, and its tests. Each thing is on one tab only. The notes
+ * and tests include everything below, at any depth.
  */
 export function ContentTabs({
   courseId,
@@ -28,6 +30,7 @@ export function ContentTabs({
   const [tab, setTab] = useState<Tab>('lessons');
   const tests = useTestLookup();
   const progress = useProgressByLesson();
+  const live = useLiveMarks();
   const noteCount = notesIn(nodes).length;
   const testCount = testsIn(nodes).length;
 
@@ -48,8 +51,8 @@ export function ContentTabs({
           courseId={courseId}
           nodes={nodes}
           parentKey={parentKey}
-          tests={tests}
           progress={progress}
+          live={live}
         />
       ) : tab === 'notes' ? (
         <NotesList courseId={courseId} nodes={nodes} progress={progress} />

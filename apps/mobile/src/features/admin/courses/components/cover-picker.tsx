@@ -1,4 +1,4 @@
-import { MIN_COVER_TITLE_LENGTH } from '@mcc/shared';
+import { MIN_COVER_TITLE_LENGTH, type ContentColor } from '@mcc/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,6 +14,8 @@ export interface CoverPickerProps {
   description: string;
   /** The picture to show: the saved cover, or one chosen and not stored yet. Null for none. */
   imageUri: string | null;
+  /** The course's colour, as saved or as chosen so far: a cover without a picture takes it. */
+  color?: ContentColor | null | undefined;
   /** A picture is being stored or removed: the buttons wait. */
   busy?: boolean;
   /** Called with a picture the admin uploaded or one drawn by AI. */
@@ -31,6 +33,7 @@ export function CoverPicker({
   title,
   description,
   imageUri,
+  color,
   busy = false,
   onPick,
   onRemove,
@@ -47,7 +50,7 @@ export function CoverPicker({
   return (
     <View style={isWide ? styles.sideBySide : styles.stacked}>
       <View style={isWide ? styles.coverWide : undefined}>
-        <CourseCover title={title} imageUrl={imageUri} rounded />
+        <CourseCover title={title} imageUrl={imageUri} color={color} rounded />
       </View>
       <View style={[styles.actions, isWide && styles.grow]}>
         {imageUri ? null : (

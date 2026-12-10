@@ -6,8 +6,10 @@
 // Development only; never used in a release bundle.
 import {
   formatInr,
+  toContentColor,
   toCourseDetail,
   toCourseOutline,
+  type ContentColor,
   type ContentTreeRow,
   type CourseDetail,
   type CourseOutline,
@@ -88,6 +90,8 @@ export interface DemoGroup {
   title: string;
   description: string;
   level: GroupLevel;
+  /** The background colour the centre chose; most have none, as in a real course list. */
+  color: ContentColor | null;
   items: DemoItem[];
 }
 
@@ -102,8 +106,9 @@ function group(
   title: string,
   description: string,
   items: DemoItem[],
-) {
-  return { id: demoId(n), level, title, description, items };
+  color: ContentColor | null = null,
+): DemoGroup {
+  return { id: demoId(n), level, title, description, color, items };
 }
 
 export const demoGroups: DemoGroup[] = [
@@ -113,17 +118,33 @@ export const demoGroups: DemoGroup[] = [
     v(lessons.inputOutput),
     v(notes.fundamentals),
   ]),
-  group(111, 'lesson', 'Hardware', 'The parts you can touch.', [g(121), v(lessons.keyboard)]),
-  group(121, 'chapter', 'Parts of a computer', '', [v(lessons.parts), v(notes.partsDiagram)]),
-  group(102, 'unit', 'MS Word', '', [
-    v(lessons.wordIntro),
-    v(lessons.mailMerge),
-    v(notes.wordShortcuts),
-    t(401),
-  ]),
-  group(103, 'unit', 'MS Excel', '', [v(lessons.excelBasics), t(405)]),
-  group(104, 'unit', 'Tally Prime', 'Accounting with GST.', [v(lessons.tally), t(406)]),
-  group(105, 'unit', 'Photoshop', '', [v(lessons.layers)]),
+  group(
+    111,
+    'lesson',
+    'Hardware',
+    'The parts you can touch.',
+    [g(121), v(lessons.keyboard)],
+    'teal',
+  ),
+  group(
+    121,
+    'chapter',
+    'Parts of a computer',
+    '',
+    [v(lessons.parts), v(notes.partsDiagram)],
+    'yellow',
+  ),
+  group(
+    102,
+    'unit',
+    'MS Word',
+    '',
+    [v(lessons.wordIntro), v(lessons.mailMerge), v(notes.wordShortcuts), t(401)],
+    'blue',
+  ),
+  group(103, 'unit', 'MS Excel', '', [v(lessons.excelBasics), t(405)], 'green'),
+  group(104, 'unit', 'Tally Prime', 'Accounting with GST.', [v(lessons.tally), t(406)], 'orange'),
+  group(105, 'unit', 'Photoshop', '', [v(lessons.layers)], 'violet'),
   group(106, 'unit', 'CorelDRAW', '', [v(lessons.corel)]),
   // The simple shape: a unit of videos and notes, as most courses start.
   group(107, 'unit', 'Computer basics', '', [
@@ -148,6 +169,7 @@ function course(
   isPublished: boolean,
   items: DemoItem[],
   comingSoon = false,
+  color: ContentColor | null = null,
 ): DemoCourse {
   return {
     record: {
@@ -160,6 +182,7 @@ function course(
       is_paid: false,
       is_published: isPublished,
       coming_soon: comingSoon,
+      color,
       about_points: [
         'Video lessons in Hindi',
         'PDF notes',
@@ -179,11 +202,17 @@ export const demoCourses: DemoCourse[] = [
     g(107),
     g(102),
   ]),
-  course(2, 'DCA', 'Diploma in Computer Applications', '6 months', 799900, true, [
-    g(101),
-    g(102),
-    g(103),
-  ]),
+  course(
+    2,
+    'DCA',
+    'Diploma in Computer Applications',
+    '6 months',
+    799900,
+    true,
+    [g(101), g(102), g(103)],
+    false,
+    'orange',
+  ),
   course(3, 'ADCA', 'Advanced Diploma in Computer Applications', '12 months', 1499900, true, [
     c(2),
     c(5),
@@ -192,7 +221,17 @@ export const demoCourses: DemoCourse[] = [
     // A draft test: staff see it here, students do not.
     t(407),
   ]),
-  course(4, 'DDTP', 'Diploma in Desktop Publishing', '6 months', 699900, true, [g(105), g(106)]),
+  course(
+    4,
+    'DDTP',
+    'Diploma in Desktop Publishing',
+    '6 months',
+    699900,
+    true,
+    [g(105), g(106)],
+    false,
+    'pink',
+  ),
   // A draft: staff see it in the course list, students do not; inside ADCA everyone sees it.
   course(5, 'DFA', 'Diploma in Financial Accounting', '6 months', 599900, false, [g(104)]),
   // Announced, not open yet: its card shows with a Coming soon mark.
@@ -220,6 +259,7 @@ export function toSummary({ record }: DemoCourse): CourseSummary {
     isPaid: record.is_paid,
     isPublished: record.is_published,
     comingSoon: record.coming_soon,
+    color: toContentColor(record.color),
   };
 }
 
@@ -248,6 +288,7 @@ const EMPTY_ROW: Omit<
   test_duration_minutes: null,
   test_starts_at: null,
   test_ends_at: null,
+  color: null,
 };
 
 /**
@@ -277,6 +318,7 @@ function treeRows(
           item_type: 'course',
           title: child.record.title,
           description: child.record.short_description,
+          color: child.record.color,
         },
         ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
       ];
@@ -292,6 +334,7 @@ function treeRows(
           title: child.title,
           description: child.description,
           level: child.level,
+          color: child.color,
         },
         ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
       ];
@@ -361,6 +404,7 @@ export function outlineOf(demo: DemoCourse, tests: readonly DemoTestRecord[]): C
     duration_seconds: row.duration_seconds,
     has_notes: row.notes_id !== null,
     test_duration_minutes: row.test_duration_minutes,
+    color: row.color,
   }));
   return toCourseOutline(rows);
 }

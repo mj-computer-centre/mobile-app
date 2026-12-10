@@ -20,8 +20,10 @@ The mark (chosen by the owner, November 2026) is the marigold **MJCC key wearing
 3. **Motion has a reason.** See [Light and motion](#light-and-motion): things move because they were pressed, because they have just arrived, or because they are live. Ambient motion belongs to the stage only.
 4. **Real numbers only.** The website's counts come from the database (`public_site_stats`). No invented figures or testimonials.
 5. **Plain words.** Sentence case. No all-capitals labels above headings, no jargon, no emoji as icons. A button says what it does ("Save changes", not "Submit"); an empty screen says what will appear and why it is empty.
-6. **Both themes.** Every colour is a theme token (`useTheme().colors`). The only literals are white on pictures and on a course's own tint.
+6. **Both themes.** Every colour is a theme token (`useTheme().colors`). The only literals are white on pictures and on a course's own tint. The colour the centre gives a course, unit, lesson or chapter is a name, never a shade: `useTint(name)` returns its shades for the theme in use ([ADR 0017](../adr/0017-named-colours.md)), and writing on a tinted surface stays `text` and `textMuted`.
 7. **Loading has a shape.** First loads of lists and grids show skeletons (`SkeletonRows`, `CourseGridSkeleton`) in the layout that is coming. A refetch keeps the old content on screen.
+8. **The keyboard never covers what is being typed.** Forms live on a `Screen` or in a `Sheet`, and both leave room for the keyboard by themselves (`useKeyboardOverlap`): do not add `KeyboardAvoidingView`, and do not put a form in a bare `ScrollView` or React Native's `Modal`.
+9. **A notice holds one run of words.** `Notice`'s children are a single string (use a blank line inside it for a second paragraph); separate pieces of text inside it are an error on the phone.
 
 ## Light and motion
 
@@ -60,29 +62,32 @@ Each weight is its own family (`fonts.display`, `fonts.heading`, `fonts.label`),
 
 ## Components
 
-| Need                                    | Use                                                                                                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| A page                                  | `Screen` (`width="wide"` for grids; `bottomBar` for pinned actions)                                                                         |
-| The lit top of a page                   | `Stage`; on a public page `PageStage` from `features/site`                                                                                  |
-| A public web page                       | `SiteBody` / `SitePage` and `Section` from `features/site`                                                                                  |
-| An action                               | `Button`; `IconButton` for icon-only tools (always with a `label`)                                                                          |
-| A key that is not a button              | `Key` (any content), `KeyCap` (a legend: option letter, number, the mark)                                                                   |
-| Rows that belong together               | `ListGroup` + `ListRow`, `Divider`                                                                                                          |
-| One self-contained thing                | `Card` (sparingly)                                                                                                                          |
-| A heading over a block                  | `SectionHeader` (`large` on public pages)                                                                                                   |
-| Two to five views of one list           | `SegmentedControl`; a segment can carry a count (`detail`), which goes under the label on a phone (`stacked`)                               |
-| The halves of one page (Tests / Series) | `PageTabs`: icon, label and count; bigger than `SegmentedControl`, so the two never look alike on one screen                                |
-| A search over a list                    | `SearchField`: magnifying glass, a placeholder saying what can be searched, a clear button; no label above                                  |
-| A place in a ranking                    | `PlaceMedal`: gold, silver and bronze medals (`medalGold`, `medalSilver`, `medalBronze` and their `…Soft` discs) for 1 to 3, a number after |
-| A small job over the page               | `Sheet` (never React Native's `Modal` directly)                                                                                             |
-| A message about the page                | `Notice` (tone: primary, success, warning, danger)                                                                                          |
-| A status word                           | `Badge`                                                                                                                                     |
-| A number with what it counts            | `Stat`                                                                                                                                      |
-| Text, switches, dates                   | `TextField` / `FormTextField`, `SwitchRow`, `DateTimeField`                                                                                 |
-| A person                                | `Avatar`                                                                                                                                    |
-| Loading, empty, failed                  | `Skeleton`, `SkeletonRows`, `LoadingState`, `EmptyState`, `ErrorState`                                                                      |
-| Pictures                                | `Thumbnail` (16:9, optional corner caption), `CourseCover` (in catalog)                                                                     |
-| The centre's mark and name              | `BrandMark`, `BrandLockup`                                                                                                                  |
+| Need                                    | Use                                                                                                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A page                                  | `Screen` (`width="wide"` for grids; `bottomBar` for pinned actions)                                                                                              |
+| The lit top of a page                   | `Stage`; on a public page `PageStage` from `features/site`                                                                                                       |
+| A public web page                       | `SiteBody` / `SitePage` and `Section` from `features/site`                                                                                                       |
+| An action                               | `Button`; `IconButton` for icon-only tools (always with a `label`)                                                                                               |
+| A key that is not a button              | `Key` (any content), `KeyCap` (a legend: option letter, number, the mark)                                                                                        |
+| Rows that belong together               | `ListGroup` + `ListRow`, `Divider`                                                                                                                               |
+| One self-contained thing                | `Card` (sparingly)                                                                                                                                               |
+| A heading over a block                  | `SectionHeader` (`large` on public pages)                                                                                                                        |
+| Two to five views of one list           | `SegmentedControl`; a segment can carry a count (`detail`), which goes under the label on a phone (`stacked`)                                                    |
+| The halves of one page (Tests / Series) | `PageTabs`: icon, label and count; bigger than `SegmentedControl`, so the two never look alike on one screen                                                     |
+| A search over a list                    | `SearchField`: magnifying glass, a placeholder saying what can be searched, a clear button; no label above                                                       |
+| A place in a ranking                    | `PlaceMedal`: gold, silver and bronze medals (`medalGold`, `medalSilver`, `medalBronze` and their `…Soft` discs) for 1 to 3, a number after                      |
+| A small job over the page               | `Sheet` (never React Native's `Modal` directly). Its body scrolls by itself when it has less room than it needs; a `tall` sheet lays out its own list            |
+| A message about the page                | `Notice` (tone: primary, success, warning, danger)                                                                                                               |
+| One choice among a few, in words        | `ChoiceKeys`: a row of keys that wraps, for choices too long for a `SegmentedControl` on a phone (a notice's look, a document's branch)                          |
+| Something live now                      | `colors.live` with `onLive` (the same red in both themes, on the stage and on pictures); `LiveBadge` in `features/live` draws the mark; `PulseDot` for the light |
+| A status word                           | `Badge` (with `tint`, filled in a course's or unit's own colour)                                                                                                 |
+| A course's or unit's own colour         | `useTint(name)` for its shades; `IconChip`, `Badge` and `Key` take a `tint`                                                                                      |
+| A number with what it counts            | `Stat`                                                                                                                                                           |
+| Text, switches, dates                   | `TextField` / `FormTextField`, `SwitchRow`, `DateTimeField`                                                                                                      |
+| A person                                | `Avatar`                                                                                                                                                         |
+| Loading, empty, failed                  | `Skeleton`, `SkeletonRows`, `LoadingState`, `EmptyState`, `ErrorState`                                                                                           |
+| Pictures                                | `Thumbnail` (16:9, optional corner caption), `CourseCover` (in catalog)                                                                                          |
+| The centre's mark and name              | `BrandMark`, `BrandLockup`                                                                                                                                       |
 
 Feature-specific pieces live in their feature: `CourseCard`, `UnitList`, `LessonRow` (catalog); `CalendarLeaf`, `TestRow`, `NextTestCard`, `OptionKey`, `Scorecard`, `KeyBurst`, `ReviewQuestionCard` (tests); `PageStage`, `SiteTopBar`, `SiteFooter` (site).
 

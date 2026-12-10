@@ -150,14 +150,24 @@ export function SiteCourseScreen({ courseId }: { courseId: string }) {
               {units}
             </View>
             <View style={styles.side}>
-              <CourseCover title={detail.title} imageUrl={detail.imageUrl} rounded />
+              <CourseCover
+                title={detail.title}
+                imageUrl={detail.imageUrl}
+                color={detail.color}
+                rounded
+              />
               {start}
               {about}
             </View>
           </View>
         ) : (
           <>
-            <CourseCover title={detail.title} imageUrl={detail.imageUrl} rounded />
+            <CourseCover
+              title={detail.title}
+              imageUrl={detail.imageUrl}
+              color={detail.color}
+              rounded
+            />
             {heading}
             {start}
             {about}

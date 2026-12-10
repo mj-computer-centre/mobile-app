@@ -44,7 +44,10 @@ function rootUp(name: string, params: Params): UpTarget | null {
       return { href: routes.testSeriesTab, label: 'Back to Tests' };
     case 'comment/[commentId]':
       return { href: routes.notifications, label: 'Back to Notifications' };
+    case 'document/[documentId]':
+      return { href: routes.documents, label: 'Back to Documents' };
     case 'notifications':
+    case 'documents':
       return { href: routes.home, label: 'Back to Home' };
     case 'privacy':
     case 'delete-account':
@@ -72,6 +75,12 @@ function manageUp(name: string, params: Params): UpTarget {
   if (name.startsWith('test/')) return { href: routes.admin.tests, label: 'Back to Tests' };
   if (name === 'student/[userId]')
     return { href: routes.admin.students, label: 'Back to Students' };
+  if (name.startsWith('notice/')) {
+    return { href: routes.admin.notices, label: 'Back to Home notices' };
+  }
+  if (name.startsWith('document/')) {
+    return { href: routes.admin.documents, label: 'Back to Documents' };
+  }
   if (name === 'section/[sectionId]') {
     return courseId
       ? { href: routes.admin.course(courseId), label: 'Back to the course' }

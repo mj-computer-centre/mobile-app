@@ -4,27 +4,26 @@ import {
   lessonsInOrder,
   parentKeyOf,
   resumeAt,
+  videoList,
   type CourseDetail,
   type LessonContext,
   type LessonProgress,
   type VideoLesson,
 } from '@mcc/shared';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Redirect, router, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import {
-  Breadcrumbs,
-  contentRows,
-  useCourseDetail,
-  useTestLookup,
-  type TestLookup,
-} from '@/features/catalog';
+import { Breadcrumbs, contentRows, useCourseDetail } from '@/features/catalog';
 import { CommentsSection } from '@/features/comments';
+import { LiveBadge, useLiveLessons, useLiveMarks } from '@/features/live';
 import { useMyProgress, useRecordProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import {
   AppText,
+  Badge,
   Button,
   EmptyState,
   ErrorState,
@@ -36,7 +35,9 @@ import {
   useLayout,
 } from '@/ui';
 
+import { VideoRating } from '../components/video-rating';
 import { LessonPlayer } from '../lesson-player';
+import { useFullscreen } from '../use-fullscreen';
 
 export interface LessonScreenProps {
   courseId: string;
@@ -47,11 +48,13 @@ export interface LessonScreenProps {
 
 export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
   const course = useCourseDetail(courseId);
-  const tests = useTestLookup();
   // Waited for, so the video starts where the student left it (never a second later).
   const progress = useMyProgress();
+  // Waited for the first time too: a class that is on now starts at the live moment, not where
+  // the student left it. A list that fails to load does not hold the video back.
+  const lives = useLiveLessons();
 
-  if (course.isPending || progress.isPending) return <LoadingState />;
+  if (course.isPending || progress.isPending || lives.isLoading) return <LoadingState />;
   if (course.isError)
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
 
@@ -77,7 +80,6 @@ export function LessonScreen({ courseId, lessonId, from }: LessonScreenProps) {
       courseId={courseId}
       course={course.data}
       context={{ ...context, lesson: context.lesson }}
-      tests={tests}
       // A failed load starts from the beginning, and is not saved over what the database has.
       progress={progress.isSuccess ? progress.data : null}
     />
@@ -88,25 +90,33 @@ function VideoLessonView({
   courseId,
   course,
   context,
-  tests,
   progress,
 }: {
   courseId: string;
   course: CourseDetail;
   context: LessonContext & { lesson: VideoLesson };
-  tests: TestLookup;
   progress: LessonProgress[] | null;
 }) {
   const { isWide } = useLayout();
   const record = useRecordProgress();
   const { lesson, parent, siblings, trail, nextVideo } = context;
   const progressByLesson = new Map((progress ?? []).map((item) => [item.lessonId, item]));
-  // Decided once, when the lesson opens: later saves must not move where it starts.
+  const liveMarks = useLiveMarks();
+  const live = liveMarks.get(lesson.id);
+  // Decided once, when the lesson opens: later saves must not move where it starts. A class
+  // that is on now starts at the live moment.
   const [startAt] = useState(() =>
-    resumeAt(progressByLesson.get(lesson.id), lesson.durationSeconds),
+    live?.now ? 0 : resumeAt(progressByLesson.get(lesson.id), lesson.durationSeconds),
   );
+  // The app keeps the video's full screen (and its zoom) itself. On the website the browser's
+  // own full screen is used, from YouTube's button.
+  const ownFullscreen = Platform.OS !== 'web';
+  const { fullscreen, setFullscreen } = useFullscreen();
 
-  const save = (positionSeconds: number, durationSeconds: number | null) =>
+  const save = (positionSeconds: number, durationSeconds: number | null) => {
+    // A class that is on has no length yet: YouTube gives the time it has run so far, so any
+    // place in it would look like the end, and the class would be marked watched for good.
+    if (live?.now) return;
     record({
       lessonId: lesson.id,
       courseId,
@@ -114,9 +124,19 @@ function VideoLessonView({
       positionSeconds,
       durationSeconds: durationSeconds ?? lesson.durationSeconds,
     });
+  };
   // Opening a video counts as starting it, and makes it the one "Continue" offers.
   const saveOpened = useEffectEvent(() => {
-    if (progress) save(startAt, null);
+    if (!progress) return;
+    if (live?.now) {
+      record({
+        lessonId: lesson.id,
+        courseId,
+        kind: 'video',
+        positionSeconds: 0,
+        durationSeconds: null,
+      });
+    } else save(startAt, null);
   });
   useEffect(() => saveOpened(), []);
 
@@ -134,6 +154,7 @@ function VideoLessonView({
       videoId={lesson.youtubeVideoId}
       startAt={startAt}
       onProgress={save}
+      {...(ownFullscreen ? { fullscreen, onFullscreenChange: setFullscreen } : {})}
       endOverlay={
         nextVideo && playNext ? (
           <View style={styles.overlay}>
@@ -162,11 +183,16 @@ function VideoLessonView({
   const details = (
     <View style={styles.details}>
       <View style={styles.titles}>
+        {live?.now ? (
+          <LiveBadge label="LIVE NOW" />
+        ) : live ? (
+          <Badge label={`Live class · ${live.label}`} tone="primary" icon="access-point" />
+        ) : null}
         <AppText variant="title" accessibilityRole="header">
           {lesson.title}
         </AppText>
         <Breadcrumbs courseId={courseId} courseTitle={course.title} trail={trail} />
-        {lesson.durationSeconds ? (
+        {lesson.durationSeconds && !live ? (
           <AppText variant="caption" color="textMuted">
             {formatDuration(lesson.durationSeconds)}
           </AppText>
@@ -193,9 +219,11 @@ function VideoLessonView({
           ) : null}
         </View>
       ) : null}
+      <VideoRating lessonId={lesson.id} />
     </View>
   );
-  // What sits beside the video: the other videos and notes, tests, and smaller groups.
+  // What sits beside the video: the other videos, and smaller groups. Notes and tests are on
+  // the course's Notes and Tests tabs.
   const videosHere = siblings.flatMap((node) =>
     node.type === 'lesson' && node.lesson.kind === 'video' ? [node.lesson.id] : [],
   );
@@ -213,13 +241,13 @@ function VideoLessonView({
         ) : null}
       </View>
       <ListGroup>
-        {contentRows(siblings, {
+        {contentRows(videoList(siblings), {
           courseId,
           parentKey: parent?.key,
-          tests,
           activeLessonId: lesson.id,
           replaceOnOpen: true,
           progress: progressByLesson,
+          live: liveMarks,
         })}
       </ListGroup>
     </View>
@@ -235,10 +263,11 @@ function VideoLessonView({
     />
   );
 
-  return (
-    <Screen edges={[]} padded={isWide} width="wide">
-      <Stack.Screen options={{ title: placeName }} />
-      {isWide ? (
+  // The website on a wide screen: the video in the page, the list beside it.
+  if (!ownFullscreen && isWide) {
+    return (
+      <Screen edges={[]} width="wide">
+        <Stack.Screen options={{ title: placeName }} />
         <View style={styles.columns}>
           <View style={styles.main}>
             <View style={styles.rounded}>{player}</View>
@@ -247,26 +276,51 @@ function VideoLessonView({
           </View>
           <View style={styles.side}>{playlist}</View>
         </View>
-      ) : (
-        <>
-          {player}
-          <View style={styles.body}>
-            {details}
-            {comments}
-            {playlist}
-          </View>
-        </>
-      )}
-    </Screen>
+      </Screen>
+    );
+  }
+
+  // The app, and a phone's browser: the video stays at the top while the page under it
+  // scrolls. In the app the video is always the first thing in this view, whichever way the
+  // phone is held and however wide it is, so that turning it sideways for full screen never
+  // starts the video again; full screen hides everything else.
+  return (
+    <View style={styles.root}>
+      <Stack.Screen options={{ title: placeName, headerShown: !fullscreen }} />
+      {fullscreen ? <StatusBar hidden /> : null}
+      {fullscreen && Platform.OS === 'android' ? <NavigationBar hidden /> : null}
+      <View style={fullscreen ? styles.fill : null}>{player}</View>
+      <View style={fullscreen ? styles.hidden : styles.fill}>
+        <Screen edges={[]} width="wide">
+          {isWide ? (
+            <View style={styles.columns}>
+              <View style={styles.main}>
+                {details}
+                {comments}
+              </View>
+              <View style={styles.side}>{playlist}</View>
+            </View>
+          ) : (
+            <>
+              {details}
+              {comments}
+              {playlist}
+            </>
+          )}
+        </Screen>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  fill: { flex: 1 },
+  hidden: { display: 'none' },
   overlay: { alignItems: 'center', gap: spacing.sm },
   centre: { textAlign: 'center' },
-  body: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.xl },
   details: { gap: spacing.lg },
-  titles: { gap: spacing.xs },
+  titles: { gap: spacing.xs, alignItems: 'flex-start' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   action: { flexGrow: 1, flexBasis: 150 },
   playlist: { gap: spacing.md },

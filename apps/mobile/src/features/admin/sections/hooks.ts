@@ -1,4 +1,4 @@
-import type { GroupLevel, SectionFormValues } from '@mcc/shared';
+import type { ContentColor, GroupLevel, SectionFormValues } from '@mcc/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { adminKeys, useRefreshContent } from '../shared/keys';
@@ -41,8 +41,15 @@ export function useSetSectionLevel(sectionId: string) {
 export function useCreateLibraryGroup() {
   const refresh = useRefreshContent();
   return useMutation({
-    mutationFn: ({ level, title }: { level: GroupLevel; title: string }) =>
-      createLibraryGroup(level, title),
+    mutationFn: ({
+      level,
+      title,
+      color,
+    }: {
+      level: GroupLevel;
+      title: string;
+      color: ContentColor | null;
+    }) => createLibraryGroup(level, title, color),
     onSuccess: refresh,
   });
 }

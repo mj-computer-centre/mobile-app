@@ -1,4 +1,4 @@
-import type { GroupLevel } from '@mcc/shared';
+import type { ContentColor, GroupLevel } from '@mcc/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { adminKeys, useRefreshContent } from '../shared/keys';
@@ -42,11 +42,13 @@ export function useContentActions(parent: ContentParent) {
         level,
         title,
         description,
+        color,
       }: {
         level: GroupLevel;
         title: string;
         description: string;
-      }) => createGroup(parent, level, title, description),
+        color: ContentColor | null;
+      }) => createGroup(parent, level, title, description, color),
       onSuccess: refresh,
     }),
   };

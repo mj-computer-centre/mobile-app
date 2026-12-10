@@ -16,7 +16,7 @@ Everything is in your name: the Play Store listing, the student data and all acc
 
 1. **Sign in** with one tap using their Google account.
 2. **One-time form:** phone number, the course they are interested in, and village or city.
-3. **Home:** banner slider, course cards and newly added lessons.
+3. **Home:** banner slider, course cards and newly added lessons. (The banners were replaced by notices on 6 December 2026: section 16.)
 4. **Courses:** every course card shows **₹0**, the original price crossed out (for example ~~₹14,999~~) and **100% OFF**.
 5. **Course page:** picture, short description, "About this course" points (duration, support timings, certificate), then the units: _Unit 1 – Fundamentals of Computer_, _Unit 2 – …_
 6. **Video screen:** the video plays inside the app. Below it are the unit's other lessons and the notes PDF. The next video starts by itself.
@@ -35,7 +35,7 @@ The admin panel works in two places: an **Admin tab inside the app**, which only
 - **Videos:** paste one YouTube video link, or paste a playlist link to add all its videos in one go. The title and thumbnail fill in automatically.
 - **PDFs:** upload notes for a whole unit, or attach a PDF to one video.
 - **Warnings:** the app tells you if a YouTube video cannot play in apps (embedding switched off, or the video is Private).
-- **Home banners and contact details:** change them any time.
+- **Home banners and contact details:** change them any time. (Since 6 December 2026: Home notices, section 16.)
 - **Students:** see everyone who signed up (name, email, phone, course of interest) and download the list for Excel from the website.
 - **Staff:** add or remove people who can upload content. Only you can do this.
 
@@ -238,6 +238,74 @@ Things to know:
 
 **Following the testers.** Admin → Students has one more tab, **Daily**: the students who have been seen every day since 1 December, on the app or the website. Each row shows the Google account the student signs in with and a square for each day, so you can match them with the testers in Play Console. A student who has not opened the app yet today stays on the list until midnight; the line above the list says how many have been seen today. The list you download has two more columns: the days each student was seen since 1 December, and whether they missed none.
 
+## 16. Update, 6 December 2026
+
+**Notices on Home.** You can now put a notice in front of every student: today's class, an update to install, a holiday, fees. Notices sit inside the greeting at the top of Home, where the next test is. A test that is open right now stays first, because its clock is running.
+
+- **Admin → Home notices** has three ready starts: **Today's class** (it takes itself down at the end of the day), **Update the app** (with a button to the Play Store, shown in the Android app only) and **Something else**.
+- A notice has a heading, a few lines, a look (Notice, Class, Important, App update) and, if you like, one button: the app's Play Store page, a course, or a web link.
+- You choose where it shows (everywhere, the app only, the website only) and can give it a time to come down by itself.
+- While you type, the form shows the notice as students will see it.
+- Home shows the first three notices that are switched on. The list tells you when one is switched on but not showing.
+
+Things to know:
+
+- A student whose app is older than this update does not see notices. So an "Update the app" notice reaches students from the next update onwards; the website shows notices to everyone at once.
+- A notice is read when a student opens Home. It does not ring the bell or send a notification.
+
+**The banners are gone.** The picture banners did not sit well on Home, so they are removed, and "Home banners" has left the admin panel. The one banner that was showing is switched off, not deleted, so that phones with an older version of the app stop showing it too.
+
+**A colour for each course, unit, lesson and chapter.** Each can now have a background colour, chosen from eight. **Background colour** is on the course form, on the page of a unit, lesson or chapter, and in the form that makes a new one.
+
+- A course's card takes the colour, and its cover too while it has no picture.
+- A unit, lesson or chapter takes it wherever it is listed, and on its own page.
+- The colours are a fixed list, so every one stays easy to read in the light and the dark look of the app.
+- A student whose app is older than this update sees everything without colours.
+
+**Typing on a phone.** When the keyboard opened on a form (a new course, a new test, a question), it covered the box being typed in. Now the page ends where the keyboard begins, and pop-up forms stand on top of it. This is fixed for every form in the app, not only those two.
+
+## 17. Update, 9 December 2026
+
+Six things asked for on 9 December, and one found on the way.
+
+**Zoom on a video.** Under every video there are now two keys, zoom out and zoom in, with the zoom between them (1× to 4×).
+
+- In the Android app two fingers pinch the video bigger, as in a photo, towards where the fingers are. (On the website a zoom starts with the + key.)
+- Zoomed, the picture is dragged with a finger to the part you want, pinched bigger or smaller, and a tap pauses or plays it. YouTube's own buttons are out of reach while zoomed; zoom out to 1× to use them.
+- **Full screen is now the app's own** (the key at the right of the same bar), so zoom works in full screen too, where it matters most for small text. The phone's Back key leaves full screen.
+- On the website the zoom keys are there as well; full screen there is still YouTube's button, and is not zoomed.
+
+**Stars for a video.** Under each video a student gives one to five stars, and can change them. Everyone sees the video's average and how many gave stars. In **Admin → Library** each video shows its stars ("★ 4.5 from 23"), so you know which classes to record again. Nobody is shown who gave which stars, staff included.
+
+**Videos, notes and tests each have their own tab.** The Lessons tab of a course, and the list under a playing video, now hold videos only (inside their units, lessons and chapters). PDF notes are on the Notes tab and tests on the Tests tab; neither is repeated among the videos. The **Open notes** button under a video that has notes stays.
+
+**Live classes.** Add a YouTube live stream's link to a unit exactly as you add any video (you can do it before the class, from YouTube's "Schedule" link, or the moment you go live).
+
+- While the class is on, Home opens with a **LIVE** card with the class's picture and a **Watch live** button, the way YouTube shows one. Before that, Home says when it starts ("Starts in 12 minutes", "Today at 5:00 PM").
+- The app asks YouTube whether the class is really on, so the card appears when you start and goes when you stop, not by the clock.
+- When the class is over it stays in the same unit as an ordinary video. Nothing more to do.
+- One thing to check on your YouTube channel before the first class: YouTube lets a live stream play inside another app only for channels with "advanced features" switched on (YouTube Studio → Settings → Channel → Feature eligibility). Try one short test stream first.
+
+**Home has more on it.** From the top: a class that is live, the test you are taking or can take, the centre's notices, the next test; then every other test that is open this minute, Continue learning, the centre's documents, and the courses.
+
+**The screen stays on while a video plays.** It used to switch itself off after a minute without a touch. It is kept on while the video plays and let go when it is paused.
+
+**Documents for each centre.** In **Admin → Documents**, paste a Google Drive link (a file such as a PDF, or a Google Doc, Sheet or Slides), give it a name, and choose the centre it is for, or every centre.
+
+- Students find them on Home and on a Documents page. A student is asked once which centre is theirs; the phone remembers.
+- A document opens **inside the app only**, in a reader that shows Drive's preview and nothing else. The reader cannot download at all (Google Slides shows its own "Download as PDF" in a menu; pressing it does nothing), and every way out of the preview (Drive's own page, "open in the app", a link inside the file) is refused. While it is open the phone takes **no screenshot and no screen recording**, and its words cannot be selected or copied.
+- **The website does not show documents**: a browser cannot stop a screenshot. It says "Read this in the app".
+- **Two settings only you can make, in Google Drive, for each file.** (1) Share → "Anyone with the link" as Viewer; otherwise students get a sign-in page. (2) Share → the gear → switch off "Viewers and commenters can see the option to download, print and copy". Inside the app nothing can be downloaded whatever you set. The second setting is for outside the app: a file whose link is open can be downloaded in a browser by someone who gets hold of the link, unless Drive itself forbids it. The form reminds you of both.
+- A folder link is not taken; add files one at a time.
+- A student can still photograph the screen with another phone. No app can stop that.
+
+**Found on the way: videos now start by themselves.** The page that holds the player did not understand "play" and "pause" from the app, so a video waited for a press when its page opened. That is fixed (it is on the website, so it reaches every version of the app when this goes live), and it is what lets a tap pause a zoomed video. A video also waits now while its notes or a comment are open in front of it, and carries on when the student comes back.
+
+Things to know:
+
+- All of this needs the next update of the Android app (build 13), except the tabs, the stars and the documents list on the website, which are there at once. A student on an older app sees no stars, no live card and no documents, and keeps YouTube's own full screen.
+- A live class is announced on Home; it does not ring the bell or send a notification.
+
 ## Appendix: technical details (for the developer)
 
 | Part           | Choice                                                                                                                                                                                                                     |
@@ -247,7 +315,7 @@ Things to know:
 | PDF            | `react-native-pdf`, cached with `expo-file-system`                                                                                                                                                                         |
 | Login          | `@react-native-google-signin/google-signin` with Supabase Auth (`signInWithIdToken`); Supabase OAuth on the web                                                                                                            |
 | Backend        | Supabase: Postgres with row-level security, Storage bucket `notes`, Edge Functions                                                                                                                                         |
-| Pictures       | Cloudinary for course covers and banners; Cloudflare Workers AI (FLUX.1 schnell) for AI covers. Keys are function secrets                                                                                                  |
+| Pictures       | Cloudinary for course covers (and, until 6 Dec 2026, banners); Cloudflare Workers AI (FLUX.1 schnell) for AI covers. Keys are function secrets                                                                             |
 | Edge Functions | `youtube-meta`: title, thumbnail, duration, playlist import, embeddable and privacy check via YouTube Data API v3, key stored as a secret. `delete-account`. `upload-image`, `remove-images`, `course-image` for pictures. |
 | Website        | Same Expo code exported for web (public pages, student app, admin panel), hosted as a static site under the owner's account                                                                                                |
 | Push (later)   | `expo-notifications`                                                                                                                                                                                                       |
@@ -265,7 +333,9 @@ course_sections  course_id, section_id, sort_order
 lessons          id, type (video | pdf), title, youtube_video_id, thumbnail_url,
                  duration_seconds, pdf_path, notes_pdf_id   -- reusable
 section_lessons  section_id, lesson_id, sort_order
-banners          id, image_url, course_id, sort_order, is_active
+banners          id, image_url, course_id, sort_order, is_active   -- retired 6 Dec 2026; kept for older builds
+home_notices     id, title, body, kind, link_kind, course_id, link_url, link_label,
+                 audience, ends_at, is_active, position            -- since 6 Dec 2026
 app_settings     phone, whatsapp, address, map_link, timings, social_links, play_store_url
 tests            id, title, description, course_id, duration_minutes, starts_at, ends_at,
                  allow_late, show_review, pass_percent, is_published

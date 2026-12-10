@@ -1,7 +1,18 @@
 import { courseCardProgress, type CourseProgress, type CourseSummary } from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Badge, Icon, Key, keyDepth, ProgressBar, radius, spacing } from '@/ui';
+import {
+  AppText,
+  Badge,
+  Icon,
+  Key,
+  keyDepth,
+  ProgressBar,
+  radius,
+  spacing,
+  useTheme,
+  useTint,
+} from '@/ui';
 
 import { CourseCover } from './course-cover';
 import { PriceTag } from './price-tag';
@@ -18,7 +29,10 @@ export interface CourseCardProps {
   progress?: CourseProgress | undefined;
 }
 
-/** A course, as a large key: pressing it opens the course. */
+/**
+ * A course, as a large key: pressing it opens the course. When the centre has chosen a colour
+ * for the course, the key's face takes it as its background.
+ */
 export function CourseCard({
   course,
   onPress,
@@ -27,10 +41,14 @@ export function CourseCard({
   showDraftBadge,
   progress,
 }: CourseCardProps) {
+  const { colors, dark } = useTheme();
+  const tint = useTint(course.color);
   const done = course.comingSoon ? null : courseCardProgress(progress);
   return (
     <Key
       tone="neutral"
+      // A dark key stands on a darker edge, whatever its colour; a light one on its own line.
+      tint={tint ? { face: tint.soft, edge: dark ? colors.keyEdge : tint.line } : undefined}
       depth={keyDepth.lg}
       cornerRadius={radius.lg}
       lifts
@@ -40,9 +58,9 @@ export function CourseCard({
         .join(', ')}
       accessibilityHint="Opens the course"
       style={width ? { width } : stretch ? styles.stretch : undefined}
-      faceStyle={styles.face}>
+      faceStyle={[styles.face, tint ? { borderWidth: 1, borderColor: tint.line } : null]}>
       <View>
-        <CourseCover title={course.title} imageUrl={course.imageUrl} />
+        <CourseCover title={course.title} imageUrl={course.imageUrl} color={course.color} />
         {course.comingSoon ? (
           <View style={styles.flag}>
             <Badge label="Coming soon" tone="accent" icon="clock-outline" />

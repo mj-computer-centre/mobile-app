@@ -1,14 +1,16 @@
 /** What screens work with. Repositories map database rows into these (see mappers.ts). */
 import type { GroupLevel } from '../db';
+import type { ContentColor } from './colors';
 
 /**
  * The phone keeps these shapes on disk between app updates (apps/mobile/src/lib/query-persister.ts).
  * Add one whenever a shape below changes, so an update drops the old copies instead of reading
  * them as the new shape. Version 1 held a course's `units`; version 2 holds its `contents` tree,
  * and a build that read a version 1 copy as version 2 closed the moment a course opened.
- * Version 3 adds `comingSoon` to every course.
+ * Version 3 adds `comingSoon` to every course. Version 4 adds `color` to every course and to
+ * the courses and groups inside one.
  */
-export const CATALOG_CACHE_VERSION = 3;
+export const CATALOG_CACHE_VERSION = 4;
 
 export interface CourseSummary {
   id: string;
@@ -23,6 +25,8 @@ export interface CourseSummary {
   isPublished: boolean;
   /** Announced, not open yet: the card shows, what it holds does not (until staff open it). */
   comingSoon: boolean;
+  /** The background colour the centre chose for its card; null for none. */
+  color: ContentColor | null;
 }
 
 export interface PdfLesson {
@@ -74,6 +78,8 @@ export interface CourseNode extends NodeBase {
   description: string;
   /** Shown as is: "DCA". */
   label: string;
+  /** The background colour the centre chose for it; null for none. */
+  color: ContentColor | null;
   children: ContentNode[];
 }
 
@@ -88,6 +94,8 @@ export interface GroupNode extends NodeBase {
   number: number;
   /** "Unit 3 – MS Office", "Chapter 2 – Tables". */
   label: string;
+  /** The background colour the centre chose for it; null for none. */
+  color: ContentColor | null;
   children: ContentNode[];
 }
 

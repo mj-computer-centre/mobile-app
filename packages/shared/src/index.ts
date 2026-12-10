@@ -5,6 +5,7 @@ export * from './storage';
 export * from './db';
 
 export * from './catalog/types';
+export * from './catalog/colors';
 export * from './catalog/tree';
 export * from './catalog/mappers';
 export * from './catalog/ordering';
@@ -17,6 +18,7 @@ export * from './youtube/thumbnail';
 export * from './youtube/meta-contract';
 
 export * from './player/navigation-policy';
+export * from './player/zoom';
 
 export * from './datetime/format';
 
@@ -34,6 +36,13 @@ export * from './comments/comments';
 export * from './comments/notifications';
 
 export * from './site/outline';
+
+export * from './home/notices';
+
+export * from './ratings/ratings';
+export * from './live/live';
+export * from './documents/drive';
+export * from './documents/documents';
 
 export * from './ai/course-image-contract';
 
@@ -54,3 +63,5 @@ export * from './schemas/staff';
 export * from './schemas/test';
 export * from './schemas/test-series';
 export * from './schemas/comment';
+export * from './schemas/notice';
+export * from './schemas/document';

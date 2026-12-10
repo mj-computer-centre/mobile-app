@@ -1,6 +1,8 @@
-// Minimal YouTube Data API v3 client: video details and playlist contents.
+// Minimal YouTube Data API v3 client: video details, playlist contents, and whether a video is
+// a live stream.
 // Quota: videos.list, playlists.list and playlistItems.list cost 1 unit per call; a 200-video
 // playlist costs about 9 units of the free 10,000 a day.
+import type { YoutubeLiveState } from './live-state.ts';
 import { parseIsoDuration } from './youtube-parsing.ts';
 
 const API = 'https://www.googleapis.com/youtube/v3';
@@ -14,6 +16,10 @@ export interface VideoMeta {
   durationSeconds: number | null;
   embeddable: boolean;
   privacyStatus: string;
+  /** A live stream that is on now or still to start; 'none' for an ordinary video. */
+  live: 'none' | 'upcoming' | 'live';
+  /** When the stream starts (as scheduled), or when it started. */
+  liveStartsAt: string | null;
 }
 
 interface Thumbnail {
@@ -22,9 +28,32 @@ interface Thumbnail {
 
 interface VideoResource {
   id: string;
-  snippet?: { title?: string; thumbnails?: Record<string, Thumbnail | undefined> };
+  snippet?: {
+    title?: string;
+    thumbnails?: Record<string, Thumbnail | undefined>;
+    liveBroadcastContent?: string;
+  };
   contentDetails?: { duration?: string };
   status?: { embeddable?: boolean; privacyStatus?: string };
+  liveStreamingDetails?: {
+    scheduledStartTime?: string;
+    actualStartTime?: string;
+    actualEndTime?: string;
+  };
+}
+
+function toLiveState(video: VideoResource): YoutubeLiveState {
+  const said = video.snippet?.liveBroadcastContent;
+  const details = video.liveStreamingDetails;
+  return {
+    state: said === 'live' || said === 'upcoming' ? said : 'none',
+    scheduledStart: details?.scheduledStartTime ?? null,
+    actualStart: details?.actualStartTime ?? null,
+    actualEnd: details?.actualEndTime ?? null,
+    durationSeconds: video.contentDetails?.duration
+      ? parseIsoDuration(video.contentDetails.duration)
+      : null,
+  };
 }
 
 async function call<T>(
@@ -43,6 +72,7 @@ async function call<T>(
 
 function toVideoMeta(video: VideoResource): VideoMeta {
   const thumbs = video.snippet?.thumbnails ?? {};
+  const live = toLiveState(video);
   return {
     videoId: video.id,
     title: video.snippet?.title?.slice(0, 200) || 'Untitled video',
@@ -56,6 +86,13 @@ function toVideoMeta(video: VideoResource): VideoMeta {
       : null,
     embeddable: video.status?.embeddable ?? false,
     privacyStatus: video.status?.privacyStatus ?? 'unknown',
+    live: live.state,
+    liveStartsAt:
+      live.state === 'live'
+        ? (live.actualStart ?? live.scheduledStart)
+        : live.state === 'upcoming'
+          ? live.scheduledStart
+          : null,
   };
 }
 
@@ -66,12 +103,39 @@ export async function fetchVideos(ids: string[], apiKey: string): Promise<VideoM
     const batch = ids.slice(start, start + 50);
     const page = await call<{ items?: VideoResource[] }>(
       'videos',
-      { part: 'snippet,contentDetails,status', id: batch.join(','), maxResults: '50' },
+      {
+        part: 'snippet,contentDetails,status,liveStreamingDetails',
+        id: batch.join(','),
+        maxResults: '50',
+      },
       apiKey,
     );
     for (const video of page?.items ?? []) byId.set(video.id, toVideoMeta(video));
   }
   return ids.map((id) => byId.get(id)).filter((video): video is VideoMeta => video !== undefined);
+}
+
+/**
+ * What YouTube says about each stream, by video id (up to 50 ids: one request, one unit of
+ * quota). A video YouTube no longer has is missing from the answer.
+ */
+export async function fetchLiveStates(
+  ids: string[],
+  apiKey: string,
+): Promise<Map<string, YoutubeLiveState>> {
+  const states = new Map<string, YoutubeLiveState>();
+  if (ids.length === 0) return states;
+  const page = await call<{ items?: VideoResource[] }>(
+    'videos',
+    {
+      part: 'snippet,contentDetails,liveStreamingDetails',
+      id: ids.slice(0, 50).join(','),
+      maxResults: '50',
+    },
+    apiKey,
+  );
+  for (const video of page?.items ?? []) states.set(video.id, toLiveState(video));
+  return states;
 }
 
 export interface PlaylistMeta {

@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { useKeyboardOverlap } from '../keyboard';
 import { keyframes, motion, useMotion } from '../motion';
 import {
   gradients,
@@ -47,6 +48,10 @@ export function Screen({
   const { colors, dark } = useTheme();
   const { isWide } = useLayout();
   const { reduced } = useMotion();
+  // Room for the keyboard: the page ends where the keys begin, so the field being typed in
+  // (and a bar pinned under the page) stays in view.
+  const body = useRef<ComponentRef<typeof View>>(null);
+  const keyboard = useKeyboardOverlap(body);
   // A screen's content arrives once, together: up a little and into view.
   const inner = (
     <Animated.View
@@ -77,33 +82,37 @@ export function Screen({
           backgroundImage: dark ? gradients.pageDark : gradients.pageLight,
         },
       ]}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRefresh ? (
-              <RefreshControl
-                refreshing={Boolean(refreshing)}
-                onRefresh={onRefresh}
-                tintColor={colors.primary}
-                colors={[colors.primary]}
-              />
-            ) : undefined
-          }>
-          {inner}
-          {footer}
-        </ScrollView>
-      ) : (
-        inner
-      )}
-      {bottomBar}
+      {/* `collapsable` off: it is measured on the screen, so it must be a real view. */}
+      <View ref={body} collapsable={false} style={[styles.body, { paddingBottom: keyboard }]}>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={Boolean(refreshing)}
+                  onRefresh={onRefresh}
+                  tintColor={colors.primary}
+                  colors={[colors.primary]}
+                />
+              ) : undefined
+            }>
+            {inner}
+            {footer}
+          </ScrollView>
+        ) : (
+          inner
+        )}
+        {bottomBar}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  body: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   inner: {
     flex: 1,

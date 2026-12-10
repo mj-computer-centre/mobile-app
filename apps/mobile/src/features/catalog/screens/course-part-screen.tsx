@@ -10,8 +10,10 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  radius,
   Screen,
   spacing,
+  useTint,
 } from '@/ui';
 
 import { Breadcrumbs } from '../components/breadcrumbs';
@@ -26,13 +28,18 @@ import { useCourseDetail } from '../hooks';
  */
 export function CoursePartScreen({ courseId, partKey }: { courseId: string; partKey: string }) {
   const course = useCourseDetail(courseId);
+  const found = course.data ? findNode(course.data.contents, partKey) : null;
+  // The colour the centre gave this unit, lesson or chapter: its heading stands on it.
+  const tint = useTint(
+    found && (found.type === 'course' || found.type === 'group') ? found.color : null,
+  );
 
   if (course.isPending) return <LoadingState />;
   if (course.isError)
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
 
   const detail = course.data;
-  const node = findNode(detail.contents, partKey);
+  const node = found;
   if (!node || (node.type !== 'course' && node.type !== 'group')) {
     return (
       <EmptyState
@@ -58,9 +65,13 @@ export function CoursePartScreen({ courseId, partKey }: { courseId: string; part
   return (
     <Screen edges={[]} refreshing={course.isRefetching} onRefresh={() => void course.refetch()}>
       <Stack.Screen options={{ title: node.title }} />
-      <View style={styles.heading}>
+      <View
+        style={[
+          styles.heading,
+          tint ? [styles.tinted, { backgroundColor: tint.soft, borderColor: tint.line }] : null,
+        ]}>
         <Breadcrumbs courseId={courseId} courseTitle={detail.title} trail={above} />
-        <Badge label={containerKind(node)} tone="primary" />
+        <Badge label={containerKind(node)} tone="primary" tint={tint} />
         <AppText variant="display" accessibilityRole="header">
           {node.type === 'group' ? node.label : node.title}
         </AppText>
@@ -82,4 +93,5 @@ export function CoursePartScreen({ courseId, partKey }: { courseId: string; part
 
 const styles = StyleSheet.create({
   heading: { gap: spacing.sm, alignItems: 'flex-start' },
+  tinted: { padding: spacing.lg, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
 });

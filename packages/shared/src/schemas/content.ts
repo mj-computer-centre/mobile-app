@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CONTENT_COLOR_NAME } from '../catalog/colors';
 import { parseYouTubeUrl } from '../youtube/parse-url';
 
 export const sectionFormSchema = z.object({
@@ -9,6 +10,11 @@ export const sectionFormSchema = z.object({
     .min(1, 'Enter the unit name')
     .max(120, 'Keep the name under 120 characters'),
   description: z.string().trim().max(500, 'Keep the description under 500 characters'),
+  /**
+   * The background colour of the unit, lesson or chapter wherever it is listed, by name; null
+   * for none. Any name the database takes, not only the ones this build can show.
+   */
+  color: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
 });
 
 export type SectionFormValues = z.infer<typeof sectionFormSchema>;

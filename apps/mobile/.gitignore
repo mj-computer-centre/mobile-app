@@ -41,3 +41,5 @@ example
 # generated native folders
 /ios
 /android
+# the app's own native modules are kept; what Gradle builds from them is not
+/modules/*/android/build/

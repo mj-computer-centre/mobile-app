@@ -5,11 +5,12 @@ import {
   type GroupLevel,
   type SectionFormValues,
 } from '@mcc/shared';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { Button, FormTextField, spacing } from '@/ui';
 
+import { ColorField } from '../../shared/color-field';
 import { ErrorNotice } from '../../shared/error-notice';
 import { useUpdateSection } from '../hooks';
 
@@ -41,6 +42,17 @@ export function SectionDetailsForm({
         name="description"
         label="Description (optional)"
         multiline
+      />
+      <Controller
+        control={control}
+        name="color"
+        render={({ field }) => (
+          <ColorField
+            value={field.value}
+            onChange={field.onChange}
+            hint={`The colour of this ${LEVEL_NAMES[level].toLowerCase()} wherever students see it listed.`}
+          />
+        )}
       />
       <ErrorNotice error={update.error} />
       <Button

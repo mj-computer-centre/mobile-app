@@ -1,9 +1,10 @@
-import { LEVEL_NAMES, type GroupLevel } from '@mcc/shared';
+import { LEVEL_NAMES, type ContentColor, type GroupLevel } from '@mcc/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, spacing, TextField } from '@/ui';
 
+import { ColorField } from '../../shared/color-field';
 import { ErrorNotice } from '../../shared/error-notice';
 
 const EXAMPLES: Record<GroupLevel, string> = {
@@ -16,13 +17,14 @@ export interface NewGroupFormProps {
   level: GroupLevel;
   saving: boolean;
   error: unknown;
-  onCreate: (values: { title: string; description: string }) => void;
+  onCreate: (values: { title: string; description: string; color: ContentColor | null }) => void;
 }
 
-/** The name, and a line about it, of a new unit, lesson or chapter. */
+/** The name of a new unit, lesson or chapter, a line about it, and its colour if it has one. */
 export function NewGroupForm({ level, saving, error, onCreate }: NewGroupFormProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [color, setColor] = useState<ContentColor | null>(null);
   const name = LEVEL_NAMES[level];
   return (
     <View style={{ gap: spacing.lg }}>
@@ -41,13 +43,14 @@ export function NewGroupForm({ level, saving, error, onCreate }: NewGroupFormPro
         maxLength={500}
         multiline
       />
+      <ColorField value={color} onChange={setColor} />
       <ErrorNotice error={error} />
       <Button
         label={`Create ${name.toLowerCase()}`}
         icon="plus"
         loading={saving}
         disabled={!title.trim()}
-        onPress={() => onCreate({ title, description })}
+        onPress={() => onCreate({ title, description, color })}
       />
     </View>
   );

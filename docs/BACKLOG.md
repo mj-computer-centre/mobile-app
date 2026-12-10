@@ -16,20 +16,34 @@ Status: `done` (built and verified by `pnpm check`), `todo`, `blocked` (needs th
 
 ## Student app (STU)
 
-| ID     | Story                                                                                       | Status |
-| ------ | ------------------------------------------------------------------------------------------- | ------ |
-| STU-01 | Google sign-in (native) and Supabase OAuth (web)                                            | done   |
-| STU-02 | One-time profile form: name, mobile, village/town, course of interest                       | done   |
-| STU-03 | Home: greeting, next test, banners, course row, call and WhatsApp keys                      | done   |
-| STU-04 | Courses list with ₹0 / crossed-out price / % off                                            | done   |
-| STU-05 | Course page: about points, units (Unit N – title), lessons, the course's tests              | done   |
-| STU-06 | In-app YouTube player with navigation guard, next video, Up next card, full-screen rotation | done   |
-| STU-07 | In-app PDF viewer with on-device cache                                                      | done   |
-| STU-08 | Catalog cached on the device for offline reopening                                          | done   |
-| STU-09 | Contact tab from editable settings                                                          | done   |
-| STU-10 | Profile: edit, share app, privacy policy, sign out, delete account                          | done   |
-| STU-11 | Public privacy policy and account-deletion pages                                            | done   |
-| STU-12 | Mobile number required: no lessons or tests until it is given, enforced by the database     | done   |
+| ID     | Story                                                                                                                                                                                                                                         | Status |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| STU-01 | Google sign-in (native) and Supabase OAuth (web)                                                                                                                                                                                              | done   |
+| STU-02 | One-time profile form: name, mobile, village/town, course of interest                                                                                                                                                                         | done   |
+| STU-03 | Home: greeting, the centre’s notices, next test, course row, call and WhatsApp keys                                                                                                                                                           | done   |
+| STU-04 | Courses list with ₹0 / crossed-out price / % off                                                                                                                                                                                              | done   |
+| STU-05 | Course page: about points, units (Unit N – title), lessons, the course's tests                                                                                                                                                                | done   |
+| STU-06 | In-app YouTube player with navigation guard, next video, Up next card, full-screen rotation                                                                                                                                                   | done   |
+| STU-07 | In-app PDF viewer with on-device cache                                                                                                                                                                                                        | done   |
+| STU-08 | Catalog cached on the device for offline reopening                                                                                                                                                                                            | done   |
+| STU-09 | Contact tab from editable settings                                                                                                                                                                                                            | done   |
+| STU-10 | Profile: edit, share app, privacy policy, sign out, delete account                                                                                                                                                                            | done   |
+| STU-11 | Public privacy policy and account-deletion pages                                                                                                                                                                                              | done   |
+| STU-12 | Mobile number required: no lessons or tests until it is given, enforced by the database                                                                                                                                                       | done   |
+| STU-13 | Notices on Home, inside the greeting: at most three, with a button to the Play Store, a course or a web link; for the app only or the website only; a test that can be taken now comes before them                                            | done   |
+| STU-14 | The colour the centre chose for a course, unit, lesson or chapter: on its card, panel, row and own page, light and dark, and on the public outline                                                                                            | done   |
+| STU-15 | Long notices on Home: show the first lines and open the rest on a press                                                                                                                                                                       | todo   |
+| STU-16 | Lessons tab and the list under the player hold videos only; PDF notes on the Notes tab, tests on the Tests tab, neither repeated among the videos                                                                                             | done   |
+| STU-17 | Stars for a video: one to five, changeable; everyone sees the average and the count, nobody who gave what                                                                                                                                     | done   |
+| STU-18 | Zoom on a video (keys, drag, pinch, tap to pause) and the app's own full screen, so zoom works there too; zoom keys on the website                                                                                                            | done   |
+| STU-19 | The screen stays on while a video plays; the video waits while another screen is in front of it                                                                                                                                               | done   |
+| STU-20 | Live classes on Home: a LIVE card while a YouTube stream is on, when it starts before that; YouTube is asked, not the clock; the class stays as a video afterwards                                                                            | done   |
+| STU-21 | Home lists every test that is open now, and the centre's documents for the student's branch                                                                                                                                                   | done   |
+| STU-22 | Documents: a Google Drive file read inside the app only; the reader cannot download (its WebView's download handler is removed by the app's own native module), no screenshot or recording, no copying; chosen branch remembered on the phone | done   |
+| STU-23 | Stay in full screen when the next video starts (today the next video opens on the page)                                                                                                                                                       | todo   |
+| STU-24 | Pinch to start a zoom from the whole picture, towards where the fingers are (Android: the app's own native view takes a two-finger touch from the video's page; on the website a zoom starts with the + key)                                  | done   |
+| STU-25 | Tie each student to one branch in their profile (chosen at sign-up, changed by staff), so documents can be limited to a branch by the database                                                                                                | todo   |
+| STU-26 | A Drive folder as one entry on the Documents list                                                                                                                                                                                             | todo   |
 
 ## Tests (TEST)
 
@@ -89,17 +103,20 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 
 ## Design (DSN)
 
-| ID     | Story                                                                                                                                                                                                      | Status |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| DSN-01 | Design system of keys: tokens, Anek Latin, light and dark ([design-system.md](architecture/design-system.md))                                                                                              | done   |
-| DSN-02 | Every student, admin and public screen rebuilt on it                                                                                                                                                       | done   |
-| DSN-03 | App icon, adaptive icon, splash mark and favicon (the MJCC key, cap, screen)                                                                                                                               | done   |
-| DSN-04 | Check the new look on 2–3 real Android phones, including a low-end one (with TST-02)                                                                                                                       | todo   |
-| DSN-05 | Light and motion ([ADR 0013](adr/0013-backlit-light-and-motion.md)): the stage, lit keys, the backlit keyboard that types the headline, arrivals, counting figures, shimmer, the live light, the key burst | done   |
-| DSN-06 | Check the motion on a low-end Android phone: smooth scrolling on Home and the public home page, no dropped frames while typing in a test                                                                   | todo   |
-| DSN-07 | Pictures on the stage: use a course's own cover in the home page's top section once covers exist                                                                                                           | todo   |
-| DSN-08 | Every search box: magnifying glass, placeholder, clear button (`SearchField`)                                                                                                                              | done   |
-| DSN-09 | An arrow up to the parent page where a refreshed or linked page has no back button                                                                                                                         | done   |
+| ID     | Story                                                                                                                                                                                                                                                                   | Status |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| DSN-01 | Design system of keys: tokens, Anek Latin, light and dark ([design-system.md](architecture/design-system.md))                                                                                                                                                           | done   |
+| DSN-02 | Every student, admin and public screen rebuilt on it                                                                                                                                                                                                                    | done   |
+| DSN-03 | App icon, adaptive icon, splash mark and favicon (the MJCC key, cap, screen)                                                                                                                                                                                            | done   |
+| DSN-04 | Check the new look on 2–3 real Android phones, including a low-end one (with TST-02)                                                                                                                                                                                    | todo   |
+| DSN-05 | Light and motion ([ADR 0013](adr/0013-backlit-light-and-motion.md)): the stage, lit keys, the backlit keyboard that types the headline, arrivals, counting figures, shimmer, the live light, the key burst                                                              | done   |
+| DSN-06 | Check the motion on a low-end Android phone: smooth scrolling on Home and the public home page, no dropped frames while typing in a test                                                                                                                                | todo   |
+| DSN-07 | Pictures on the stage: use a course's own cover in the home page's top section once covers exist                                                                                                                                                                        | todo   |
+| DSN-08 | Every search box: magnifying glass, placeholder, clear button (`SearchField`)                                                                                                                                                                                           | done   |
+| DSN-09 | An arrow up to the parent page where a refreshed or linked page has no back button                                                                                                                                                                                      | done   |
+| DSN-10 | Room for the keyboard on Android: pages end where the keys begin and sheets stand on top of them (`useKeyboardOverlap` in `Screen` and `Sheet`); a sheet’s body scrolls when it has less room than it needs                                                             | done   |
+| DSN-11 | Named colours for content ([ADR 0017](adr/0017-named-colours.md)): eight tints in the theme, each checked for contrast in both themes                                                                                                                                   | done   |
+| DSN-12 | Check the keyboard on a real phone with a taller keyboard (Hindi, or one with a number row): every admin form and the comment box (with TST-02). Known limit to settle then: in Android's split screen with the app in the lower half, the page is not moved far enough | todo   |
 
 ## Admin (ADM)
 
@@ -114,7 +131,7 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-07 | Upload unit-wise PDFs; attach topic-wise notes to a video                                                                                                                                                                      | done   |
 | ADM-08 | Library: units and lessons with usage counts, rename, delete                                                                                                                                                                   | done   |
 | ADM-09 | Students list, search, call, CSV export for Excel                                                                                                                                                                              | done   |
-| ADM-10 | Home banners: add, show/hide, link to course, reorder, delete                                                                                                                                                                  | done   |
+| ADM-10 | Home banners: add, show/hide, link to course, reorder, delete. Retired on 6 Dec 2026: ADM-20 took their place, and the `banners` table stays only for builds 12 and older                                                      | done   |
 | ADM-11 | Centre details form, with the Play Store link                                                                                                                                                                                  | done   |
 | ADM-12 | Staff management (owner only)                                                                                                                                                                                                  | done   |
 | ADM-13 | Staff shortcuts on the pages students see: New course on Courses (with drafts shown), Edit on a course, New test and Manage tests on Tests, Edit and Results on a test                                                         | done   |
@@ -124,19 +141,28 @@ How tests behave: [architecture/tests.md](architecture/tests.md).
 | ADM-18 | Students page day by day: closed-test tracker (12 testers × 14 days), students seen each day, search, filters (today, 7 days, away), 14-day strip per student; each student's 30 days with minutes watched and lessons per day | done   |
 | ADM-17 | Coming soon: a published course announced before it opens; its card shows, what it holds stays hidden from students and visitors                                                                                               | done   |
 | ADM-19 | Students page: a "Daily" tab with the students seen every day since 1 Dec, their Google accounts and days, for following Google Play's testers                                                                                 | done   |
+| ADM-20 | Home notices: write from a ready start (today’s class, update the app, anything else), a preview as students see it, switch on and off, reorder, delete, a time to come down by itself                                         | done   |
+| ADM-21 | A background colour for a course, unit, lesson or chapter: chosen on its form and when making a new one, shown on the admin’s lists                                                                                            | done   |
+| ADM-22 | Tell students of a new notice through the bell (today a notice is read when Home is opened)                                                                                                                                    | todo   |
+| ADM-23 | An "Update the app" notice only for phones whose app is older than a build the centre names; today a student who has updated still sees it until it is switched off (the app has to know its own build number first)           | todo   |
+| ADM-24 | Documents: add from a Google Drive link, for one branch or every branch; show, hide, change, remove; the form says what kind of link it read                                                                                   | done   |
+| ADM-25 | Library shows each video's stars and whether it is a live class                                                                                                                                                                | done   |
+| ADM-26 | Adding a live stream's link makes it a live class (also when the library had the video already)                                                                                                                                | done   |
+| ADM-27 | Check a document's Drive sharing when it is added (open to anyone with the link; download switched off) and warn if not: needs the Drive API switched on for the key                                                           | todo   |
+| ADM-28 | Tell students through the bell when a class goes live (with LTR-01)                                                                                                                                                            | todo   |
+| ADM-29 | Put the centre's documents in the centre's own order (today newest first)                                                                                                                                                      | todo   |
 
 ## Pictures (IMG)
 
-| ID     | Story                                                                                                                                                                                       | Status |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| IMG-01 | Course covers and banners kept on Cloudinary: `upload-image` and `remove-images` functions, signed requests, keys only in function secrets ([ADR 0011](adr/0011-pictures-on-cloudinary.md)) | done   |
-| IMG-02 | Covers and banners shown through Cloudinary at a fixed width, cropped to 16:9; pictures from before Cloudinary still shown from the `media` bucket                                          | done   |
-| IMG-03 | **Make one with AI**: four pictures drawn for a course, choose one; `course-image` function, 40 a day counted in the database ([ADR 0012](adr/0012-ai-course-pictures.md))                  | done   |
-| IMG-04 | Add or make a cover while creating a course; change or remove it later                                                                                                                      | done   |
-| IMG-05 | `pnpm images:verify` checks the Cloudinary and Cloudflare keys with real requests                                                                                                           | done   |
-| IMG-06 | Shrink a photo on the phone before uploading it (needs `expo-image-manipulator` and a new build)                                                                                            | todo   |
-| IMG-07 | Move the pictures still in the `media` bucket to Cloudinary, then empty the bucket                                                                                                          | todo   |
-| IMG-08 | AI pictures for home banners                                                                                                                                                                | todo   |
+| ID     | Story                                                                                                                                                                                                                 | Status |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| IMG-01 | Course covers (and, until 6 Dec 2026, home banners) kept on Cloudinary: `upload-image` and `remove-images` functions, signed requests, keys only in function secrets ([ADR 0011](adr/0011-pictures-on-cloudinary.md)) | done   |
+| IMG-02 | Covers shown through Cloudinary at a fixed width, cropped to 16:9; pictures from before Cloudinary still shown from the `media` bucket                                                                                | done   |
+| IMG-03 | **Make one with AI**: four pictures drawn for a course, choose one; `course-image` function, 40 a day counted in the database ([ADR 0012](adr/0012-ai-course-pictures.md))                                            | done   |
+| IMG-04 | Add or make a cover while creating a course; change or remove it later                                                                                                                                                | done   |
+| IMG-05 | `pnpm images:verify` checks the Cloudinary and Cloudflare keys with real requests                                                                                                                                     | done   |
+| IMG-06 | Shrink a photo on the phone before uploading it (needs `expo-image-manipulator` and a new build)                                                                                                                      | todo   |
+| IMG-07 | Move the pictures still in the `media` bucket to Cloudinary, then empty the bucket                                                                                                                                    | todo   |
 
 ## Content tree (TREE)
 

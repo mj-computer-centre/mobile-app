@@ -1,48 +1,43 @@
-import type { CentreFormValues, SettingsFormValues } from '@mcc/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CentreFormValues, NoticeFormValues, SettingsFormValues } from '@mcc/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { settingsKeys } from '@/features/contact';
-import type { PickedFile } from '@/lib/platform/picked-file';
+import { homeKeys } from '@/features/home';
 
-import { adminKeys, useRefreshContent } from '../shared/keys';
 import {
-  addBanner,
   addCentre,
-  deleteBanner,
+  createNotice,
   deleteCentre,
-  fetchAllBanners,
-  saveBannerOrder,
+  deleteNotice,
   saveCentreOrder,
+  saveNoticeOrder,
   saveSettings,
-  updateBanner,
+  setNoticeActive,
   updateCentre,
+  updateNotice,
 } from './api';
 
-export function useAllBanners() {
-  return useQuery({ queryKey: adminKeys.banners, queryFn: fetchAllBanners });
-}
-
-export function useBannerActions() {
-  const refresh = useRefreshContent();
+/**
+ * Writing, changing, switching, reordering and removing Home notices. Each change refreshes the
+ * list, which is also what Home on this device shows.
+ */
+export function useNoticeActions() {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: homeKeys.notices });
   return {
-    add: useMutation({
-      mutationFn: ({ file, position }: { file: PickedFile; position: number }) =>
-        addBanner(file, position),
-      onSuccess: refresh,
-    }),
+    create: useMutation({ mutationFn: createNotice, onSuccess: refresh }),
     update: useMutation({
-      mutationFn: ({
-        id,
-        ...changes
-      }: {
-        id: string;
-        isActive?: boolean;
-        courseId?: string | null;
-      }) => updateBanner(id, changes),
+      mutationFn: ({ id, values }: { id: string; values: NoticeFormValues }) =>
+        updateNotice(id, values),
       onSuccess: refresh,
     }),
-    reorder: useMutation({ mutationFn: saveBannerOrder, onSuccess: refresh }),
-    remove: useMutation({ mutationFn: deleteBanner, onSuccess: refresh }),
+    setActive: useMutation({
+      mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+        setNoticeActive(id, isActive),
+      onSuccess: refresh,
+    }),
+    reorder: useMutation({ mutationFn: saveNoticeOrder, onSuccess: refresh }),
+    remove: useMutation({ mutationFn: deleteNotice, onSuccess: refresh }),
   };
 }
 

@@ -7,6 +7,10 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { adminKeys, type DashboardStats, type StaffMember } from '@/features/admin';
 import { catalogKeys } from '@/features/catalog';
 import { settingsKeys, type CentreSettings } from '@/features/contact';
+import { documentsKeys } from '@/features/documents';
+import { homeKeys } from '@/features/home';
+import { liveKeys } from '@/features/live';
+import { ratingKeys } from '@/features/player';
 import { profileKeys, type Profile } from '@/features/profile';
 import { siteKeys } from '@/features/site';
 import { testsKeys, type MyTestsResult, type TestPaper } from '@/features/tests';
@@ -15,12 +19,14 @@ import { DEV_USER_ID, type DevBypassRole } from '@/lib/dev-bypass';
 import { seedAdminContentCache } from './demo-admin-content';
 import { seedDemoComments } from './demo-comments';
 import { demoCourses, demoId, demoLessons, outlineOf, toDetail, toSummary } from './demo-content';
+import { demoDocuments, demoLives, demoRating } from './demo-extras';
 import {
   demoStudentsWithProgress,
   seedDemoStudentPages,
   seedMyDemoProgress,
 } from './demo-progress';
 import { demoLeaderboard } from './demo-leaderboards';
+import { demoNotices } from './demo-notices';
 import { demoPublicTestSeries, demoTestSeries } from './demo-test-series';
 import { buildDemoTests, demoQuestions } from './demo-tests';
 
@@ -119,19 +125,25 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
 
   set(profileKeys.mine(DEV_USER_ID), demoProfile(role));
   set(catalogKeys.courses(true), demoCourses.map(toSummary));
-  set(catalogKeys.banners, []);
   set(
     catalogKeys.courseOptions,
     published.map((c) => ({ id: c.record.id, title: c.record.title })),
   );
   // Staff see draft tests inside a course; students do not (as row-level security decides).
   const staffView = role === 'owner' || role === 'admin';
+  set(homeKeys.notices, demoNotices(Date.now(), staffView));
   for (const demo of demoCourses)
     set(catalogKeys.course(demo.record.id), toDetail(demo, tests.records, staffView));
   // Progress in the first course: one video watched, the next half-way (Continue, ticks).
   const firstCourse = published[0] ? toDetail(published[0], tests.records, staffView) : undefined;
   const now = Date.now();
   seedMyDemoProgress(set, firstCourse, now);
+  // A class that is on, one about to start, the centre's documents, and stars on the videos.
+  set(liveKeys.lessons, demoLives(firstCourse, now));
+  set(documentsKeys.list, demoDocuments(demoCentres, staffView));
+  demoLessons.forEach((lesson, index) => {
+    if (lesson.kind === 'video') set(ratingKeys.video(lesson.id), demoRating(index));
+  });
 
   const myTests: MyTestsResult = { tests: tests.myTests, clockOffsetMs: 0 };
   const paper: TestPaper = {
@@ -204,7 +216,6 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(adminKeys.dashboard, dashboard);
   set(adminKeys.students, demoStudents);
   set(adminKeys.staff, staff);
-  set(adminKeys.banners, []);
   for (const demo of demoCourses) set(adminKeys.course(demo.record.id), demo.record);
   // The library and what each course, unit, lesson and chapter holds, from the same demo trees.
   seedAdminContentCache(queryClient);

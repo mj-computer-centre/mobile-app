@@ -1,4 +1,4 @@
-import { courseRowToForm, IMAGE_WIDTHS, toAppError } from '@mcc/shared';
+import { courseRowToForm, IMAGE_WIDTHS, toAppError, toContentColor } from '@mcc/shared';
 import { router, Stack } from 'expo-router';
 
 import { fileUrls } from '@/lib/file-urls';
@@ -71,6 +71,7 @@ export function CourseEditorScreen({ courseId }: { courseId: string }) {
         <CoverPicker
           title={course.title}
           description={course.short_description}
+          color={toContentColor(course.color)}
           // While a new picture is being stored, it is already shown.
           imageUri={replaceImage.variables?.uri ?? imageUrl}
           busy={replaceImage.isPending || clearImage.isPending}

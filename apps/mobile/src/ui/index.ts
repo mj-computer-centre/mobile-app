@@ -1,6 +1,7 @@
 // The design system. Screens import from '@/ui' only. docs/architecture/design-system.md
 // explains the tokens and when to use which component.
 export * from './theme';
+export * from './keyboard';
 export * from './motion';
 export * from './typewriter';
 export * from './count-up';
@@ -12,6 +13,7 @@ export * from './components/badge';
 export * from './components/brand';
 export * from './components/button';
 export * from './components/card';
+export * from './components/choice-keys';
 export * from './components/date-time-field';
 export * from './components/form-text-field';
 export * from './components/icon';

@@ -1,4 +1,4 @@
-// Database types generated from the linked Supabase project (last on 4 Dec 2026).
+// Database types generated from the linked Supabase project (last on 10 Dec 2026).
 // Regenerate after every migration is pushed, then run prettier on the file:
 //   pnpm dlx supabase gen types --remote --lang typescript --schema public > packages/shared/src/db/generated/database.types.ts
 // When that is not possible (no access to the project) update it by hand: it must match
@@ -147,6 +147,48 @@ export type Database = {
             columns: ['course_id'];
             isOneToOne: false;
             referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      centre_documents: {
+        Row: {
+          centre_id: string | null;
+          created_at: string;
+          drive_id: string;
+          drive_kind: string;
+          id: string;
+          is_active: boolean;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          centre_id?: string | null;
+          created_at?: string;
+          drive_id: string;
+          drive_kind: string;
+          id?: string;
+          is_active?: boolean;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          centre_id?: string | null;
+          created_at?: string;
+          drive_id?: string;
+          drive_kind?: string;
+          id?: string;
+          is_active?: boolean;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'centre_documents_centre_id_fkey';
+            columns: ['centre_id'];
+            isOneToOne: false;
+            referencedRelation: 'centres';
             referencedColumns: ['id'];
           },
         ];
@@ -477,6 +519,7 @@ export type Database = {
       courses: {
         Row: {
           about_points: string[];
+          color: string | null;
           coming_soon: boolean;
           created_at: string;
           duration_text: string;
@@ -494,6 +537,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           about_points?: string[];
+          color?: string | null;
           coming_soon?: boolean;
           created_at?: string;
           duration_text?: string;
@@ -510,6 +554,7 @@ export type Database = {
         };
         Update: {
           about_points?: string[];
+          color?: string | null;
           coming_soon?: boolean;
           created_at?: string;
           duration_text?: string;
@@ -525,6 +570,66 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      home_notices: {
+        Row: {
+          audience: string;
+          body: string;
+          course_id: string | null;
+          created_at: string;
+          ends_at: string | null;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          link_kind: string;
+          link_label: string | null;
+          link_url: string | null;
+          position: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          audience?: string;
+          body?: string;
+          course_id?: string | null;
+          created_at?: string;
+          ends_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          link_kind?: string;
+          link_label?: string | null;
+          link_url?: string | null;
+          position?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          audience?: string;
+          body?: string;
+          course_id?: string | null;
+          created_at?: string;
+          ends_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          link_kind?: string;
+          link_label?: string | null;
+          link_url?: string | null;
+          position?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'home_notices_course_id_fkey';
+            columns: ['course_id'];
+            isOneToOne: false;
+            referencedRelation: 'courses';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       lesson_activity_days: {
         Row: {
@@ -635,12 +740,54 @@ export type Database = {
           },
         ];
       };
+      lesson_ratings: {
+        Row: {
+          created_at: string;
+          lesson_id: string;
+          stars: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          lesson_id: string;
+          stars: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          lesson_id?: string;
+          stars?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lesson_ratings_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lesson_usage';
+            referencedColumns: ['lesson_id'];
+          },
+          {
+            foreignKeyName: 'lesson_ratings_lesson_id_fkey';
+            columns: ['lesson_id'];
+            isOneToOne: false;
+            referencedRelation: 'lessons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lessons: {
         Row: {
           created_at: string;
           duration_seconds: number | null;
           id: string;
           kind: Database['public']['Enums']['lesson_kind'];
+          live_starts_at: string | null;
+          live_status: string | null;
           notes_lesson_id: string | null;
           pdf_path: string | null;
           pdf_size_bytes: number | null;
@@ -655,6 +802,8 @@ export type Database = {
           duration_seconds?: number | null;
           id?: string;
           kind: Database['public']['Enums']['lesson_kind'];
+          live_starts_at?: string | null;
+          live_status?: string | null;
           notes_lesson_id?: string | null;
           pdf_path?: string | null;
           pdf_size_bytes?: number | null;
@@ -668,6 +817,8 @@ export type Database = {
           duration_seconds?: number | null;
           id?: string;
           kind?: Database['public']['Enums']['lesson_kind'];
+          live_starts_at?: string | null;
+          live_status?: string | null;
           notes_lesson_id?: string | null;
           pdf_path?: string | null;
           pdf_size_bytes?: number | null;
@@ -912,6 +1063,7 @@ export type Database = {
       };
       sections: {
         Row: {
+          color: string | null;
           created_at: string;
           description: string;
           id: string;
@@ -921,6 +1073,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          color?: string | null;
           created_at?: string;
           description?: string;
           id?: string;
@@ -929,6 +1082,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          color?: string | null;
           created_at?: string;
           description?: string;
           id?: string;
@@ -1504,6 +1658,7 @@ export type Database = {
         Args: { p_course_id: string; p_section_id: string };
         Returns: number;
       };
+      claim_live_check: { Args: Record<PropertyKey, never>; Returns: boolean };
       comment_feed: {
         Args: { p_limit?: number; p_target_id: string; p_target_type: string };
         Returns: {
@@ -1551,6 +1706,7 @@ export type Database = {
       course_tree: {
         Args: { p_course_id: string };
         Returns: {
+          color: string;
           depth: number;
           description: string;
           duration_seconds: number;
@@ -1672,6 +1828,36 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lesson_rating: {
+        Args: { p_lesson_id: string };
+        Returns: {
+          average: number;
+          mine: number;
+          ratings: number;
+        }[];
+      };
+      lesson_rating_totals: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          average: number;
+          lesson_id: string;
+          ratings: number;
+        }[];
+      };
+      live_lessons: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          course_id: string;
+          course_title: string;
+          lesson_id: string;
+          live_starts_at: string;
+          live_status: string;
+          parent_key: string;
+          thumbnail_url: string;
+          title: string;
+          youtube_video_id: string;
+        }[];
+      };
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1771,6 +1957,7 @@ export type Database = {
       public_course_tree: {
         Args: { p_course_id: string };
         Returns: {
+          color: string;
           depth: number;
           duration_seconds: number;
           has_notes: boolean;
@@ -1815,6 +2002,14 @@ export type Database = {
           title: string;
         }[];
       };
+      rate_lesson: {
+        Args: { p_lesson_id: string; p_stars: number };
+        Returns: {
+          average: number;
+          mine: number;
+          ratings: number;
+        }[];
+      };
       record_app_open: { Args: { p_platform?: string }; Returns: undefined };
       record_lesson_progress: {
         Args: {
@@ -1847,6 +2042,7 @@ export type Database = {
         Args: { p_course_id: string; p_section_ids: string[] };
         Returns: undefined;
       };
+      reorder_home_notices: { Args: { p_ids: string[] }; Returns: undefined };
       reorder_section_lessons: {
         Args: { p_lesson_ids: string[]; p_section_id: string };
         Returns: undefined;

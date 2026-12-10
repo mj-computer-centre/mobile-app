@@ -1,5 +1,5 @@
 import { COMMENT_RULES, COMMENT_RULES_NOTE } from '@mcc/shared';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Icon, Sheet, spacing } from '@/ui';
 
@@ -25,7 +25,8 @@ export function CommentRulesSheet({
       title="Before your first comment"
       description="Everyone who comments agrees to these rules."
       closeLabel="Cancel">
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      {/* On a small phone the rules scroll with the sheet, and the button after them. */}
+      <View style={styles.content}>
         {COMMENT_RULES.map((rule) => (
           <View key={rule} style={styles.rule}>
             <Icon name="check-circle-outline" size={20} color="primary" />
@@ -35,14 +36,13 @@ export function CommentRulesSheet({
         <AppText variant="caption" color="textMuted">
           {COMMENT_RULES_NOTE}
         </AppText>
-      </ScrollView>
+      </View>
       <Button label="I agree, post my comment" icon="check" loading={agreeing} onPress={onAgree} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 0 },
   content: { gap: spacing.md, paddingBottom: spacing.sm },
   rule: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   grow: { flex: 1 },

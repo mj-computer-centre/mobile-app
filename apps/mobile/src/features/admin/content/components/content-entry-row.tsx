@@ -10,6 +10,7 @@ import {
   spacing,
   Thumbnail,
   useTheme,
+  useTint,
   type IconName,
   type Tone,
 } from '@/ui';
@@ -90,6 +91,8 @@ export function ContentEntryRow({
   controls,
 }: ContentEntryRowProps) {
   const { colors } = useTheme();
+  // The colour the centre gave a course or group shows on its mark, as students will see it.
+  const tint = useTint(entry.type === 'course' || entry.type === 'group' ? entry.color : null);
   const kind = entryKind(entry);
   const subtitle = describe(entry);
 
@@ -103,7 +106,7 @@ export function ContentEntryRow({
         />
       ) : (
         <View style={styles.marker}>
-          <IconChip name={kind.icon} tone={kind.tone} size={40} />
+          <IconChip name={kind.icon} tone={kind.tone} size={40} tint={tint} />
         </View>
       )}
       <View style={styles.text}>

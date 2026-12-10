@@ -43,6 +43,7 @@ function row(
     test_duration_minutes: null,
     test_starts_at: null,
     test_ends_at: null,
+    color: null,
     ...partial,
   };
 }
@@ -181,12 +182,38 @@ describe('toContentTree', () => {
         is_paid: false,
         is_published: true,
         coming_soon: false,
+        color: 'teal',
         about_points: [],
       },
       rows,
       urls,
     );
     expect(course.contents).toHaveLength(3);
+    expect(course.color).toBe('teal');
+  });
+
+  it('carries the colour the centre chose, and none for a name it does not know', () => {
+    const coloured = toContentTree(
+      [
+        row({ key: 'c', item_type: 'course', title: 'DCA', color: 'teal' }),
+        row({ key: 'c.u', parent_key: 'c', item_type: 'section', title: 'Word', color: 'violet' }),
+        row({ key: 'c.u2', parent_key: 'c', item_type: 'section', title: 'Excel', position: 1 }),
+        // A colour added by a newer build, read by this one.
+        row({
+          key: 'c.u3',
+          parent_key: 'c',
+          item_type: 'section',
+          title: 'Tally',
+          position: 2,
+          color: 'magenta',
+        }),
+      ],
+      urls,
+    );
+    expect(findNode(coloured, 'c')).toMatchObject({ type: 'course', color: 'teal' });
+    expect(findNode(coloured, 'c.u')).toMatchObject({ type: 'group', color: 'violet' });
+    expect(findNode(coloured, 'c.u2')).toMatchObject({ color: null });
+    expect(findNode(coloured, 'c.u3')).toMatchObject({ color: null });
   });
 });
 
@@ -203,6 +230,7 @@ describe('walking the tree', () => {
       is_paid: false,
       is_published: true,
       coming_soon: false,
+      color: null,
       about_points: [],
     },
     rows,

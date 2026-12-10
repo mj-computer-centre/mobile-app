@@ -479,7 +479,10 @@ export function TestRunner({ test, attempt, paper, clockOffsetMs, onLeave }: Tes
         onClose={() => setPaletteOpen(false)}
         title="All questions"
         description={counts}>
-        <ScrollView style={styles.sheetGrid}>{grid}</ScrollView>
+        {/* Scrolls by itself, inside the sheet's own scroll, so Submit stays in view below it. */}
+        <ScrollView style={styles.sheetGrid} nestedScrollEnabled>
+          {grid}
+        </ScrollView>
         <Button
           label="Submit test"
           variant="accent"

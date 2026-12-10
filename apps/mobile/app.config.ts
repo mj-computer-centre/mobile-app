@@ -49,6 +49,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     blockedPermissions: [
       'android.permission.CAMERA',
       'android.permission.RECORD_AUDIO',
+      // expo-screen-capture declares this to learn of screenshots on Android 13, which the app
+      // does not do: it only keeps a document from being captured, and that needs no permission.
+      // Play asks an app to justify reading photos, so the store app must not declare it.
+      // (Its other permission, DETECT_SCREEN_CAPTURE, must stay: the library registers for it
+      // when the app starts on Android 14 and newer, and Android closes an app that registers
+      // without it. It is granted at install, asks the student nothing, and Play asks nothing
+      // about it.)
+      'android.permission.READ_MEDIA_IMAGES',
       ...(isDevelopmentBuild ? [] : ['android.permission.SYSTEM_ALERT_WINDOW']),
     ],
   },
@@ -88,7 +96,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        photosPermission: 'Pick pictures for course covers and home banners.',
+        photosPermission: 'Pick pictures for course covers.',
         cameraPermission: false,
         microphonePermission: false,
       },

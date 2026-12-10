@@ -2,17 +2,17 @@
 
 Computer courses for the students of Mishra Ji Computer Centre, Makhdumpur: YouTube video lessons and PDF notes that open **inside the app**, organised as course → unit → lessons, with **timed tests**, all managed by the owner from an admin panel in the app or on the web. The same code is the centre's **public website**: anyone can read what it teaches, and students can sign in there too.
 
-|          |                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------ |
-| App      | Expo SDK 58 (React Native 0.88), Expo Router, TanStack Query, react-hook-form + Zod        |
-| Website  | The same app exported for the web: public pages, the student app, the admin panel          |
-| Tests    | Timed multiple-choice tests; the clock, the one-attempt rule and marking are in Postgres   |
-| Design   | Its own design system of "keys" (`apps/mobile/src/ui`), light and dark, Anek Latin         |
-| Backend  | Supabase: Postgres with row-level security, Auth (Google), Storage, Edge Functions (Deno)  |
-| Video    | YouTube embed in a WebView with a navigation guard; self-hosted player page                |
-| PDFs     | react-native-pdf with on-device caching                                                    |
-| Pictures | Course covers and banners on Cloudinary; covers can be drawn by AI (Cloudflare Workers AI) |
-| Tooling  | pnpm workspaces, Turborepo, ESLint (with module-boundary rules), Prettier, Vitest          |
+|          |                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------- |
+| App      | Expo SDK 58 (React Native 0.88), Expo Router, TanStack Query, react-hook-form + Zod       |
+| Website  | The same app exported for the web: public pages, the student app, the admin panel         |
+| Tests    | Timed multiple-choice tests; the clock, the one-attempt rule and marking are in Postgres  |
+| Design   | Its own design system of "keys" (`apps/mobile/src/ui`), light and dark, Anek Latin        |
+| Backend  | Supabase: Postgres with row-level security, Auth (Google), Storage, Edge Functions (Deno) |
+| Video    | YouTube embed in a WebView with a navigation guard; self-hosted player page               |
+| PDFs     | react-native-pdf with on-device caching                                                   |
+| Pictures | Course covers on Cloudinary; covers can be drawn by AI (Cloudflare Workers AI)            |
+| Tooling  | pnpm workspaces, Turborepo, ESLint (with module-boundary rules), Prettier, Vitest         |
 
 ## Quick start
 

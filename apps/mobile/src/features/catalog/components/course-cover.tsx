@@ -1,11 +1,14 @@
+import type { ContentColor } from '@mcc/shared';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { coverTints, fonts, radius, Shine } from '@/ui';
+import { coverTints, fonts, radius, Shine, tints } from '@/ui';
 
 export interface CourseCoverProps {
   title: string;
   imageUrl: string | null;
+  /** The colour the centre chose for the course; without one the cover takes one from its title. */
+  color?: ContentColor | null | undefined;
   /** Rounded corners for a cover that stands alone; inside a card the card clips it. */
   rounded?: boolean;
 }
@@ -24,14 +27,21 @@ export function courseShortName(title: string): string {
   );
 }
 
-/** A course's own colour, from its title, so it is the same everywhere the course appears. */
 function titleHash(title: string): number {
   let hash = 0;
   for (let i = 0; i < title.length; i += 1) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
   return hash;
 }
 
-export function courseTint(title: string): { face: string; edge: string } {
+/**
+ * A course's own colour for its cover: the one the centre chose, or else one taken from its
+ * title, so that it is the same everywhere the course appears.
+ */
+export function courseTint(
+  title: string,
+  color?: ContentColor | null,
+): { face: string; edge: string } {
+  if (color) return { face: tints[color].face, edge: tints[color].edge };
   return coverTints[titleHash(title) % coverTints.length] ?? { face: '#2F45E3', edge: '#2337B8' };
 }
 
@@ -43,7 +53,7 @@ const PATTERN_KEYS = [0, 1, 2, 3, 4, 5];
  * colour with its short name set where a key carries its legend (top left) over a corner of a
  * keyboard, so cards never look empty or broken.
  */
-export function CourseCover({ title, imageUrl, rounded = false }: CourseCoverProps) {
+export function CourseCover({ title, imageUrl, color, rounded = false }: CourseCoverProps) {
   const shape = [styles.box, rounded && styles.rounded];
   if (imageUrl) {
     return (
@@ -59,7 +69,7 @@ export function CourseCover({ title, imageUrl, rounded = false }: CourseCoverPro
   }
   return (
     <View
-      style={[shape, { backgroundColor: courseTint(title).face }]}
+      style={[shape, { backgroundColor: courseTint(title, color).face }]}
       accessibilityLabel={`${title} cover`}>
       <View style={styles.pattern} pointerEvents="none">
         {PATTERN_ROWS.map((row) => (

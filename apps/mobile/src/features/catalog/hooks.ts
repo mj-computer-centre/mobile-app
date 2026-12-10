@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { fetchActiveBanners, fetchCourseDetail, fetchCourseOptions, fetchCourses } from './api';
+import { fetchCourseDetail, fetchCourseOptions, fetchCourses } from './api';
 
 /** Query keys for catalog data. Admin changes invalidate `catalogKeys.all`. */
 export const catalogKeys = {
   all: ['catalog'] as const,
   courses: (includeDrafts: boolean) => ['catalog', 'courses', { includeDrafts }] as const,
   course: (courseId: string) => ['catalog', 'course', courseId] as const,
-  banners: ['catalog', 'banners'] as const,
   courseOptions: ['catalog', 'course-options'] as const,
 };
 
@@ -24,10 +23,6 @@ export function useCourseDetail(courseId: string) {
     queryKey: catalogKeys.course(courseId),
     queryFn: () => fetchCourseDetail(courseId),
   });
-}
-
-export function useBanners() {
-  return useQuery({ queryKey: catalogKeys.banners, queryFn: fetchActiveBanners });
 }
 
 export function useCourseOptions() {

@@ -14,6 +14,7 @@ function row(
     duration_seconds: null,
     has_notes: null,
     test_duration_minutes: null,
+    color: null,
     ...partial,
   };
 }
@@ -36,7 +37,7 @@ describe('course outline for the website', () => {
       level: 'unit',
       position: 1,
     }),
-    row({ key: 'd', item_type: 'course', title: 'DCA', position: 0 }),
+    row({ key: 'd', item_type: 'course', title: 'DCA', position: 0, color: 'teal' }),
     row({
       key: 'd.w',
       parent_key: 'd',
@@ -44,6 +45,7 @@ describe('course outline for the website', () => {
       title: 'MS Word',
       level: 'unit',
       position: 0,
+      color: 'violet',
     }),
     row({
       key: 'd.w.c',
@@ -83,6 +85,16 @@ describe('course outline for the website', () => {
       word?.type === 'group' &&
         word.children.map((node) => (node.type === 'group' ? node.label : node.title)),
     ).toEqual(['Mail merge', 'Chapter 1 – Tables']);
+  });
+
+  it('carries the colours the centre chose', () => {
+    const dca = outline.contents[0];
+    expect(dca).toMatchObject({ type: 'course', color: 'teal' });
+    const units = dca?.type === 'course' ? dca.children : [];
+    expect(units.map((node) => (node.type === 'group' ? node.color : 'not a group'))).toEqual([
+      'violet',
+      null,
+    ]);
   });
 
   it('counts what the course holds, with notes attached to videos', () => {

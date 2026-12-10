@@ -1,4 +1,11 @@
-import { toLesson, type GroupLevel, type Lesson, type LessonRow } from '@mcc/shared';
+import {
+  toContentColor,
+  toLesson,
+  type ContentColor,
+  type GroupLevel,
+  type Lesson,
+  type LessonRow,
+} from '@mcc/shared';
 
 import { LESSON_FIELDS } from '@/features/catalog';
 import { run, runVoid } from '@/lib/data';
@@ -21,13 +28,21 @@ interface EntryBase {
 
 /** One thing a course or group holds, in the centre's order. */
 export type ContentEntry =
-  | (EntryBase & { type: 'course'; id: string; title: string; isPublished: boolean })
+  | (EntryBase & {
+      type: 'course';
+      id: string;
+      title: string;
+      isPublished: boolean;
+      color: ContentColor | null;
+    })
   | (EntryBase & {
       type: 'group';
       id: string;
       title: string;
       description: string;
       level: GroupLevel;
+      /** The background colour the centre chose for it; null for none. */
+      color: ContentColor | null;
     })
   | (EntryBase & { type: 'lesson'; lesson: Lesson })
   | (EntryBase & {
@@ -40,7 +55,13 @@ export type ContentEntry =
     });
 
 interface ChildRows {
-  section: { id: string; title: string; description: string; level: GroupLevel } | null;
+  section: {
+    id: string;
+    title: string;
+    description: string;
+    level: GroupLevel;
+    color: string | null;
+  } | null;
   lesson: LessonRow | null;
   test: {
     id: string;
@@ -54,10 +75,10 @@ interface ChildRows {
 interface EntryRow extends ChildRows {
   id: string;
   position: number;
-  child_course?: { id: string; title: string; is_published: boolean } | null;
+  child_course?: { id: string; title: string; is_published: boolean; color: string | null } | null;
 }
 
-const CHILD_FIELDS = `section:sections!{fk}(id, title, description, level),
+const CHILD_FIELDS = `section:sections!{fk}(id, title, description, level, color),
   lesson:lessons(${LESSON_FIELDS}),
   test:tests(id, title, is_published, starts_at, ends_at)`;
 
@@ -71,7 +92,7 @@ export async function fetchContentEntries(parent: ContentParent): Promise<Conten
           .from('course_items')
           .select(
             `id, position,
-               child_course:courses!course_items_child_course_id_fkey(id, title, is_published),
+               child_course:courses!course_items_child_course_id_fkey(id, title, is_published, color),
                ${CHILD_FIELDS.replace('{fk}', 'course_items_section_id_fkey')}`,
           )
           .eq('course_id', parent.id)
@@ -114,10 +135,13 @@ function toContentEntries(
           id: row.child_course.id,
           title: row.child_course.title,
           isPublished: row.child_course.is_published,
+          color: toContentColor(row.child_course.color),
         },
       ];
     }
-    if (row.section) return [{ ...base, type: 'group', ...row.section }];
+    if (row.section) {
+      return [{ ...base, type: 'group', ...row.section, color: toContentColor(row.section.color) }];
+    }
     if (row.lesson) {
       const lesson = toLesson(row.lesson, notesById, urls);
       return lesson ? [{ ...base, type: 'lesson', lesson }] : [];
@@ -178,15 +202,22 @@ export async function reorderContent(parent: ContentParent, entryIds: string[]):
   );
 }
 
-/** Makes a new unit, lesson or chapter at the end of the parent. Returns its id. */
+/**
+ * Makes a new unit, lesson or chapter at the end of the parent. Returns its id. Its colour is
+ * saved straight after. If only that fails, the group is still made and this still succeeds:
+ * an error here would invite making the group a second time, and the colour can be chosen
+ * again on the group's page.
+ */
 export async function createGroup(
   parent: ContentParent,
   level: GroupLevel,
   title: string,
   description: string,
+  color: ContentColor | null = null,
 ): Promise<string> {
-  return run(
-    supabase().rpc('create_group', {
+  const db = supabase();
+  const id = await run(
+    db.rpc('create_group', {
       p_parent_type: parent.type,
       p_parent_id: parent.id,
       p_level: level,
@@ -194,6 +225,10 @@ export async function createGroup(
       p_description: description.trim(),
     }),
   );
+  if (color) {
+    await runVoid(db.from('sections').update({ color }).eq('id', id)).catch(() => undefined);
+  }
+  return id;
 }
 
 /** Topic-wise notes: attach a PDF to a video, or pass null to remove it. */

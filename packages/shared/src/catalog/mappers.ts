@@ -5,6 +5,7 @@
 import type { Database, TableRow } from '../db';
 import { IMAGE_WIDTHS } from '../images/image-url';
 import { youtubeThumbnailUrl } from '../youtube/thumbnail';
+import { toContentColor } from './colors';
 import { groupLabel } from './tree';
 import type {
   ContainerNode,
@@ -27,6 +28,7 @@ export type CourseRow = Pick<
   | 'is_paid'
   | 'is_published'
   | 'coming_soon'
+  | 'color'
 >;
 
 export type LessonRow = Pick<
@@ -79,6 +81,7 @@ export function toCourseSummary(
     isPaid: row.is_paid,
     isPublished: row.is_published,
     comingSoon: row.coming_soon,
+    color: toContentColor(row.color),
   };
 }
 
@@ -163,6 +166,7 @@ function nodeFromRow(row: ContentTreeRow, urls: UrlBuilders): ContentNode | null
         title: row.title,
         description: row.description ?? '',
         label: row.title,
+        color: toContentColor(row.color),
         children: [],
       };
     case 'section':
@@ -175,6 +179,7 @@ function nodeFromRow(row: ContentTreeRow, urls: UrlBuilders): ContentNode | null
         description: row.description ?? '',
         number: 0,
         label: row.title,
+        color: toContentColor(row.color),
         children: [],
       };
     case 'lesson': {

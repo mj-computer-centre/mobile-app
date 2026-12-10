@@ -1,5 +1,4 @@
 import {
-  IMAGE_WIDTHS,
   toCourseDetail,
   toCourseSummary,
   type ContentTreeRow,
@@ -12,7 +11,7 @@ import { fileUrls } from '@/lib/file-urls';
 import { supabase } from '@/lib/supabase';
 
 export const COURSE_FIELDS =
-  'id, title, short_description, thumbnail_path, duration_text, original_price_paise, price_paise, is_paid, is_published, coming_soon';
+  'id, title, short_description, thumbnail_path, duration_text, original_price_paise, price_paise, is_paid, is_published, coming_soon, color';
 export const LESSON_FIELDS =
   'id, kind, title, youtube_video_id, duration_seconds, thumbnail_url, pdf_path, pdf_size_bytes, notes_lesson_id';
 
@@ -41,29 +40,6 @@ export async function fetchCourseDetail(courseId: string): Promise<CourseDetail>
   // The generated types call every column of a function's result non-null; ContentTreeRow says
   // which can be null, and the mapper (unit-tested in @mcc/shared) handles them.
   return toCourseDetail(course, tree as unknown as ContentTreeRow[], fileUrls());
-}
-
-export interface Banner {
-  id: string;
-  imageUrl: string;
-  courseId: string | null;
-}
-
-export async function fetchActiveBanners(): Promise<Banner[]> {
-  const rows = await run(
-    supabase()
-      .from('banners')
-      .select('id, image_path, course_id')
-      .eq('is_active', true)
-      .order('position')
-      .order('created_at'),
-  );
-  const urls = fileUrls();
-  return rows.map((row) => ({
-    id: row.id,
-    imageUrl: urls.mediaUrl(row.image_path, IMAGE_WIDTHS.banner),
-    courseId: row.course_id,
-  }));
 }
 
 export interface CourseOption {

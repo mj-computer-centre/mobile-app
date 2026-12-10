@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { courseFormSchema, courseFormToRow, courseRowToForm, EMPTY_COURSE_FORM } from './course';
-import { youtubeLinkSchema } from './content';
+import { sectionFormSchema, youtubeLinkSchema } from './content';
 import { completeProfileSchema, completeProfileToUpdate } from './profile';
 import { settingsFormSchema, settingsFormToRow } from './settings';
 import { staffInviteSchema } from './staff';
@@ -45,6 +45,38 @@ describe('course form', () => {
   it('rejects more than 12 about points', () => {
     const many = Array.from({ length: 13 }, (_, i) => `Point ${i}`).join('\n');
     expect(courseFormSchema.safeParse({ ...values, aboutPointsText: many }).success).toBe(false);
+  });
+
+  it('saves the colour chosen, and none', () => {
+    expect(courseFormToRow(values).color).toBeNull();
+    expect(courseFormToRow({ ...values, color: 'teal' }).color).toBe('teal');
+    expect(courseFormSchema.safeParse({ ...values, color: 'teal' }).success).toBe(true);
+    // A shade is not a colour the centre can choose: only the names on the list.
+    expect(courseFormSchema.safeParse({ ...values, color: '#FF0000' }).success).toBe(false);
+  });
+
+  it('keeps a colour this build does not know when something else is saved', () => {
+    // "magenta" was chosen on a newer build. An older one cannot show it, and must not wipe it
+    // when the course is renamed there.
+    const row = { ...courseFormToRow(values), short_description: '', duration_text: '' };
+    const newer = { ...row, color: 'magenta' } as Parameters<typeof courseRowToForm>[0];
+    const opened = courseRowToForm(newer);
+    expect(opened.color).toBe('magenta');
+    expect(courseFormSchema.safeParse(opened).success).toBe(true);
+    expect(courseFormToRow({ ...opened, title: 'ADCA 2027' }).color).toBe('magenta');
+  });
+});
+
+describe('unit, lesson and chapter form', () => {
+  it('takes a name, a description and a colour from the list', () => {
+    const values = { title: 'MS Word', description: '', color: 'violet' };
+    expect(sectionFormSchema.safeParse(values).success).toBe(true);
+    expect(sectionFormSchema.safeParse({ ...values, color: null }).success).toBe(true);
+    // A name from a newer build is kept as it is; a shade is never a name.
+    expect(sectionFormSchema.safeParse({ ...values, color: 'magenta' }).success).toBe(true);
+    expect(sectionFormSchema.safeParse({ ...values, color: '#7A3FD1' }).success).toBe(false);
+    expect(sectionFormSchema.safeParse({ ...values, color: 'Deep Blue' }).success).toBe(false);
+    expect(sectionFormSchema.safeParse({ ...values, title: ' ' }).success).toBe(false);
   });
 });
 

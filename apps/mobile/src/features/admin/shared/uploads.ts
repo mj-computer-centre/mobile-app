@@ -40,9 +40,9 @@ export async function removeFiles(bucket: Bucket, paths: string[]): Promise<void
 }
 
 /**
- * Stores a course cover or a home banner on Cloudinary and returns the URL to save on the
- * course or banner. It goes through the `upload-image` function, which holds the Cloudinary
- * keys: the app has none.
+ * Stores a course cover on Cloudinary and returns the URL to save on the course. It goes through
+ * the `upload-image` function, which holds the Cloudinary keys: the app has none. (The function
+ * also takes a home banner, for builds from before the notices replaced the banners.)
  */
 export async function storeImage(kind: ImageKind, file: PickedFile): Promise<string> {
   if (file.sizeBytes !== null && file.sizeBytes > LIMITS.imageBytes) {

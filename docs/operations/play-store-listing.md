@@ -101,6 +101,8 @@ Not collected: location, contacts, photos, files, device IDs, financial or healt
 
 Counting how often a student leaves a test (since 4 Dec 2026) is an app interaction, a type already declared above: the form's answers do not change. The app notes only that it went to the background; it never reads which app was opened, and uses no camera, microphone or screen capture.
 
+The stars a student gives a video (since 9 Dec 2026) are an app interaction too, linked to the account and deleted with it: no change to the form's answers. Documents are the centre's own files and collect nothing; they load from Google Drive inside the app, as videos load from YouTube. The app declares no photo or camera permission: `expo-screen-capture` would add `READ_MEDIA_IMAGES` (Android 13), and `app.config.ts` removes it (the app only blocks capture, which needs none). `DETECT_SCREEN_CAPTURE` (Android 14 and newer) stays, because the library registers for it at start-up and Android closes an app that does so without it; it is granted at install, shows the student nothing, and is not a data type in the Data safety form (the app does nothing when a screenshot is taken elsewhere).
+
 ### User-generated content (comments)
 
 Since 3 Dec 2026 students write comments under videos and tests, so Google Play's user-generated content policy applies. What it asks for, and where the app has it:

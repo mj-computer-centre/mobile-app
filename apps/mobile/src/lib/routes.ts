@@ -15,6 +15,11 @@ export const routes = {
   signIn: '/sign-in' as Href,
   completeProfile: '/complete-profile' as Href,
   notifications: '/notifications' as Href,
+  /** The centre's documents for the student's branch. */
+  documents: '/documents' as Href,
+  /** One document, in the reader. */
+  document: (documentId: string) =>
+    ({ pathname: '/document/[documentId]', params: { documentId } }) as Href,
   privacy: '/privacy' as Href,
   deleteAccountInfo: '/delete-account' as Href,
   course: (courseId: string) => ({ pathname: '/course/[courseId]', params: { courseId } }) as Href,
@@ -84,7 +89,18 @@ export const routes = {
     /** One student's progress: courses, recent lessons and tests. */
     student: (userId: string) =>
       ({ pathname: '/manage/student/[userId]', params: { userId } }) as Href,
-    banners: '/manage/banners' as Href,
+    /** The notices on Home: what the centre wants every student to read first. */
+    notices: '/manage/notices' as Href,
+    /** A new notice; `start` opens the form ready for a kind the centre writes often. */
+    newNotice: (start?: string) =>
+      ({ pathname: '/manage/notice/new', params: start ? { start } : {} }) as Href,
+    notice: (noticeId: string) =>
+      ({ pathname: '/manage/notice/[noticeId]', params: { noticeId } }) as Href,
+    /** The centre's documents: Google Drive links, branch by branch. */
+    documents: '/manage/documents' as Href,
+    newDocument: '/manage/document/new' as Href,
+    document: (documentId: string) =>
+      ({ pathname: '/manage/document/[documentId]', params: { documentId } }) as Href,
     settings: '/manage/settings' as Href,
     staff: '/manage/staff' as Href,
   },

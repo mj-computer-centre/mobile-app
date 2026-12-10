@@ -10,6 +10,7 @@ import type {
   CourseDetail,
   Lesson,
   LessonContext,
+  LessonNode,
   PdfLesson,
   TestStub,
   VideoLesson,
@@ -50,6 +51,21 @@ export function byPosition<T extends { position: number }>(a: T, b: T): number {
 
 export function isContainer(node: ContentNode): node is ContainerNode {
   return node.type === 'course' || node.type === 'group';
+}
+
+/** A video's place in a list. */
+export type VideoNode = LessonNode & { lesson: VideoLesson };
+
+/**
+ * What a list of lessons shows: the videos, and the courses, units, lessons and chapters that
+ * hold more. PDF notes have the Notes tab and tests the Tests tab, and are not repeated among
+ * the videos (the centre asked for that: a student looking for a video reads only videos).
+ */
+export function videoList(nodes: readonly ContentNode[]): (ContainerNode | VideoNode)[] {
+  return nodes.filter(
+    (node): node is ContainerNode | VideoNode =>
+      isContainer(node) || (node.type === 'lesson' && node.lesson.kind === 'video'),
+  );
 }
 
 export interface Placed<T> {

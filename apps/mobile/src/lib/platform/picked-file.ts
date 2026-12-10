@@ -70,7 +70,7 @@ export async function pickWordFile(): Promise<PickedFile | null> {
   };
 }
 
-/** Pick a picture, cropped to 16:9 for course covers and banners. */
+/** Pick a picture, cropped to 16:9 for a course cover. */
 export async function pickImage(): Promise<PickedFile | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],

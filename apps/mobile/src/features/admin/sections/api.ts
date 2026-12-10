@@ -1,4 +1,4 @@
-import type { GroupLevel, SectionFormValues } from '@mcc/shared';
+import type { ContentColor, GroupLevel, SectionFormValues } from '@mcc/shared';
 
 import { run, runVoid } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
@@ -9,13 +9,18 @@ export interface SectionDetail {
   title: string;
   description: string;
   level: GroupLevel;
+  /**
+   * The name of its background colour as stored; null for none. A string, not a colour this
+   * build knows: the form saves it back untouched unless another is chosen.
+   */
+  color: string | null;
 }
 
 export async function fetchSectionDetail(sectionId: string): Promise<SectionDetail> {
   return run(
     supabase()
       .from('sections')
-      .select('id, title, description, level')
+      .select('id, title, description, level, color')
       .eq('id', sectionId)
       .single(),
   );
@@ -25,7 +30,11 @@ export async function updateSection(sectionId: string, values: SectionFormValues
   await runVoid(
     supabase()
       .from('sections')
-      .update({ title: values.title.trim(), description: values.description.trim() })
+      .update({
+        title: values.title.trim(),
+        description: values.description.trim(),
+        color: values.color,
+      })
       .eq('id', sectionId),
   );
 }
@@ -39,9 +48,13 @@ export async function setSectionLevel(sectionId: string, level: GroupLevel): Pro
 }
 
 /** Makes a unit, lesson or chapter in the library, in no course yet. Returns its id. */
-export async function createLibraryGroup(level: GroupLevel, title: string): Promise<string> {
+export async function createLibraryGroup(
+  level: GroupLevel,
+  title: string,
+  color: ContentColor | null = null,
+): Promise<string> {
   const row = await run(
-    supabase().from('sections').insert({ title: title.trim(), level }).select('id').single(),
+    supabase().from('sections').insert({ title: title.trim(), level, color }).select('id').single(),
   );
   return row.id;
 }

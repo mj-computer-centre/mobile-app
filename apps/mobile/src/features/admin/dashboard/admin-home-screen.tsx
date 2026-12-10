@@ -135,10 +135,16 @@ export function AdminHomeScreen() {
           onPress={() => router.push(routes.admin.students)}
         />
         <ManageRow
-          icon="image-multiple-outline"
-          title="Home banners"
-          subtitle="Pictures that slide on the Home screen"
-          onPress={() => router.push(routes.admin.banners)}
+          icon="bullhorn-outline"
+          title="Home notices"
+          subtitle="Today’s class, an app update, a holiday: at the top of Home"
+          onPress={() => router.push(routes.admin.notices)}
+        />
+        <ManageRow
+          icon="file-document-multiple-outline"
+          title="Documents"
+          subtitle="Time tables and papers from Google Drive, for each centre"
+          onPress={() => router.push(routes.admin.documents)}
         />
         <ManageRow
           icon="card-account-phone-outline"

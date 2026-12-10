@@ -130,8 +130,8 @@ export function StaffScreen() {
                   onChange={field.onChange}
                 />
                 <AppText variant="caption" color="textMuted">
-                  Admins manage courses, units, lessons, tests, banners and the centre’s details.
-                  Owners can also manage staff.
+                  Admins manage courses, units, lessons, tests, Home notices and the centre’s
+                  details. Owners can also manage staff.
                 </AppText>
               </View>
             )}

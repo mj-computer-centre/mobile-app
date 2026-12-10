@@ -1,3 +1,4 @@
+import type { ContentColor } from '@mcc/shared';
 import { useColorScheme, useWindowDimensions, type TextStyle } from 'react-native';
 
 /**
@@ -101,6 +102,9 @@ const light = {
   danger: palette.sindoor700,
   dangerEdge: '#96271A',
   dangerSoft: palette.sindoor100,
+  /** The mark on a class that is live now: the same red on the stage and on a picture. */
+  live: palette.sindoor700,
+  onLive: palette.white,
   warning: palette.amber800,
   warningSoft: palette.marigold100,
   /** Behind sheets and dialogs. */
@@ -155,6 +159,8 @@ const dark: typeof light = {
   danger: palette.sindoor400,
   dangerEdge: '#C4594A',
   dangerSoft: '#42160F',
+  live: palette.sindoor700,
+  onLive: palette.white,
   warning: palette.marigold400,
   warningSoft: '#3D2F0A',
   scrim: 'rgba(3, 4, 14, 0.7)',
@@ -278,6 +284,90 @@ export const coverTints: readonly { face: string; edge: string }[] = [
   { face: '#157A44', edge: '#0F5C33' },
 ];
 
+/**
+ * The colours the centre can give a course, unit, lesson or chapter as its background
+ * (docs/adr/0017-named-colours.md). The names are the ones the database holds: the list is
+ * `CONTENT_COLORS` in the shared package, and this object must have every one of them.
+ *
+ * `face` and `edge` are a filled panel that carries a white legend: a course's cover, the mark
+ * on a unit's icon. Each theme then has a `soft` background, the `line` around it, and an `ink`
+ * for icons and labels on it. Ordinary writing stays `text` and `textMuted` on `soft`. Every
+ * pair here was checked for contrast (4.5:1 or better): white on `face`, and `text`,
+ * `textMuted` and `ink` on `soft`, in both themes. Check a new colour the same way.
+ */
+export const tints = {
+  blue: {
+    face: '#2F45E3',
+    edge: '#2337B8',
+    light: { soft: '#E3E7FF', line: '#C5CCFA', ink: '#2337B8' },
+    dark: { soft: '#1E2A6E', line: '#34439B', ink: '#AEB9FF' },
+  },
+  teal: {
+    face: '#0E7C86',
+    edge: '#0A5E66',
+    light: { soft: '#D9F2F3', line: '#B0E0E3', ink: '#0A5E66' },
+    dark: { soft: '#0E3B41', line: '#17585F', ink: '#7FDCE4' },
+  },
+  green: {
+    face: '#157A44',
+    edge: '#0F5C33',
+    light: { soft: '#DDF5E7', line: '#B7E6CC', ink: '#0F5C33' },
+    dark: { soft: '#103825', line: '#1C5639', ink: '#7FE0AC' },
+  },
+  yellow: {
+    face: '#A16207',
+    edge: '#7C4A03',
+    light: { soft: '#FFF0C7', line: '#F7DC8C', ink: '#7A4E00' },
+    dark: { soft: '#3D2F0A', line: '#5C4710', ink: '#FFD166' },
+  },
+  orange: {
+    face: '#C2410C',
+    edge: '#9A3309',
+    light: { soft: '#FFE6D5', line: '#FBC9A8', ink: '#9A3309' },
+    dark: { soft: '#45200C', line: '#673114', ink: '#FFB38A' },
+  },
+  red: {
+    face: '#B91C1C',
+    edge: '#931515',
+    light: { soft: '#FDE4DF', line: '#F8C4BB', ink: '#96271A' },
+    dark: { soft: '#42160F', line: '#642318', ink: '#FF9C8F' },
+  },
+  pink: {
+    face: '#BE185D',
+    edge: '#96124A',
+    light: { soft: '#FCE4EF', line: '#F6C1D8', ink: '#96124A' },
+    dark: { soft: '#451229', line: '#681C3F', ink: '#FF9BC4' },
+  },
+  violet: {
+    face: '#7A3FD1',
+    edge: '#5E2EA8',
+    light: { soft: '#EDE4FD', line: '#D6C4F8', ink: '#5E2EA8' },
+    dark: { soft: '#2E1D5C', line: '#463089', ink: '#C9B2FF' },
+  },
+} as const satisfies Record<ContentColor, TintShades>;
+
+interface TintShades {
+  face: string;
+  edge: string;
+  light: { soft: string; line: string; ink: string };
+  dark: { soft: string; line: string; ink: string };
+}
+
+export type TintName = keyof typeof tints;
+
+/** One tint's colours for the theme in use. */
+export interface Tint {
+  /** A filled panel, with a white legend on it. */
+  face: string;
+  edge: string;
+  /** A background ordinary writing can sit on. */
+  soft: string;
+  /** The border around `soft`. */
+  line: string;
+  /** Icons and labels on `soft`. */
+  ink: string;
+}
+
 /** Forms and reading pages never stretch wider than this. */
 export const MAX_CONTENT_WIDTH = 760;
 /** Pages made of tiles and grids (Home, Courses, Admin) use this on wide screens. */
@@ -294,6 +384,14 @@ export function useTheme(): Theme {
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   return { colors: isDark ? dark : light, dark: isDark };
+}
+
+/** A tint's colours for the theme in use; null when no colour was chosen. */
+export function useTint(name: TintName | null | undefined): Tint | null {
+  const scheme = useColorScheme();
+  if (!name) return null;
+  const tint = tints[name];
+  return { face: tint.face, edge: tint.edge, ...(scheme === 'dark' ? tint.dark : tint.light) };
 }
 
 /** Phone or desktop layout, from the window width (a resized browser window switches live). */

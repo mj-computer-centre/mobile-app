@@ -95,7 +95,6 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Admin: on the same course, **Upload a picture** from the gallery: the cover changes, and the old picture is gone from the Cloudinary folder `mishra-computer-centre/courses`.
 - [ ] Admin: **Remove picture**: the coloured panel with the course's short name comes back.
 - [ ] Admin, on the website: upload a tall photo as a cover: the card shows its middle, cropped to 16:9, not squashed.
-- [ ] Admin: add a banner, then delete it: it leaves `mishra-computer-centre/banners` on Cloudinary.
 - [ ] Student: the new cover shows on the course card and the course page, also after closing and reopening the app without internet.
 - [ ] A course whose picture was uploaded before Cloudinary still shows it.
 
@@ -107,6 +106,85 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Student: Notes tab on a unit lists every PDF below it, including notes attached to videos, under the chapter they sit in. Tests tab lists the chapter's test.
 - [ ] Student: finishing the last video of a chapter offers the first video of the next chapter.
 - [ ] A phone with the build from before this change still shows every course, each unit with all its videos and PDFs.
+
+### Home notices
+
+- [ ] Admin → Home notices → **Today's class**: the form opens with the heading filled in and "Take it down by itself" on, set to tonight. Type a message: the notice at the top of the form follows each letter. **Put it on Home**.
+- [ ] Student, on another phone: open the app. The notice is inside the greeting, above the next test. Pull down to refresh is not needed: bring the app back from the background and a new notice is there within a minute.
+- [ ] Admin → **Update the app**: save it. In the Android app it shows with an **Update the app** button, which opens the app's page on the Play Store. On the website it does not show at all.
+- [ ] Write a third and a fourth notice. Home shows three; the fourth card in the admin's list says "Not on Home: only the first 3 show". Move it up with the arrow: it shows, and another takes its place in the list's warning.
+- [ ] Switch a notice off: it leaves Home at the student's next refresh, and stays in the admin's list as "Off".
+- [ ] A notice with **A course**: its button opens that course. Make the course a draft: the student sees the notice without the button.
+- [ ] A notice with **A web link**: the form refuses an address that does not start with `https://`. Saved, its button opens the phone's browser.
+- [ ] A notice whose end time has passed is gone from Home without a refresh (wait for the minute to pass with Home open).
+- [ ] While a test is open or being taken, the test card is above the notices; otherwise below them.
+- [ ] A phone with build 12 or older shows Home without notices and without a banner.
+
+### Colours
+
+- [ ] Admin: edit a course, choose a **Background colour**, save. The course's card on Home and Courses has that colour; with no picture, its cover has it too. Choose **None**: the card is plain again.
+- [ ] Admin: open a unit, a lesson and a chapter and give each a colour. On the course page each has its colour: a closed unit is a coloured panel, a lesson or chapter inside an open unit is a coloured line, and each one's own page opens on a coloured heading.
+- [ ] Admin → Add → **New lesson**: choose a colour in the sheet before creating. The new lesson has it.
+- [ ] Each of the eight colours, in the phone's light and dark look: the name and the line under it are easy to read on every one.
+- [ ] The public website (signed out): a course's outline shows the same colours.
+- [ ] A phone with build 12 or older opens the same course with no colours and no error.
+
+### The keyboard
+
+On a small phone if you have one (a 5-inch screen), with the phone's usual keyboard and once with a Hindi keyboard, which is taller.
+
+- [ ] Admin → New course: scroll so that **About this course** is at the bottom of the screen and tap it. The page moves up: the box is above the keys and what you type shows.
+- [ ] Admin → New test: tap **Instructions**; the same.
+- [ ] Admin → a test → **Add a question**: tap **Option C**. The sheet stands on the keyboard; its heading stays in place and the options scroll under it. Scroll to **Save**: it can be reached without closing the keyboard.
+- [ ] Admin → Centre details → **Add a centre**: tap **Google Maps link**. The box is in view; scroll inside the sheet to reach **Add centre**.
+- [ ] A comment under a video: tap the comment box. It stays above the keys.
+- [ ] Close the keyboard (the back key): the page and the sheet go back to where they were, with no gap left at the bottom.
+
+### Video: zoom, full screen, stars, screen on
+
+- [ ] A video starts by itself when its page opens, where it was left
+- [ ] **+** zooms (1.5×, 2× … 4×) and **−** comes back; the amount shows between the keys
+- [ ] Zoomed: a finger drags the picture and it stops at its edges; two fingers pinch it bigger and smaller; a pinch back to nearly 1× returns to the whole picture; a tap pauses, another tap plays
+- [ ] At 1×, two fingers on the video pinch it bigger, towards where the fingers are, and the video neither pauses nor shows YouTube's buttons because of it; the same in full screen
+- [ ] At 1×, two fingers that touch the video and lift without moving do nothing; one finger on the video and the other below it does not zoom
+- [ ] At 1× YouTube's own buttons (pause, the time bar, settings) work as before; there is no YouTube full-screen button
+- [ ] The full-screen key turns the picture sideways and fills the screen; the keys stand down the right-hand side and cover none of the video; zoom works there
+- [ ] Going to and from full screen does not start the video again
+- [ ] In full screen the whole picture shows, with YouTube's time bar at the bottom; drag the time bar and tap it: the video plays on from the new place
+- [ ] Let a video end, open its notes, come back: it has not started again
+- [ ] The phone's Back key leaves full screen first, the lesson second; after leaving, the app is upright again on every screen
+- [ ] Leave a video playing without touching the phone for longer than its screen timeout: the screen stays on. Pause it: the screen may switch off as usual
+- [ ] Open the notes (or a comment) from a playing video: the sound stops; come back: it carries on
+- [ ] Give a video four stars: they light at once, the line says "You gave 4 stars"; on a second phone the average and count include them; change them and the count does not grow
+- [ ] Admin → Library shows "★ 4.0 from 1" on that video
+- [ ] The no-exit checklist below, again: zoomed, and in full screen
+
+### Lessons, notes and tests on their own tabs
+
+- [ ] A course's Lessons tab lists videos only, inside their units; the same unit's PDFs are on Notes and its tests on Tests
+- [ ] A unit that holds only notes or tests says so on the Lessons tab, and its page shows them on their tabs
+- [ ] The list under a playing video has videos and smaller groups only
+
+### Live classes
+
+- [ ] On YouTube, schedule a stream for ten minutes from now; add its link to a unit: the form says "Live class · Starts in 10 minutes"
+- [ ] Home (a student's phone) shows it with its time; the unit's list marks it
+- [ ] Start the stream: within about two minutes Home shows the LIVE card without being touched; **Watch live** plays it inside the app at the live moment
+- [ ] Stop the stream: within about two minutes the card is gone; the video is in the unit as an ordinary video, with a length
+- [ ] A stream in a draft course is not on Home
+- [ ] If the embedded player says the video cannot be played: the channel needs "advanced features" on YouTube (PLAN, section 17)
+
+### Documents
+
+- [ ] Admin → Documents → Add: a folder link is refused with a reason; a file link says "Found: File on Drive"; a Doc, Sheet and Slides link each say what they are
+- [ ] A student's Home lists it; asked once "Which centre is yours?" when some documents are for one branch
+- [ ] It opens inside the app: a PDF, a Google Doc, a Sheet
+- [ ] A Google Slides document: its own menu (⋮ → More) offers "Download as PDF" and "Download as PPTX"; pressing each does nothing, and the phone's Downloads folder stays empty
+- [ ] In the reader: Drive's "open in a new window" button does nothing; "Use the app" on a Doc does nothing; a link inside the file does nothing; nothing can be selected or copied
+- [ ] A screenshot of the reader is refused by the phone (or comes out black), and a screen recording shows black; the recent-apps list shows it blank
+- [ ] A file that is not shared with "Anyone with the link" says so, instead of showing a sign-in page; a file deleted from Drive says that
+- [ ] Hide a document in the admin list: it leaves students' phones
+- [ ] On the website a document says "Read this in the app"; staff get the link to Drive
 
 ### Leaving a test
 

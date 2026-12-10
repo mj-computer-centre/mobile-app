@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { AppText, Button, FormTextField, spacing, SwitchRow } from '@/ui';
 
+import { ColorField } from '../../shared/color-field';
 import { ErrorNotice } from '../../shared/error-notice';
 
 export interface CourseDetailsFormProps {
@@ -18,12 +19,17 @@ export interface CourseDetailsFormProps {
   disableUntilChanged?: boolean;
   /**
    * A cover picture block above the save button, for a course that does not exist yet. It is
-   * given the name and description typed so far, which is what an AI picture is drawn from.
+   * given the name and description typed so far, which is what an AI picture is drawn from, and
+   * the colour chosen, which a cover without a picture takes.
    */
-  renderCover?: (typed: { title: string; description: string }) => ReactNode;
+  renderCover?: (typed: {
+    title: string;
+    description: string;
+    color: CourseFormValues['color'];
+  }) => ReactNode;
 }
 
-/** Follows the two fields the cover needs, so typing elsewhere does not redraw it. */
+/** Follows the three fields the cover needs, so typing elsewhere does not redraw it. */
 function CoverSlot({
   control,
   render,
@@ -31,7 +37,10 @@ function CoverSlot({
   control: Control<CourseFormValues>;
   render: NonNullable<CourseDetailsFormProps['renderCover']>;
 }) {
-  const [title, description] = useWatch({ control, name: ['title', 'shortDescription'] });
+  const [title, description, color] = useWatch({
+    control,
+    name: ['title', 'shortDescription', 'color'],
+  });
   return (
     <View style={{ gap: spacing.md }}>
       <View style={{ gap: 2 }}>
@@ -40,7 +49,7 @@ function CoverSlot({
           Shown on the course card, cropped to 16:9. You can add or change it later too.
         </AppText>
       </View>
-      {render({ title, description })}
+      {render({ title, description, color })}
     </View>
   );
 }
@@ -111,6 +120,17 @@ export function CourseDetailsForm({
             description="Students and visitors see the course card marked Coming soon, but not its videos and notes. Switch it off to open the course."
             value={field.value}
             onValueChange={field.onChange}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="color"
+        render={({ field }) => (
+          <ColorField
+            value={field.value}
+            onChange={field.onChange}
+            hint="The colour of the course’s card. A course with no picture also takes it for its cover."
           />
         )}
       />

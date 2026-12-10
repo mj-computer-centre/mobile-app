@@ -3,6 +3,7 @@
  * without anything that plays (see supabase/migrations/20261129000200_content_tree_access.sql).
  */
 import type { Database, GroupLevel, LessonKind } from '../db';
+import { toContentColor, type ContentColor } from '../catalog/colors';
 import { groupLabel } from '../catalog/tree';
 
 type PublicTreeReturn = Database['public']['Functions']['public_course_tree']['Returns'][number];
@@ -20,6 +21,7 @@ export type OutlineNode =
       key: string;
       title: string;
       label: string;
+      color: ContentColor | null;
       children: OutlineNode[];
     }
   | {
@@ -28,6 +30,7 @@ export type OutlineNode =
       level: GroupLevel;
       title: string;
       label: string;
+      color: ContentColor | null;
       children: OutlineNode[];
     }
   | {
@@ -58,7 +61,14 @@ export function toCourseOutline(rows: readonly PublicTreeRow[]): CourseOutline {
   for (const row of ordered) {
     let node: OutlineNode;
     if (row.item_type === 'course') {
-      node = { type: 'course', key: row.key, title: row.title, label: row.title, children: [] };
+      node = {
+        type: 'course',
+        key: row.key,
+        title: row.title,
+        label: row.title,
+        color: toContentColor(row.color),
+        children: [],
+      };
     } else if (row.item_type === 'section') {
       node = {
         type: 'group',
@@ -66,6 +76,7 @@ export function toCourseOutline(rows: readonly PublicTreeRow[]): CourseOutline {
         level: row.level ?? 'unit',
         title: row.title,
         label: row.title,
+        color: toContentColor(row.color),
         children: [],
       };
     } else if (row.item_type === 'lesson' && row.lesson_kind) {

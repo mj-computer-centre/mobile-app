@@ -1,4 +1,4 @@
-import { GROUP_LEVELS, LEVEL_NAMES, toAppError, type GroupLevel } from '@mcc/shared';
+import { formatStars, GROUP_LEVELS, LEVEL_NAMES, toAppError, type GroupLevel } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -44,7 +44,15 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 
 function lessonSubtitle(lesson: LibraryLesson): string {
   return [
-    lesson.kind === 'video' ? 'Video' : 'PDF',
+    lesson.live === 'live'
+      ? 'Live class, on now'
+      : lesson.live === 'upcoming'
+        ? 'Live class, still to start'
+        : lesson.kind === 'video'
+          ? 'Video'
+          : 'PDF',
+    // What students think of the video: "★ 4.5 from 23".
+    lesson.rating ? `★ ${formatStars(lesson.rating.average)} from ${lesson.rating.ratings}` : null,
     lesson.sectionCount ? `used in ${plural(lesson.sectionCount, 'place')}` : 'not used yet',
     lesson.attachedToVideoCount
       ? `notes for ${plural(lesson.attachedToVideoCount, 'video')}`

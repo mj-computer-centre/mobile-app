@@ -4,3 +4,5 @@ apps/mobile/public/youtube-player.html
 supabase/migrations/
 supabase/tests/
 supabase/seed.sql
+# What Gradle builds from the app's own native modules (git-ignored in apps/mobile/.gitignore)
+apps/mobile/modules/*/android/build/

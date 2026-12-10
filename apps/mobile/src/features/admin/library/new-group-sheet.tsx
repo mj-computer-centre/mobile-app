@@ -1,4 +1,4 @@
-import { GROUP_LEVELS, LEVEL_NAMES, type GroupLevel } from '@mcc/shared';
+import { GROUP_LEVELS, LEVEL_NAMES, type ContentColor, type GroupLevel } from '@mcc/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -6,6 +6,7 @@ import { routes } from '@/lib/routes';
 import { AppText, Button, SegmentedControl, Sheet, TextField, type Segment } from '@/ui';
 
 import { useCreateLibraryGroup } from '../sections/hooks';
+import { ColorField } from '../shared/color-field';
 import { ErrorNotice } from '../shared/error-notice';
 
 const LEVELS: readonly Segment<GroupLevel>[] = GROUP_LEVELS.map((level) => ({
@@ -17,11 +18,13 @@ const LEVELS: readonly Segment<GroupLevel>[] = GROUP_LEVELS.map((level) => ({
 export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [level, setLevel] = useState<GroupLevel>('unit');
   const [title, setTitle] = useState('');
+  const [color, setColor] = useState<ContentColor | null>(null);
   const create = useCreateLibraryGroup();
   const name = LEVEL_NAMES[level].toLowerCase();
 
   const close = () => {
     setTitle('');
+    setColor(null);
     create.reset();
     onClose();
   };
@@ -45,6 +48,7 @@ export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose:
         onChangeText={setTitle}
         maxLength={120}
       />
+      <ColorField value={color} onChange={setColor} />
       <AppText variant="caption" color="textMuted">
         After creating it you can add its videos, PDFs and tests.
       </AppText>
@@ -56,7 +60,7 @@ export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose:
         disabled={!title.trim()}
         onPress={() =>
           create.mutate(
-            { level, title },
+            { level, title, color },
             {
               onSuccess: (id) => {
                 close();

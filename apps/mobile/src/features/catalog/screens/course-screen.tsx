@@ -148,9 +148,7 @@ export function CourseScreen({ courseId }: { courseId: string }) {
       <SectionHeader
         title="What’s inside"
         description={
-          detail.contents.length > 0
-            ? 'Everything in order, only the notes, or only the tests.'
-            : undefined
+          detail.contents.length > 0 ? 'Videos, notes and tests, each on its own tab.' : undefined
         }
       />
       <ContentTabs courseId={detail.id} nodes={detail.contents} parentKey={undefined} />
@@ -171,7 +169,12 @@ export function CourseScreen({ courseId }: { courseId: string }) {
             {contents}
           </View>
           <View style={styles.side}>
-            <CourseCover title={detail.title} imageUrl={detail.imageUrl} rounded />
+            <CourseCover
+              title={detail.title}
+              imageUrl={detail.imageUrl}
+              color={detail.color}
+              rounded
+            />
             {buy}
             {staffKeys}
             <AboutList detail={detail} />
@@ -179,7 +182,12 @@ export function CourseScreen({ courseId }: { courseId: string }) {
         </View>
       ) : (
         <>
-          <CourseCover title={detail.title} imageUrl={detail.imageUrl} rounded />
+          <CourseCover
+            title={detail.title}
+            imageUrl={detail.imageUrl}
+            color={detail.color}
+            rounded
+          />
           {heading}
           {buy}
           {staffKeys}

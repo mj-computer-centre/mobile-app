@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CONTENT_COLOR_NAME } from '../catalog/colors';
 import type { TableRow, TableUpdate } from '../db';
 import { paiseToRupees, rupeesToPaise } from '../money/inr';
 
@@ -38,6 +39,11 @@ export const courseFormSchema = z.object({
   isPublished: z.boolean(),
   /** Shown to students with a Coming soon mark; what it holds stays hidden until it is off. */
   comingSoon: z.boolean(),
+  /**
+   * The background colour of the course's card, by name; null for none. Any name the database
+   * takes, not only the ones this build can show: see `toContentColor`.
+   */
+  color: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
 });
 
 export type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -50,6 +56,7 @@ export const EMPTY_COURSE_FORM: CourseFormValues = {
   aboutPointsText: '',
   isPublished: false,
   comingSoon: false,
+  color: null,
 };
 
 export function courseFormToRow(
@@ -65,6 +72,7 @@ export function courseFormToRow(
     about_points: splitLines(values.aboutPointsText),
     is_published: values.isPublished,
     coming_soon: values.comingSoon,
+    color: values.color,
   };
 }
 
@@ -78,6 +86,7 @@ export function courseRowToForm(
     | 'about_points'
     | 'is_published'
     | 'coming_soon'
+    | 'color'
   >,
 ): CourseFormValues {
   return {
@@ -89,5 +98,6 @@ export function courseRowToForm(
     aboutPointsText: row.about_points.join('\n'),
     isPublished: row.is_published,
     comingSoon: row.coming_soon,
+    color: row.color,
   };
 }

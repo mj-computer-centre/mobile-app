@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '4 December 2026';
+const LAST_UPDATED = '9 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -26,9 +26,10 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'From the lessons you open: which videos you watched and how far into each you got, how many minutes of video you watched each day, which PDF notes you opened, and when.',
       'From using the app and the website: the days you opened them, and how many times on each day.',
       'From the comments you write: your doubts, comments and replies under videos and tests, which comments you reported, and the people whose comments you chose to hide.',
+      'From the stars you give: how many stars, one to five, you gave each video.',
     ],
     closing:
-      'That is all. The app does not use your location, contacts, camera or microphone, and it shows no advertisements of its own. Only the centre’s staff choose pictures from their own phones, to add course covers and banners.',
+      'That is all. The centre you choose for the Documents list is remembered on your phone only, and is not sent to us. The app does not use your location, contacts, camera or microphone, and it shows no advertisements of its own. Only the centre’s staff choose pictures from their own phones, to add course covers.',
   },
   {
     heading: 'Why we collect it',
@@ -38,6 +39,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'To show you your own scores, and to show the centre’s teachers how their students did.',
       'To start each video where you left it, mark what you have finished, and show the centre’s teachers how far each student has got.',
       'So you can ask a doubt and be answered by the centre’s teachers and other students, and be told inside the app when someone replies.',
+      'So the centre’s teachers know which classes students found good, and which to record again.',
     ],
     closing: 'We do not sell your information, and we do not share it with advertisers.',
   },
@@ -48,6 +50,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'The centre’s staff (the owner, and the staff the owner appoints) can see each student’s name, email address, mobile number, village or town, course interest, test results, which videos and notes they have watched or opened, and on which days they used the app and for how long they watched. With a test result they also see whether the student left a test that counts leaving, how many times and for how long.',
       'Other signed-in students see the leaderboard of each test and test series: the top 10 students’ full names, their best scores and how long they took, and each student’s own place. If you take a test in time, your name and best score can appear there. Nobody else sees your email address, mobile number, village or town, or your answers.',
       'Other signed-in students also see the comments and replies you write under a video or a test, with your full name. A doubt you ask the teacher privately is seen only by you and the centre’s staff. The centre’s staff see every comment, who wrote it and which were reported, and can hide or delete one. Nobody is told that you reported a comment or hid a person’s comments, except the centre’s staff, who see the reports.',
+      'The stars you give a video are added to everyone else’s. Signed-in students and the centre’s staff see each video’s average and how many people gave stars. Nobody, the centre’s staff included, is shown which stars you gave.',
     ],
   },
   {
@@ -60,8 +63,9 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
     heading: 'Who helps us run the app',
     points: [
       'Supabase keeps the database, the sign-in service and the PDF notes on its cloud servers.',
-      'Cloudinary keeps the pictures of the courses and the banners on the home page, and sends them to your phone or browser. Like any service that sends a picture, it sees your IP address; we give it nothing else about you.',
+      'Cloudinary keeps the pictures of the courses, and sends them to your phone or browser. Like any service that sends a picture, it sees your IP address; we give it nothing else about you.',
       'Google provides sign-in. Course videos play in YouTube’s player inside the app; YouTube, which is part of Google, may collect information about what you watch and may show its own advertisements, under Google’s privacy policy.',
+      'The centre’s documents (a time table, a syllabus) are kept in Google Drive, which is part of Google, and open from there inside the app. Like any service that sends a page, it sees your IP address; we give it nothing else about you.',
       'Cloudflare draws some of the course pictures when the centre’s staff ask for one. It is sent only a description of the picture, never anything about a student.',
       'The company that hosts this website keeps ordinary visitor logs, such as IP addresses, to keep the site safe.',
     ],

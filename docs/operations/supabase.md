@@ -62,7 +62,7 @@ pnpm dlx supabase secrets set YOUTUBE_API_KEY=<key>
 
 ## 4. Pictures: Cloudinary and Cloudflare
 
-Course covers and home banners are kept on **Cloudinary**. The **Make one with AI** button draws course covers with **Cloudflare Workers AI**. Both are free at the centre's size, and both are used only from edge functions: their keys are function secrets and never go in the app ([ADR 0011](../adr/0011-pictures-on-cloudinary.md), [ADR 0012](../adr/0012-ai-course-pictures.md)).
+Course covers are kept on **Cloudinary**. (So were home banners, until notices took their place on 6 Dec 2026; the functions still take one, for app versions from before that.) The **Make one with AI** button draws course covers with **Cloudflare Workers AI**. Both are free at the centre's size, and both are used only from edge functions: their keys are function secrets and never go in the app ([ADR 0011](../adr/0011-pictures-on-cloudinary.md), [ADR 0012](../adr/0012-ai-course-pictures.md)).
 
 1. **Cloudinary**: sign up at cloudinary.com with the centre's Gmail. Dashboard → **API Keys** shows the cloud name, the API key and the API secret.
 2. **Cloudflare**: dash.cloudflare.com → Workers AI → **Use REST API** shows the Account ID and has **Create a Workers AI API Token**.
@@ -100,16 +100,18 @@ pnpm dlx supabase functions deploy course-image --use-api
 pnpm dlx supabase functions deploy upload-image --use-api
 pnpm dlx supabase functions deploy remove-images --use-api
 pnpm dlx supabase functions deploy remove-student --use-api
+pnpm dlx supabase functions deploy live-status --use-api
 ```
 
-| Function         | What it does                                                         | Secrets it needs  |
-| ---------------- | -------------------------------------------------------------------- | ----------------- |
-| `youtube-meta`   | Title, length and thumbnail of a video or playlist                   | `YOUTUBE_API_KEY` |
-| `delete-account` | Deletes the caller's account                                         | none              |
-| `course-image`   | Draws one AI picture for a course cover (staff only, 40 a day)       | `CLOUDFLARE_*`    |
-| `upload-image`   | Stores a course cover or banner on Cloudinary (staff only)           | `CLOUDINARY_*`    |
-| `remove-images`  | Removes pictures nothing shows any more from Cloudinary (staff only) | `CLOUDINARY_*`    |
-| `remove-student` | Deletes a student's account, from Admin → Students (staff only)      | none              |
+| Function         | What it does                                                                                                          | Secrets it needs  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `youtube-meta`   | Title, length and thumbnail of a video or playlist                                                                    | `YOUTUBE_API_KEY` |
+| `delete-account` | Deletes the caller's account                                                                                          | none              |
+| `course-image`   | Draws one AI picture for a course cover (staff only, 40 a day)                                                        | `CLOUDFLARE_*`    |
+| `upload-image`   | Stores a course cover on Cloudinary, or a banner from an older app version (staff only)                               | `CLOUDINARY_*`    |
+| `remove-images`  | Removes pictures nothing shows any more from Cloudinary (staff only)                                                  | `CLOUDINARY_*`    |
+| `remove-student` | Deletes a student's account, from Admin → Students (staff only)                                                       | none              |
+| `live-status`    | Asks YouTube whether the live classes are on and writes the answer (any signed-in person; at most once in 45 seconds) | `YOUTUBE_API_KEY` |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 
