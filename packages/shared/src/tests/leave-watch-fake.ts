@@ -75,6 +75,7 @@ export class FakeDatabase implements LeaveWatchTransport {
       isLate: false,
       attemptNumber: 1,
       leavesAllowed: this.leavesAllowed,
+      questionSeconds: null,
     };
     return { attempt, leaveCount: this.leaveCount, endedForLeaving: this.endedForLeaving };
   }

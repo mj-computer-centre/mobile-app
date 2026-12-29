@@ -8,9 +8,9 @@ import type { ContentColor } from './colors';
  * them as the new shape. Version 1 held a course's `units`; version 2 holds its `contents` tree,
  * and a build that read a version 1 copy as version 2 closed the moment a course opened.
  * Version 3 adds `comingSoon` to every course. Version 4 adds `color` to every course and to
- * the courses and groups inside one.
+ * the courses and groups inside one. Version 5 adds `textColor` beside it.
  */
-export const CATALOG_CACHE_VERSION = 4;
+export const CATALOG_CACHE_VERSION = 5;
 
 export interface CourseSummary {
   id: string;
@@ -27,6 +27,8 @@ export interface CourseSummary {
   comingSoon: boolean;
   /** The background colour the centre chose for its card; null for none. */
   color: ContentColor | null;
+  /** The colour the centre chose for its title; null for the ordinary text colour. */
+  textColor: ContentColor | null;
 }
 
 export interface PdfLesson {
@@ -80,6 +82,8 @@ export interface CourseNode extends NodeBase {
   label: string;
   /** The background colour the centre chose for it; null for none. */
   color: ContentColor | null;
+  /** The colour the centre chose for its title; null for the ordinary text colour. */
+  textColor: ContentColor | null;
   children: ContentNode[];
 }
 
@@ -96,6 +100,8 @@ export interface GroupNode extends NodeBase {
   label: string;
   /** The background colour the centre chose for it; null for none. */
   color: ContentColor | null;
+  /** The colour the centre chose for its title; null for the ordinary text colour. */
+  textColor: ContentColor | null;
   children: ContentNode[];
 }
 

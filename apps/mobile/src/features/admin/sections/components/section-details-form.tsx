@@ -54,6 +54,18 @@ export function SectionDetailsForm({
           />
         )}
       />
+      <Controller
+        control={control}
+        name="textColor"
+        render={({ field }) => (
+          <ColorField
+            kind="text"
+            value={field.value}
+            onChange={field.onChange}
+            hint={`The colour of its name, wherever students see this ${LEVEL_NAMES[level].toLowerCase()}. Every colour here can be read on any background.`}
+          />
+        )}
+      />
       <ErrorNotice error={update.error} />
       <Button
         label="Save changes"

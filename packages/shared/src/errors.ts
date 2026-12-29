@@ -28,6 +28,7 @@ export const ERROR_CODES = [
   'test_already_submitted',
   'retake_not_allowed',
   'retake_closed',
+  'app_update_required',
   'attempt_not_found',
   'invalid_answer',
   'invalid_question',
@@ -50,6 +51,8 @@ export const ERROR_CODES = [
   'image_not_accepted',
   'image_upload_failed',
   'invalid_rating',
+  'message_not_found',
+  'push_not_accepted',
   'invalid_youtube_link',
   'youtube_not_found',
   'youtube_unavailable',
@@ -91,6 +94,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   test_already_submitted: 'You have already submitted this test.',
   retake_not_allowed: 'This test can be taken only once.',
   retake_closed: 'This test has closed, so it cannot be taken again. Your best score stands.',
+  app_update_required:
+    'This test needs the newest version of the app. Update it from the Play Store, then start the test.',
   attempt_not_found: 'We could not find your attempt at this test.',
   invalid_answer: 'That answer could not be saved. Refresh and try again.',
   invalid_question:
@@ -121,6 +126,9 @@ const MESSAGES: Record<ErrorCode, string> = {
   image_not_accepted: 'This is not a picture the app can use. Choose a JPG, PNG or WebP picture.',
   image_upload_failed: 'Could not save the picture. Check your connection and try again.',
   invalid_rating: 'Give one to five stars.',
+  message_not_found: 'This message is no longer here.',
+  push_not_accepted:
+    'The message is in everyone’s bell, but phones were not told: Google did not accept the app’s Firebase key. Ask the developer to check it.',
   invalid_youtube_link: 'This is not a YouTube video or playlist link.',
   youtube_not_found:
     'YouTube could not find this video or playlist. Check that it is Public or Unlisted.',

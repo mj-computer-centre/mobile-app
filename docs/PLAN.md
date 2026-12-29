@@ -293,7 +293,7 @@ Six things asked for on 9 December, and one found on the way.
 **Documents for each centre.** In **Admin → Documents**, paste a Google Drive link (a file such as a PDF, or a Google Doc, Sheet or Slides), give it a name, and choose the centre it is for, or every centre.
 
 - Students find them on Home and on a Documents page. A student is asked once which centre is theirs; the phone remembers.
-- A document opens **inside the app only**, in a reader that shows Drive's preview and nothing else. The reader cannot download at all (Google Slides shows its own "Download as PDF" in a menu; pressing it does nothing), and every way out of the preview (Drive's own page, "open in the app", a link inside the file) is refused. While it is open the phone takes **no screenshot and no screen recording**, and its words cannot be selected or copied.
+- A document opens **inside the app only**, in a reader that shows Drive's preview and nothing else. The reader cannot download at all (Google Slides shows its own "Download as PDF" in a menu; pressing it does nothing), and every way out of the preview (Drive's own page, "open in the app", a link inside the file) is refused. While it is open the phone takes **no screenshot and no screen recording**, and its words cannot be selected or copied. Two fingers zoom the page, for small print (from build 14; build 13 could not zoom a document).
 - **The website does not show documents**: a browser cannot stop a screenshot. It says "Read this in the app".
 - **Two settings only you can make, in Google Drive, for each file.** (1) Share → "Anyone with the link" as Viewer; otherwise students get a sign-in page. (2) Share → the gear → switch off "Viewers and commenters can see the option to download, print and copy". Inside the app nothing can be downloaded whatever you set. The second setting is for outside the app: a file whose link is open can be downloaded in a browser by someone who gets hold of the link, unless Drive itself forbids it. The form reminds you of both.
 - A folder link is not taken; add files one at a time.
@@ -305,6 +305,42 @@ Things to know:
 
 - All of this needs the next update of the Android app (build 13), except the tabs, the stars and the documents list on the website, which are there at once. A student on an older app sees no stars, no live card and no documents, and keeps YouTube's own full screen.
 - A live class is announced on Home; it does not ring the bell or send a notification.
+
+## 18. Update, 29 December 2026
+
+Eight things asked for on 29 December. Four are built; two were already there; two wait (paid courses, and hiding Delete account).
+
+**Home keeps to what is happening now.** From the top: the greeting, a class that is live, the test you are taking or can take, the centre's notices, the centre's newest messages, and the next test; then the other tests open this minute, and Continue learning. Nothing else.
+
+- The courses are on the **Courses** tab, as before. The centre's **documents** moved to the bottom of the Courses tab.
+- The **Call** and **WhatsApp** keys, and the centre's addresses, are on the **Contact** tab only.
+- The live class link was already there: add the YouTube live stream's link to a unit, and Home shows a LIVE card while it is on (section 17).
+
+**A time for each question.** On a test's form in **Admin → Tests**, "Time for each question" is **Off** (one clock for the whole test, as before) or a time: 15 seconds, 30 seconds, 45 seconds, 1 minute, up to 5 minutes.
+
+- With a time chosen, students see **one question at a time**. When its time is up the next one comes by itself; a student who is done early presses **Next question**. Nobody goes back to a question, or sees the next one before it comes.
+- The test then lasts as long as its questions (20 questions at 30 seconds is 10 minutes), so the "minutes" box goes away. The closing time still ends everyone's test.
+- The clock is the centre's, as for every test: a student cannot get more time by closing the app or changing the phone's clock. If the phone loses its signal, the questions go on; when it is back the student is on the question that is on.
+- It works with "If a student leaves the test" and with retakes.
+- Students need the newest app. A student on an older app who presses Start is told something went wrong and the test does not start, so they lose nothing: after updating they get the full time. Put up an "Update the app" notice when you first use it.
+
+**Title colour.** Beside the background colour, a course, unit, lesson or chapter can have a **title colour**: on its form, "Title colour", from the same eight colours. The name shows in that colour on the course card, on its page, in the lists and on the website's outline. Every colour on the list can be read on every background, in the light and the dark theme, so no choice makes a name unreadable.
+
+**Messages to every student.** **Admin → Messages**: write a heading and a few lines, press **Send to all students**.
+
+- Every student has it at once in their **notifications (the bell)**, and on **Home** for three days.
+- Every student whose phone has the newest app, with notifications allowed, also gets it as a **notification on the phone**, even with the app closed. Pressing the notification opens the message. The app asks each student once whether it may show notifications.
+- Under the form you see what you sent, and how many phones it reached. You can delete a message; it comes out of the app, but a notification a phone has already shown stays on that phone.
+- **One thing to set up, once, for phone notifications:** a Firebase project for the app (free), in the centre's Google account. Until then messages reach students in the app only, and the list says so. The steps are in docs/operations/supabase.md, section 8; then the next app update carries it.
+
+**Waiting.**
+
+- **Paid courses, tests and notes, with a free trial video or notes** (and a store later): not started, as you asked. It needs a payment account and Google Play's rules for payments inside an app; the plan is in section 9 and the backlog (PAY-\*).
+- **Hiding Delete account:** not changed, as you asked. Google Play requires an app with accounts to let people start deleting their account from inside the app, where they can find it. It can be made smaller (a line at the bottom of Profile instead of a button) without breaking that rule.
+
+Things to know:
+
+- The phone notifications and the one-question-at-a-time tests need the next update of the Android app. The new Home, the messages in the bell and on Home, the title colours and the timer on the website are there as soon as this goes live.
 
 ## Appendix: technical details (for the developer)
 

@@ -47,6 +47,7 @@ function entriesOf(
                 title: child.record.title,
                 isPublished: child.record.is_published,
                 color: toContentColor(child.record.color),
+                textColor: toContentColor(child.record.text_color),
               },
             ]
           : [];
@@ -63,6 +64,7 @@ function entriesOf(
                 description: group.description,
                 level: group.level,
                 color: group.color,
+                textColor: group.textColor,
               },
             ]
           : [];
@@ -129,6 +131,7 @@ export function seedAdminContentCache(client: QueryClient): void {
       description: group.description,
       level: group.level,
       color: group.color,
+      textColor: group.textColor,
     };
     set(adminKeys.section(group.id), detail);
     set(adminKeys.content('section', group.id), entriesOf(group.id, group.items, tests));

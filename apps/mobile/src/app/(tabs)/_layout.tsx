@@ -6,7 +6,7 @@ import { TabIcon } from '@/app-shell/nav-items';
 import { PublicNav } from '@/app-shell/public-nav';
 import { SideNav } from '@/app-shell/side-nav';
 import { useIsSignedIn, useStaffRole } from '@/features/auth';
-import { NotificationBell } from '@/features/notifications';
+import { NotificationBell, usePushNotifications } from '@/features/notifications';
 import { BrandLockup, fonts, useLayout, useTheme } from '@/ui';
 
 /**
@@ -22,6 +22,8 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const header = useHeaderOptions();
   const insets = useSafeAreaInsets();
+  // Signed in on Android: this phone can be sent the centre's messages.
+  usePushNotifications();
 
   return (
     <Tabs

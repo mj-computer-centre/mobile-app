@@ -24,15 +24,16 @@ Students ask doubts under a video or a test; the centre and other students answe
 
 The bell (in every tab's header on a phone, a row of the sidebar on a wide screen) carries the number unread and opens the list. A notification is unread until it is pressed, its thread is opened by any route, or "Mark all as read". Pressing one opens the thread it is about, with the reply picked out.
 
-| What happened                                 | Who is told                                                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| A student writes a comment or a private doubt | Every member of staff                                                                                      |
-| A student replies in a thread                 | The thread's author, and staff (so a follow-up question is seen)                                           |
-| The centre replies in a thread                | The thread's author, and the students who wrote in that thread. Nobody else: a reply never tells everyone. |
-| The centre writes a comment of its own        | Nobody                                                                                                     |
-| A student reports a comment                   | Every member of staff, once per comment until they have read it                                            |
+| What happened                                 | Who is told                                                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A student writes a comment or a private doubt | Every member of staff                                                                                           |
+| A student replies in a thread                 | The thread's author, and staff (so a follow-up question is seen)                                                |
+| The centre replies in a thread                | The thread's author, and the students who wrote in that thread. Nobody else: a reply never tells everyone.      |
+| The centre writes a comment of its own        | Nobody                                                                                                          |
+| A student reports a comment                   | Every member of staff, once per comment until they have read it                                                 |
+| The centre sends a message (Admin → Messages) | Everyone signed in, and their phones as a notification ([overview.md](overview.md), "Messages from the centre") |
 
-Nobody is told about their own comment, or about a comment by someone they have hidden. A student's list leaves out a notification whose comment has since been hidden. There is no push notification yet: the app asks for the unread count every minute while it (or its browser tab) is in front, and once when it comes back to the front; never in the background (backlog CMT-08). Each check is one small request to Supabase, not to the website's host, and reads only the person's unread rows through a partial index: about 1 KB of data and a third of a millisecond of database time, however long their history is.
+Nobody is told about their own comment, or about a comment by someone they have hidden. A student's list leaves out a notification whose comment has since been hidden. Comments and replies are not sent to the phone (backlog CMT-08); only the centre's messages are. For the rest the app asks for the unread count every minute while it (or its browser tab) is in front, and once when it comes back to the front; never in the background. Each check is one small request to Supabase, not to the website's host, and reads only the person's unread rows through a partial index: about 1 KB of data and a third of a millisecond of database time, however long their history is.
 
 ## Where the rules are enforced
 
@@ -54,4 +55,4 @@ In the database. Nobody reads or writes `comments`, `comment_reports`, `comment_
 
 ## Not built
 
-Push notifications to the phone, pictures or links in comments, mentions, and comments under PDFs. See the backlog (`CMT-*`).
+Push notifications to the phone for comments and replies, pictures or links in comments, mentions, and comments under PDFs. See the backlog (`CMT-*`).

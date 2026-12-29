@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { routes } from '@/lib/routes';
 import { AppText, Icon, radius, useTheme } from '@/ui';
 
-import { useUnreadNotificationCount } from '../hooks';
+import { useBellCount } from '../hooks';
 
 /** "3", "42", "99+": what fits in the bell's badge. */
 export function badgeCount(count: number): string {
@@ -17,7 +17,7 @@ export function badgeCount(count: number): string {
  */
 export function NotificationBell() {
   const { colors } = useTheme();
-  const unread = useUnreadNotificationCount().data ?? 0;
+  const unread = useBellCount();
 
   return (
     <Pressable

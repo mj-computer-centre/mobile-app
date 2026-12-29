@@ -23,3 +23,5 @@ Short records of decisions that shape the codebase: the context, what was decide
 | [0017](0017-named-colours.md)                          | Colours for courses and groups: the database holds a name, the theme holds the shades             | Accepted |
 | [0018](0018-documents-from-drive.md)                   | Documents from Google Drive: store a kind and an id, open only the preview, in the app only       | Accepted |
 | [0019](0019-live-classes.md)                           | Live classes: a video lesson that YouTube says is live; clients ask, the database rations         | Accepted |
+| [0020](0020-a-time-for-each-question.md)               | A time for each question: kept by the database, worked out from the clock                         | Accepted |
+| [0021](0021-messages-and-phone-notifications.md)       | Messages to every student: a table everyone reads, Firebase for the phones                        | Accepted |

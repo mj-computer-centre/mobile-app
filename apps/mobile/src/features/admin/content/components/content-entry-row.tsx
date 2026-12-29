@@ -93,6 +93,9 @@ export function ContentEntryRow({
   const { colors } = useTheme();
   // The colour the centre gave a course or group shows on its mark, as students will see it.
   const tint = useTint(entry.type === 'course' || entry.type === 'group' ? entry.color : null);
+  const titleInk = useTint(
+    entry.type === 'course' || entry.type === 'group' ? entry.textColor : null,
+  )?.ink;
   const kind = entryKind(entry);
   const subtitle = describe(entry);
 
@@ -114,7 +117,10 @@ export function ContentEntryRow({
           <Badge label={kind.word} tone={kind.tone} />
           {isDraft(entry) ? <Badge label="Draft" tone="warning" /> : null}
         </View>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText
+          variant="bodyStrong"
+          numberOfLines={2}
+          style={titleInk ? { color: titleInk } : undefined}>
           {title}
         </AppText>
         <AppText variant="caption" color="textMuted" numberOfLines={2}>

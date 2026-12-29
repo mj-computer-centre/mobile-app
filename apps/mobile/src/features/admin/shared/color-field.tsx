@@ -11,25 +11,29 @@ import { AppText, Icon, Key, keyDepth, radius, spacing, tints, useTheme } from '
 const SIZE = 44;
 
 /**
- * The background colour of a course, unit, lesson or chapter: "None", then the colours on the
- * centre's list, each a key in its own colour. The chosen key stays down and carries a tick,
- * and its name is written beside the label, so the choice does not rest on colour alone.
+ * The background colour of a course, unit, lesson or chapter, or the colour of its title:
+ * "None", then the colours on the centre's list. For a background each key is filled with its
+ * colour; for a title (`kind="text"`) each key carries the letters "Aa" in it, as a title would
+ * read in the theme in use. The chosen key stays down and carries a tick, and its name is
+ * written beside the label, so the choice does not rest on colour alone.
  *
  * `value` is the name as it is stored. A name this version of the app cannot show (one added
  * by a newer version) selects no key and is left as it is unless another is chosen.
  */
 export function ColorField({
-  label = 'Background colour',
+  kind = 'background',
+  label = kind === 'text' ? 'Title colour' : 'Background colour',
   value,
   onChange,
   hint,
 }: {
+  kind?: 'background' | 'text';
   label?: string;
   value: string | null;
   onChange: (color: ContentColor | null) => void;
   hint?: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const known = toContentColor(value);
   const fromNewerApp = value !== null && known === null;
   return (
@@ -52,14 +56,44 @@ export function ColorField({
           accessibilityState={{ checked: value === null }}
           style={styles.key}
           faceStyle={styles.face}>
-          <Icon
-            name={value === null ? 'check' : 'water-off-outline'}
-            size={20}
-            color={value === null ? 'primary' : 'textMuted'}
-          />
+          {kind === 'text' && value !== null ? (
+            <AppText variant="subheading">Aa</AppText>
+          ) : (
+            <Icon
+              name={value === null ? 'check' : 'water-off-outline'}
+              size={20}
+              color={value === null ? 'primary' : 'textMuted'}
+            />
+          )}
         </Key>
         {CONTENT_COLORS.map((color) => {
           const chosen = known === color;
+          if (kind === 'text') {
+            // The title's colour on the plain page: the tint's ink for this theme.
+            const ink = (dark ? tints[color].dark : tints[color].light).ink;
+            return (
+              <Key
+                key={color}
+                tone="neutral"
+                depth={keyDepth.sm}
+                cornerRadius={radius.md}
+                latched={chosen}
+                onPress={() => onChange(color)}
+                accessibilityRole="radio"
+                accessibilityLabel={CONTENT_COLOR_NAMES[color]}
+                accessibilityState={{ checked: chosen }}
+                style={styles.key}
+                faceStyle={[styles.face, chosen ? { borderWidth: 2, borderColor: ink } : null]}>
+                {chosen ? (
+                  <Icon name="check-bold" size={20} ink={ink} />
+                ) : (
+                  <AppText variant="subheading" style={{ color: ink }}>
+                    Aa
+                  </AppText>
+                )}
+              </Key>
+            );
+          }
           return (
             <Key
               key={color}

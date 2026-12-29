@@ -43,12 +43,14 @@ export function useContentActions(parent: ContentParent) {
         title,
         description,
         color,
+        textColor,
       }: {
         level: GroupLevel;
         title: string;
         description: string;
         color: ContentColor | null;
-      }) => createGroup(parent, level, title, description, color),
+        textColor: ContentColor | null;
+      }) => createGroup(parent, level, title, description, color, textColor),
       onSuccess: refresh,
     }),
   };

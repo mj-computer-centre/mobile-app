@@ -11,6 +11,7 @@ export { StudentsScreen } from './people/students-screen';
 export { StaffScreen } from './people/staff-screen';
 export { DocumentEditorScreen } from './documents/document-editor-screen';
 export { DocumentsScreen } from './documents/documents-screen';
+export { MessagesScreen } from './messages/messages-screen';
 export { NoticeEditorScreen } from './home-content/notice-editor-screen';
 export { NoticesScreen } from './home-content/notices-screen';
 export { SettingsScreen } from './home-content/settings-screen';

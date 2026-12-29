@@ -29,6 +29,7 @@ export type CourseRow = Pick<
   | 'is_published'
   | 'coming_soon'
   | 'color'
+  | 'text_color'
 >;
 
 export type LessonRow = Pick<
@@ -82,6 +83,7 @@ export function toCourseSummary(
     isPublished: row.is_published,
     comingSoon: row.coming_soon,
     color: toContentColor(row.color),
+    textColor: toContentColor(row.text_color),
   };
 }
 
@@ -167,6 +169,7 @@ function nodeFromRow(row: ContentTreeRow, urls: UrlBuilders): ContentNode | null
         description: row.description ?? '',
         label: row.title,
         color: toContentColor(row.color),
+        textColor: toContentColor(row.text_color),
         children: [],
       };
     case 'section':
@@ -180,6 +183,7 @@ function nodeFromRow(row: ContentTreeRow, urls: UrlBuilders): ContentNode | null
         number: 0,
         label: row.title,
         color: toContentColor(row.color),
+        textColor: toContentColor(row.text_color),
         children: [],
       };
     case 'lesson': {

@@ -54,8 +54,16 @@ const PROBLEMS: Record<Problem, { icon: IconName; title: string; message: string
   },
 };
 
-// Runs inside Drive's preview page: no selecting or copying its words, no long-press menu.
-const READ_ONLY = `
+/** How far two fingers can zoom a document in: enough to read a full sheet's small print. */
+const MAX_PAGE_ZOOM = 5;
+
+// Runs inside Drive's preview page, for two things.
+//  - No selecting or copying its words, no long-press menu.
+//  - Two fingers zoom it. Drive's preview tells a phone the page cannot be zoomed
+//    ("user-scalable=0"), and a WebView obeys: a time table made for a sheet of paper then stays
+//    too small to read. The page's own line is rewritten to allow it, and again whenever the
+//    page puts its own back.
+const IN_THE_PAGE = `
   (function () {
     var style = document.createElement('style');
     style.textContent =
@@ -63,6 +71,34 @@ const READ_ONLY = `
     document.documentElement.appendChild(style);
     document.addEventListener('contextmenu', function (event) { event.preventDefault(); }, true);
     document.addEventListener('copy', function (event) { event.preventDefault(); }, true);
+
+    var zoomable =
+      'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=${MAX_PAGE_ZOOM}, user-scalable=yes';
+    var head = document.head || document.documentElement;
+    function allowZoom() {
+      var meta = document.querySelector('meta[name="viewport"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'viewport');
+        head.appendChild(meta);
+      }
+      if (meta.getAttribute('content') === zoomable) return;
+      meta.setAttribute('content', zoomable);
+      // A page that is standing still (a short Google Doc) takes the new line up only when it
+      // is next laid out, which may be never. An empty box put in, measured and taken out
+      // makes that happen now.
+      var box = document.createElement('div');
+      (document.body || document.documentElement).appendChild(box);
+      void box.offsetHeight;
+      box.remove();
+    }
+    allowZoom();
+    new MutationObserver(allowZoom).observe(head, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['content'],
+    });
   })();
   true;
 `;
@@ -83,6 +119,8 @@ const NOTHING = { html: '<!doctype html><title></title>' };
  *  4. while it is on screen the phone takes no screenshot and no screen recording of it, and
  *     the list of recent apps shows it blank (Android's secure window);
  *  5. its words cannot be selected or copied.
+ * Two fingers zoom the page (the WebView's own zoom, so the print stays sharp), which Drive's
+ * preview would otherwise forbid on a phone.
  * Like the video player, the WebView keeps originWhitelist ['*']: a narrower list would hand
  * the addresses it does not match to the phone, which is the exit being closed.
  *
@@ -184,7 +222,7 @@ export function DocumentReader({ link, title }: DocumentReaderProps) {
         javaScriptCanOpenWindowsAutomatically={false}
         allowsLinkPreview={false}
         allowFileAccess={false}
-        injectedJavaScript={READ_ONLY}
+        injectedJavaScript={IN_THE_PAGE}
         onLoadStart={onLoadStart}
         onLoadEnd={() => {
           // The empty page loads first; the reader is ready when the document has.

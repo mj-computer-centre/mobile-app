@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { View } from 'react-native';
 
 import { StaffActions, useStaffRole } from '@/features/auth';
+import { CentreDocuments, documentsKeys } from '@/features/documents';
 import { useMyCourseProgress } from '@/features/progress';
 import { routes } from '@/lib/routes';
 import { AppText, Button, EmptyState, ErrorState, Screen, spacing } from '@/ui';
@@ -14,13 +16,17 @@ export function CoursesScreen() {
   const staff = useStaffRole() !== null;
   const courses = useCourses({ includeDrafts: staff });
   const progress = useMyCourseProgress(useIsFocused());
+  const queryClient = useQueryClient();
 
   return (
     <Screen
       edges={[]}
       width="wide"
       refreshing={courses.isRefetching}
-      onRefresh={() => void courses.refetch()}>
+      onRefresh={() => {
+        void courses.refetch();
+        void queryClient.invalidateQueries({ queryKey: documentsKeys.all });
+      }}>
       <View style={{ gap: spacing.xs }}>
         <AppText variant="title" accessibilityRole="header">
           All courses
@@ -57,6 +63,8 @@ export function CoursesScreen() {
           onOpen={(course) => router.push(routes.course(course.id))}
         />
       )}
+      {/* The centre's papers (a time table, a syllabus) for the student's branch. */}
+      <CentreDocuments />
     </Screen>
   );
 }

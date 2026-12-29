@@ -1,4 +1,4 @@
-import { formatWindow, type AdminTest } from '@mcc/shared';
+import { formatWindow, questionTimeInWords, type AdminTest } from '@mcc/shared';
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native';
 
 import { CalendarLeaf, testSize } from '@/features/tests';
@@ -83,6 +83,13 @@ export function AdminTestRow({
             {test.allowRetake ? <Badge label="Retakes on" tone="accent" icon="restart" /> : null}
             {test.leavesAllowed !== null ? (
               <Badge label="Leaving watched" tone="accent" icon="eye-outline" />
+            ) : null}
+            {test.questionSeconds !== null ? (
+              <Badge
+                label={`${questionTimeInWords(test.questionSeconds)} a question`}
+                tone="accent"
+                icon="timer-sand"
+              />
             ) : null}
             {test.questionCount === 0 ? (
               <Badge label="No questions yet" tone="danger" icon="alert-circle-outline" />

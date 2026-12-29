@@ -19,12 +19,14 @@ export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose:
   const [level, setLevel] = useState<GroupLevel>('unit');
   const [title, setTitle] = useState('');
   const [color, setColor] = useState<ContentColor | null>(null);
+  const [textColor, setTextColor] = useState<ContentColor | null>(null);
   const create = useCreateLibraryGroup();
   const name = LEVEL_NAMES[level].toLowerCase();
 
   const close = () => {
     setTitle('');
     setColor(null);
+    setTextColor(null);
     create.reset();
     onClose();
   };
@@ -49,6 +51,7 @@ export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose:
         maxLength={120}
       />
       <ColorField value={color} onChange={setColor} />
+      <ColorField kind="text" value={textColor} onChange={setTextColor} />
       <AppText variant="caption" color="textMuted">
         After creating it you can add its videos, PDFs and tests.
       </AppText>
@@ -60,7 +63,7 @@ export function NewGroupSheet({ visible, onClose }: { visible: boolean; onClose:
         disabled={!title.trim()}
         onPress={() =>
           create.mutate(
-            { level, title, color },
+            { level, title, color, textColor },
             {
               onSuccess: (id) => {
                 close();

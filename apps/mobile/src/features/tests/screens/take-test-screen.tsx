@@ -5,6 +5,7 @@ import { routes } from '@/lib/routes';
 import { EmptyState, ErrorState, LoadingState } from '@/ui';
 
 import { TestRunner } from '../components/test-runner';
+import { TimedTestRunner } from '../components/timed-test-runner';
 import { useMyTest, usePaper } from '../hooks';
 
 /** Back to the test's own page: the page under this screen when there is one, else in its place. */
@@ -33,7 +34,10 @@ export function TakeTestScreen({ testId }: { testId: string }) {
   const { test, clockOffsetMs, isError, error, refetch } = useMyTest(testId);
   const attempt = test?.attempt ?? null;
   const running = attempt !== null && attempt.submittedAt === null;
-  const paper = usePaper(testId, running ? attempt.id : undefined);
+  // A test timed question by question has no paper to read all at once: its runner asks for
+  // one question at a time.
+  const timed = attempt?.questionSeconds != null;
+  const paper = usePaper(testId, running && !timed ? attempt.id : undefined);
 
   if (test === undefined) {
     return isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : <LoadingState />;
@@ -49,6 +53,16 @@ export function TakeTestScreen({ testId }: { testId: string }) {
     );
   }
   if (!attempt || !running) return <LeaveToTest testId={testId} />;
+  if (timed) {
+    return (
+      <TimedTestRunner
+        key={attempt.id}
+        test={test}
+        attempt={attempt}
+        onLeave={() => leaveToTest(testId)}
+      />
+    );
+  }
   if (paper.isPending) return <LoadingState label="Loading the questions…" />;
   if (paper.isError) {
     return <ErrorState error={paper.error} onRetry={() => void paper.refetch()} />;

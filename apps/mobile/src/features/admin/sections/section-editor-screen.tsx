@@ -98,13 +98,14 @@ export function SectionEditorScreen({ sectionId }: { sectionId: string }) {
 
       <AdminSection title="Details">
         <SectionDetailsForm
-          key={`${group.title}|${group.description}|${group.color ?? ''}`}
+          key={`${group.title}|${group.description}|${group.color ?? ''}|${group.textColor ?? ''}`}
           sectionId={sectionId}
           level={group.level}
           initialValues={{
             title: group.title,
             description: group.description,
             color: group.color,
+            textColor: group.textColor,
           }}
         />
       </AdminSection>

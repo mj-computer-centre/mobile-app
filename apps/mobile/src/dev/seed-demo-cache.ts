@@ -26,6 +26,7 @@ import {
   seedMyDemoProgress,
 } from './demo-progress';
 import { demoLeaderboard } from './demo-leaderboards';
+import { seedDemoMessages } from './demo-messages';
 import { demoNotices } from './demo-notices';
 import { demoPublicTestSeries, demoTestSeries } from './demo-test-series';
 import { buildDemoTests, demoQuestions } from './demo-tests';
@@ -188,6 +189,7 @@ export function seedDemoCache(queryClient: QueryClient, role: DevBypassRole): vo
   set(testsKeys.review(tests.finished.summary.attemptId), tests.finished.review);
   // Comments under a video and a closed test, and the bell.
   seedDemoComments(set, role, now);
+  seedDemoMessages(set, staffView, now);
 
   if (role === 'student') return;
   const demo = demoStudentsWithProgress(now);

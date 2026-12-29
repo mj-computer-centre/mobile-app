@@ -135,6 +135,12 @@ export function AdminHomeScreen() {
           onPress={() => router.push(routes.admin.students)}
         />
         <ManageRow
+          icon="message-text-outline"
+          title="Messages"
+          subtitle="Tell every student at once: in their notifications and on their phone"
+          onPress={() => router.push(routes.admin.messages)}
+        />
+        <ManageRow
           icon="bullhorn-outline"
           title="Home notices"
           subtitle="Today’s class, an app update, a holiday: at the top of Home"

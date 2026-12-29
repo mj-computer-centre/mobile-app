@@ -33,6 +33,10 @@ export function CoursePartScreen({ courseId, partKey }: { courseId: string; part
   const tint = useTint(
     found && (found.type === 'course' || found.type === 'group') ? found.color : null,
   );
+  // And the colour of its name.
+  const titleInk = useTint(
+    found && (found.type === 'course' || found.type === 'group') ? found.textColor : null,
+  )?.ink;
 
   if (course.isPending) return <LoadingState />;
   if (course.isError)
@@ -72,7 +76,10 @@ export function CoursePartScreen({ courseId, partKey }: { courseId: string; part
         ]}>
         <Breadcrumbs courseId={courseId} courseTitle={detail.title} trail={above} />
         <Badge label={containerKind(node)} tone="primary" tint={tint} />
-        <AppText variant="display" accessibilityRole="header">
+        <AppText
+          variant="display"
+          accessibilityRole="header"
+          style={titleInk ? { color: titleInk } : undefined}>
           {node.type === 'group' ? node.label : node.title}
         </AppText>
         {node.description ? <AppText color="textMuted">{node.description}</AppText> : null}

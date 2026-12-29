@@ -34,6 +34,7 @@ export type ContentEntry =
       title: string;
       isPublished: boolean;
       color: ContentColor | null;
+      textColor: ContentColor | null;
     })
   | (EntryBase & {
       type: 'group';
@@ -43,6 +44,8 @@ export type ContentEntry =
       level: GroupLevel;
       /** The background colour the centre chose for it; null for none. */
       color: ContentColor | null;
+      /** The colour of its title; null for the ordinary text colour. */
+      textColor: ContentColor | null;
     })
   | (EntryBase & { type: 'lesson'; lesson: Lesson })
   | (EntryBase & {
@@ -61,6 +64,7 @@ interface ChildRows {
     description: string;
     level: GroupLevel;
     color: string | null;
+    text_color: string | null;
   } | null;
   lesson: LessonRow | null;
   test: {
@@ -75,10 +79,16 @@ interface ChildRows {
 interface EntryRow extends ChildRows {
   id: string;
   position: number;
-  child_course?: { id: string; title: string; is_published: boolean; color: string | null } | null;
+  child_course?: {
+    id: string;
+    title: string;
+    is_published: boolean;
+    color: string | null;
+    text_color: string | null;
+  } | null;
 }
 
-const CHILD_FIELDS = `section:sections!{fk}(id, title, description, level, color),
+const CHILD_FIELDS = `section:sections!{fk}(id, title, description, level, color, text_color),
   lesson:lessons(${LESSON_FIELDS}),
   test:tests(id, title, is_published, starts_at, ends_at)`;
 
@@ -92,7 +102,7 @@ export async function fetchContentEntries(parent: ContentParent): Promise<Conten
           .from('course_items')
           .select(
             `id, position,
-               child_course:courses!course_items_child_course_id_fkey(id, title, is_published, color),
+               child_course:courses!course_items_child_course_id_fkey(id, title, is_published, color, text_color),
                ${CHILD_FIELDS.replace('{fk}', 'course_items_section_id_fkey')}`,
           )
           .eq('course_id', parent.id)
@@ -136,11 +146,21 @@ function toContentEntries(
           title: row.child_course.title,
           isPublished: row.child_course.is_published,
           color: toContentColor(row.child_course.color),
+          textColor: toContentColor(row.child_course.text_color),
         },
       ];
     }
     if (row.section) {
-      return [{ ...base, type: 'group', ...row.section, color: toContentColor(row.section.color) }];
+      const { text_color: textColor, ...section } = row.section;
+      return [
+        {
+          ...base,
+          type: 'group',
+          ...section,
+          color: toContentColor(section.color),
+          textColor: toContentColor(textColor),
+        },
+      ];
     }
     if (row.lesson) {
       const lesson = toLesson(row.lesson, notesById, urls);
@@ -203,9 +223,9 @@ export async function reorderContent(parent: ContentParent, entryIds: string[]):
 }
 
 /**
- * Makes a new unit, lesson or chapter at the end of the parent. Returns its id. Its colour is
+ * Makes a new unit, lesson or chapter at the end of the parent. Returns its id. Its colours are
  * saved straight after. If only that fails, the group is still made and this still succeeds:
- * an error here would invite making the group a second time, and the colour can be chosen
+ * an error here would invite making the group a second time, and the colours can be chosen
  * again on the group's page.
  */
 export async function createGroup(
@@ -214,6 +234,7 @@ export async function createGroup(
   title: string,
   description: string,
   color: ContentColor | null = null,
+  textColor: ContentColor | null = null,
 ): Promise<string> {
   const db = supabase();
   const id = await run(
@@ -225,8 +246,10 @@ export async function createGroup(
       p_description: description.trim(),
     }),
   );
-  if (color) {
-    await runVoid(db.from('sections').update({ color }).eq('id', id)).catch(() => undefined);
+  if (color || textColor) {
+    await runVoid(db.from('sections').update({ color, text_color: textColor }).eq('id', id)).catch(
+      () => undefined,
+    );
   }
   return id;
 }

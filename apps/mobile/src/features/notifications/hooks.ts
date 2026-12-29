@@ -10,6 +10,12 @@ import {
   markNotificationRead,
   markThreadNotificationsRead,
 } from './api';
+import {
+  fetchCentreMessages,
+  fetchUnreadMessageCount,
+  markAllMessagesRead,
+  markMessageRead,
+} from './messages-api';
 
 /**
  * Query keys for the bell. Under 'notifications', not 'catalog': they carry other people's
@@ -19,6 +25,9 @@ export const notificationsKeys = {
   all: ['notifications'] as const,
   list: ['notifications', 'list'] as const,
   unread: ['notifications', 'unread'] as const,
+  /** The centre's messages to everyone (and whether the caller has read each). */
+  messages: ['notifications', 'messages'] as const,
+  unreadMessages: ['notifications', 'messages', 'unread'] as const,
 };
 
 export function useNotifications() {
@@ -49,6 +58,34 @@ export function useUnreadNotificationCount() {
   });
 }
 
+export function useCentreMessages() {
+  return useQuery({
+    queryKey: notificationsKeys.messages,
+    queryFn: fetchCentreMessages,
+    staleTime: 30_000,
+  });
+}
+
+/** How many of the centre's messages are unread: asked as often as the bell's own count. */
+export function useUnreadMessageCount() {
+  const signedIn = useIsSignedIn();
+  return useQuery({
+    queryKey: notificationsKeys.unreadMessages,
+    queryFn: fetchUnreadMessageCount,
+    enabled: signedIn,
+    staleTime: 30_000,
+    refetchInterval: devBypass ? false : 60_000,
+    refetchOnWindowFocus: !devBypass,
+  });
+}
+
+/** The number on the bell: replies and comments, and the centre's messages. */
+export function useBellCount(): number {
+  const notifications = useUnreadNotificationCount().data ?? 0;
+  const messages = useUnreadMessageCount().data ?? 0;
+  return notifications + messages;
+}
+
 function useRefreshNotifications(): () => Promise<void> {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: notificationsKeys.all });
@@ -65,7 +102,16 @@ export function useMarkThreadRead() {
   return useMutation({ mutationFn: markThreadNotificationsRead, onSuccess: refresh });
 }
 
+/** "Mark all as read" reads the centre's messages too. */
 export function useMarkAllNotificationsRead() {
   const refresh = useRefreshNotifications();
-  return useMutation({ mutationFn: markAllNotificationsRead, onSuccess: refresh });
+  return useMutation({
+    mutationFn: () => Promise.all([markAllNotificationsRead(), markAllMessagesRead()]),
+    onSuccess: refresh,
+  });
+}
+
+export function useMarkMessageRead() {
+  const refresh = useRefreshNotifications();
+  return useMutation({ mutationFn: markMessageRead, onSuccess: refresh });
 }

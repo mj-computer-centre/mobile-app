@@ -44,6 +44,8 @@ export const courseFormSchema = z.object({
    * takes, not only the ones this build can show: see `toContentColor`.
    */
   color: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
+  /** The colour of the course's title, by name in the same way; null for the ordinary one. */
+  textColor: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
 });
 
 export type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -57,6 +59,7 @@ export const EMPTY_COURSE_FORM: CourseFormValues = {
   isPublished: false,
   comingSoon: false,
   color: null,
+  textColor: null,
 };
 
 export function courseFormToRow(
@@ -73,6 +76,7 @@ export function courseFormToRow(
     is_published: values.isPublished,
     coming_soon: values.comingSoon,
     color: values.color,
+    text_color: values.textColor,
   };
 }
 
@@ -87,6 +91,7 @@ export function courseRowToForm(
     | 'is_published'
     | 'coming_soon'
     | 'color'
+    | 'text_color'
   >,
 ): CourseFormValues {
   return {
@@ -99,5 +104,6 @@ export function courseRowToForm(
     isPublished: row.is_published,
     comingSoon: row.coming_soon,
     color: row.color,
+    textColor: row.text_color,
   };
 }

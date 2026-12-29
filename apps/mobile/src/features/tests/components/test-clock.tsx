@@ -21,24 +21,28 @@ function spokenTime(milliseconds: number): string {
 
 /**
  * The time a student has left, counting down by itself from the server's deadline. It turns
- * amber in the last five minutes and red in the last one. `compact` sits in a header; `large`
+ * amber in the last five minutes and red in the last one (or at `soonMs` and `nowMs`: a
+ * question with 30 seconds would be red from the start). `compact` sits in a header; `large`
  * is the clock of the side panel on wide screens.
  */
 export function TestClock({
   deadlineAt,
   clockOffsetMs,
   size = 'compact',
+  soonMs = 5 * MINUTE,
+  nowMs = MINUTE,
 }: {
   deadlineAt: string;
   clockOffsetMs: number;
   size?: 'compact' | 'large';
+  soonMs?: number;
+  nowMs?: number;
 }) {
   const { colors } = useTheme();
   // Twice a second, so the seconds never appear to skip.
   const now = useServerNow(clockOffsetMs, 500);
   const left = timeLeftMs({ deadlineAt }, now);
-  const urgency: 'calm' | 'soon' | 'now' =
-    left <= MINUTE ? 'now' : left <= 5 * MINUTE ? 'soon' : 'calm';
+  const urgency: 'calm' | 'soon' | 'now' = left <= nowMs ? 'now' : left <= soonMs ? 'soon' : 'calm';
   const ink: ColorName = urgency === 'now' ? 'danger' : urgency === 'soon' ? 'warning' : 'text';
   const label = `Time left: ${spokenTime(left)}`;
 

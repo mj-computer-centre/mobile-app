@@ -31,6 +31,7 @@ export * from './tests/series';
 export * from './tests/leaderboard';
 export * from './tests/leaving';
 export * from './tests/leave-watch';
+export * from './tests/question-timer';
 
 export * from './comments/comments';
 export * from './comments/notifications';
@@ -38,6 +39,7 @@ export * from './comments/notifications';
 export * from './site/outline';
 
 export * from './home/notices';
+export * from './messages/messages';
 
 export * from './ratings/ratings';
 export * from './live/live';

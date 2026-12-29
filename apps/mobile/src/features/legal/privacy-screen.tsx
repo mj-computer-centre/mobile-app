@@ -14,7 +14,7 @@ import { LegalPage } from './legal-page';
 // is collected, stored or shown to others, change this text and the date in the same change.
 // Google Play needs this page's public address: https://<website>/privacy. The owner should
 // read it before launch (backlog OPS-06).
-const LAST_UPDATED = '9 December 2026';
+const LAST_UPDATED = '29 December 2026';
 
 const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: string }[] = [
   {
@@ -27,6 +27,8 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'From using the app and the website: the days you opened them, and how many times on each day.',
       'From the comments you write: your doubts, comments and replies under videos and tests, which comments you reported, and the people whose comments you chose to hide.',
       'From the stars you give: how many stars, one to five, you gave each video.',
+      'From the centre’s messages: which of them you have opened, so the bell can show the ones you have not.',
+      'If you allow notifications on your Android phone: a code that Google’s Firebase Cloud Messaging gives the app on your phone, so the centre’s messages can reach it. It names the app on that phone, nothing else, and is kept with your account until you sign out on that phone.',
     ],
     closing:
       'That is all. The centre you choose for the Documents list is remembered on your phone only, and is not sent to us. The app does not use your location, contacts, camera or microphone, and it shows no advertisements of its own. Only the centre’s staff choose pictures from their own phones, to add course covers.',
@@ -39,6 +41,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'To show you your own scores, and to show the centre’s teachers how their students did.',
       'To start each video where you left it, mark what you have finished, and show the centre’s teachers how far each student has got.',
       'So you can ask a doubt and be answered by the centre’s teachers and other students, and be told inside the app when someone replies.',
+      'So the centre can tell every student at once about a holiday, a class or an update, in the app and, if you allow it, as a notification on your phone.',
       'So the centre’s teachers know which classes students found good, and which to record again.',
     ],
     closing: 'We do not sell your information, and we do not share it with advertisers.',
@@ -65,6 +68,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
       'Supabase keeps the database, the sign-in service and the PDF notes on its cloud servers.',
       'Cloudinary keeps the pictures of the courses, and sends them to your phone or browser. Like any service that sends a picture, it sees your IP address; we give it nothing else about you.',
       'Google provides sign-in. Course videos play in YouTube’s player inside the app; YouTube, which is part of Google, may collect information about what you watch and may show its own advertisements, under Google’s privacy policy.',
+      'Google’s Firebase Cloud Messaging carries the centre’s messages to Android phones that allow notifications. It is given the message and your phone’s notification code, nothing else about you.',
       'The centre’s documents (a time table, a syllabus) are kept in Google Drive, which is part of Google, and open from there inside the app. Like any service that sends a page, it sees your IP address; we give it nothing else about you.',
       'Cloudflare draws some of the course pictures when the centre’s staff ask for one. It is sent only a description of the picture, never anything about a student.',
       'The company that hosts this website keeps ordinary visitor logs, such as IP addresses, to keep the site safe.',
@@ -84,7 +88,7 @@ const SECTIONS: { heading: string; intro?: string; points?: string[]; closing?: 
   {
     heading: 'How long we keep it',
     intro:
-      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results, your comments and the replies under them, your record of watched videos and opened notes, and the record of the days you used the app are deleted from our database at once and cannot be brought back. Copies in routine backups, where there are any, go when those backups expire.',
+      'For as long as you have an account. When you delete your account, or the centre’s staff delete it (for example when you ask them to, or for an account that is fake or a duplicate), your details, your test results, your comments and the replies under them, your record of watched videos and opened notes, the record of the days you used the app, which messages you opened, and your phones’ notification codes are deleted from our database at once and cannot be brought back. Signing out on a phone deletes that phone’s code. Copies in routine backups, where there are any, go when those backups expire.',
   },
   {
     heading: 'Children',

@@ -25,6 +25,8 @@ export const testsKeys = {
   all: ['tests'] as const,
   mine: ['tests', 'mine'] as const,
   paper: (testId: string, attemptId: string) => ['tests', 'paper', testId, attemptId] as const,
+  /** The question on screen in a test timed question by question. */
+  timed: (attemptId: string) => ['tests', 'timed', attemptId] as const,
   summary: (attemptId: string) => ['tests', 'summary', attemptId] as const,
   review: (attemptId: string) => ['tests', 'review', attemptId] as const,
   series: ['tests', 'series'] as const,

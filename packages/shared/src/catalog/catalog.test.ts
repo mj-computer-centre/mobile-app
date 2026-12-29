@@ -44,6 +44,7 @@ function row(
     test_starts_at: null,
     test_ends_at: null,
     color: null,
+    text_color: null,
     ...partial,
   };
 }
@@ -183,6 +184,7 @@ describe('toContentTree', () => {
         is_published: true,
         coming_soon: false,
         color: 'teal',
+        text_color: null,
         about_points: [],
       },
       rows,
@@ -231,6 +233,7 @@ describe('walking the tree', () => {
       is_published: true,
       coming_soon: false,
       color: null,
+      text_color: null,
       about_points: [],
     },
     rows,

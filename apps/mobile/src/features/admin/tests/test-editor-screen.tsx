@@ -90,6 +90,7 @@ export function TestEditorScreen({ testId }: { testId: string }) {
           initialValues={testRowToForm(test)}
           submitLabel="Save changes"
           disableUntilChanged
+          questionCount={questionCount}
           saving={update.isPending}
           error={update.error}
           onSubmit={(values) => update.mutate(values)}

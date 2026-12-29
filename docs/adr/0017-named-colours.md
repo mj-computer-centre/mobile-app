@@ -29,3 +29,7 @@ Three facts shaped the decision:
 - The choice in the admin panel is a row of keys in the colours themselves. The chosen key carries a tick and its name is written beside the label, so the choice never rests on colour alone.
 - The catalog kept on the phone changed shape (`CATALOG_CACHE_VERSION` 4): an update drops the old copy instead of reading it as the new one.
 - A colour chosen while making a unit, lesson or chapter is saved in a second step after the group is made. If only that step fails, the group stays without a colour and no error is shown, because an error there would invite making the group twice; the colour is chosen again on the group's page.
+
+## Addendum, 29 December 2026: a colour for the title
+
+The owner asked for a text colour beside the background ("colour options including text and background"). `courses.text_color` and `sections.text_color` hold a name from the same list, in the same way (`20261229000300_text_colors.sql`), and the tree functions carry it as their last column. A title takes its colour's `ink`, the shade already used for icons on a tint. Every `ink` was checked against every background a title can sit on: the plain surfaces and each colour's `soft`, in both themes. The lowest is 5.9:1 (yellow's ink in the light theme), so any pair of background and title colour can be read, and the form needs no rule against a pair. A filled face (a cover without a picture) keeps its white legend. The phone's copy of the catalog changed shape again (`CATALOG_CACHE_VERSION` 5).

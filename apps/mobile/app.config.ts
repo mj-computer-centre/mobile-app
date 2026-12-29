@@ -13,6 +13,13 @@ const ANDROID_PACKAGE = 'in.mjcccomputercentre.app';
 // mark (the MJCC key wearing a graduation cap, with a computer screen on it) on this colour.
 const BRAND_INK = '#121640';
 
+// The Firebase project's Android file, which lets the app receive the centre's messages as phone
+// notifications (docs/operations/supabase.md, section 6). It is git-ignored: an EAS build gets
+// it from the GOOGLE_SERVICES_JSON file variable, and a local build from the same name set to
+// its path (GOOGLE_SERVICES_JSON=./google-services.json). Without it the app builds and works
+// as before, and messages reach students in the app only.
+const GOOGLE_SERVICES_FILE = process.env.GOOGLE_SERVICES_JSON || undefined;
+
 // The dev auth bypass (src/lib/dev-bypass.ts) is ignored outside development bundles anyway;
 // this makes a release build with it configured fail loudly instead of shipping the setting.
 if (process.env.NODE_ENV === 'production' && process.env.EXPO_PUBLIC_DEV_AUTH_BYPASS) {
@@ -43,6 +50,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    ...(GOOGLE_SERVICES_FILE ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
     // The app never uses the camera or microphone (the privacy policy says so, and Play checks
     // the declared permissions against it), but libraries add them: expo-image-picker asks for
     // both, and the template asks to draw over other apps. Remove them from the store app.
@@ -89,6 +97,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         // .env files leave unset values as empty strings, and the plugin rejects "".
         iosUrlScheme:
           process.env.GOOGLE_IOS_URL_SCHEME || 'com.googleusercontent.apps.not-configured',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        // The small mark in the status bar: the MJCC key, white on nothing, as Android wants it.
+        icon: './assets/images/android-icon-monochrome.png',
+        color: BRAND_INK,
+        defaultChannel: 'centre-messages',
+        enableBackgroundRemoteNotifications: false,
       },
     ],
     '@config-plugins/react-native-blob-util',

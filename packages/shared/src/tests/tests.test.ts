@@ -94,6 +94,8 @@ describe('toMyTest', () => {
       // A server too old to number attempts sends none: it is the first.
       attemptNumber: 1,
       leavesAllowed: null,
+      // A server from before the time for each question sends none: one clock.
+      questionSeconds: null,
     });
   });
 
@@ -398,6 +400,10 @@ describe('other mappers', () => {
       away_seconds: 0,
       visit_id: 'v1',
       visit_ids: ['v1'],
+      question_seconds: null,
+      question_ids: [],
+      question_index: 0,
+      question_started_at: null,
       ended_for_leaving: true,
     });
     expect(presence).toMatchObject({ leaveCount: 1, endedForLeaving: true });
@@ -466,6 +472,7 @@ describe('other mappers', () => {
         allow_late: true,
         allow_retake: false,
         leaves_allowed: 1,
+        question_seconds: null,
         show_review: true,
         pass_percent: null,
         is_published: false,

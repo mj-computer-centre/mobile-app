@@ -134,6 +134,18 @@ export function CourseDetailsForm({
           />
         )}
       />
+      <Controller
+        control={control}
+        name="textColor"
+        render={({ field }) => (
+          <ColorField
+            kind="text"
+            value={field.value}
+            onChange={field.onChange}
+            hint="The colour of the course’s name on its card and its page. Every colour here can be read on any background."
+          />
+        )}
+      />
       {renderCover ? <CoverSlot control={control} render={renderCover} /> : null}
       <ErrorNotice error={error} />
       <Button

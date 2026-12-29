@@ -101,17 +101,19 @@ pnpm dlx supabase functions deploy upload-image --use-api
 pnpm dlx supabase functions deploy remove-images --use-api
 pnpm dlx supabase functions deploy remove-student --use-api
 pnpm dlx supabase functions deploy live-status --use-api
+pnpm dlx supabase functions deploy push-message --use-api
 ```
 
-| Function         | What it does                                                                                                          | Secrets it needs  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `youtube-meta`   | Title, length and thumbnail of a video or playlist                                                                    | `YOUTUBE_API_KEY` |
-| `delete-account` | Deletes the caller's account                                                                                          | none              |
-| `course-image`   | Draws one AI picture for a course cover (staff only, 40 a day)                                                        | `CLOUDFLARE_*`    |
-| `upload-image`   | Stores a course cover on Cloudinary, or a banner from an older app version (staff only)                               | `CLOUDINARY_*`    |
-| `remove-images`  | Removes pictures nothing shows any more from Cloudinary (staff only)                                                  | `CLOUDINARY_*`    |
-| `remove-student` | Deletes a student's account, from Admin → Students (staff only)                                                       | none              |
-| `live-status`    | Asks YouTube whether the live classes are on and writes the answer (any signed-in person; at most once in 45 seconds) | `YOUTUBE_API_KEY` |
+| Function         | What it does                                                                                                          | Secrets it needs                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `youtube-meta`   | Title, length and thumbnail of a video or playlist                                                                    | `YOUTUBE_API_KEY`                                                                |
+| `delete-account` | Deletes the caller's account                                                                                          | none                                                                             |
+| `course-image`   | Draws one AI picture for a course cover (staff only, 40 a day)                                                        | `CLOUDFLARE_*`                                                                   |
+| `upload-image`   | Stores a course cover on Cloudinary, or a banner from an older app version (staff only)                               | `CLOUDINARY_*`                                                                   |
+| `remove-images`  | Removes pictures nothing shows any more from Cloudinary (staff only)                                                  | `CLOUDINARY_*`                                                                   |
+| `remove-student` | Deletes a student's account, from Admin → Students (staff only)                                                       | none                                                                             |
+| `live-status`    | Asks YouTube whether the live classes are on and writes the answer (any signed-in person; at most once in 45 seconds) | `YOUTUBE_API_KEY`                                                                |
+| `push-message`   | Sends a message from the centre to every phone as a notification, once per message (staff only)                       | `FIREBASE_SERVICE_ACCOUNT_JSON` (optional: without it, messages stay in the app) |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 
@@ -134,6 +136,18 @@ select private.backfill_profiles();
 ## 7. App configuration
 
 `apps/mobile/.env.local` (development) and EAS environment variables (builds): see `apps/mobile/.env.example`. Only public `EXPO_PUBLIC_*` values go there; the keys in sections 3 and 4 never do.
+
+## 8. Phone notifications: Firebase
+
+Messages from the centre (Admin → Messages) are always in every student's bell and on Home. To send them to phones as notifications too, the app needs a Firebase project. It is free, and it belongs in the centre's Google account (the one that owns the Play Console), not a developer's.
+
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Add project**. Pick the Google Cloud project the app's Google sign-in already uses, so everything stays in one place. Google Analytics is not needed: switch it off.
+2. **Add app → Android**, package name `in.mjcccomputercentre.app` (the one in `app.config.ts`; add the `.dev` one as a second app if development builds should get notifications too). Download **google-services.json**. It is not a secret, but it is git-ignored: keep it outside the repo.
+3. **For builds:** `eas env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment production` (and again for `preview` and `development` if you build those). A local build reads the same name as a path: `GOOGLE_SERVICES_JSON=/path/to/google-services.json`. `app.config.ts` passes it to Android; without it the app builds as before and has no token.
+4. **For the function:** Project settings → **Service accounts** → **Generate new private key**. Put the whole JSON file on one line into `supabase/functions/.env` as `FIREBASE_SERVICE_ACCOUNT_JSON='{...}'` and run `pnpm push:verify`: it trades the key for a token and has Firebase check a message to a made-up phone, sending nothing. Then `pnpm dlx supabase secrets set --env-file supabase/functions/.env`. Never commit it or print it; it can send to every student. To revoke it: the same page, delete the key.
+5. Deploy `push-message` (section 5) and make a new Android build (the library is native code). Send a test message from Admin → Messages to yourself: the list under the form says how many phones it reached.
+
+What happens on the phone: the first time a signed-in student opens the new app, Android 13 and newer ask "Allow Mishra Ji Computer Centre to send you notifications?". If they allow it, the app gives the database its token (`register_push_device`); signing out takes it off (`unregister_push_device`), and deleting the account deletes it. A phone whose app was removed is forgotten the first time Firebase says so. Firebase's free plan has no charge for these notifications.
 
 ## Free-plan notes
 

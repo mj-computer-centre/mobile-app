@@ -15,6 +15,9 @@ export const routes = {
   signIn: '/sign-in' as Href,
   completeProfile: '/complete-profile' as Href,
   notifications: '/notifications' as Href,
+  /** One message from the centre, by itself: what its notification opens. */
+  message: (messageId: string) =>
+    ({ pathname: '/message/[messageId]', params: { messageId } }) as Href,
   /** The centre's documents for the student's branch. */
   documents: '/documents' as Href,
   /** One document, in the reader. */
@@ -96,6 +99,8 @@ export const routes = {
       ({ pathname: '/manage/notice/new', params: start ? { start } : {} }) as Href,
     notice: (noticeId: string) =>
       ({ pathname: '/manage/notice/[noticeId]', params: { noticeId } }) as Href,
+    /** Messages to every student: written here, in their bell and on their phone. */
+    messages: '/manage/messages' as Href,
     /** The centre's documents: Google Drive links, branch by branch. */
     documents: '/manage/documents' as Href,
     newDocument: '/manage/document/new' as Href,

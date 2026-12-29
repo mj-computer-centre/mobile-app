@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { TableInsert, TableRow } from '../db';
 import { MAX_OPTIONS, MIN_OPTIONS } from '../tests/import-questions';
 import { leaveRule, leavesAllowedFor } from '../tests/leaving';
+import { questionSecondsFor, questionTimerChoice } from '../tests/question-timer';
 import type { TestQuestionWithKey } from '../tests/types';
 
 export const MAX_TEST_MINUTES = 300;
@@ -51,6 +52,16 @@ export const testFormSchema = z
     allowRetake: z.boolean(),
     /** What happens when a student leaves the test while taking it (tests/leaving.ts). */
     leaveRule: z.enum(['off', 'warn', 'strict']),
+    /**
+     * "off" for one clock for the whole test, or the seconds each question gets
+     * (tests/question-timer.ts). Then the minutes above are worked out from the questions.
+     */
+    questionTimer: z
+      .string()
+      .refine(
+        (value) => value === 'off' || questionSecondsFor(value) !== null,
+        'Choose how long each question gets, or Off',
+      ),
     showReview: z.boolean(),
     isPublished: z.boolean(),
   })
@@ -68,8 +79,12 @@ export const testFormSchema = z
     }
     const minutes = Number(values.durationMinutes);
     // An attempt stops when the window closes, so a window shorter than the duration would
-    // give nobody the full time.
-    if (Number.isFinite(minutes) && (end - start) / 60_000 < minutes) {
+    // give nobody the full time. A test timed question by question has no minutes of its own.
+    if (
+      values.questionTimer === 'off' &&
+      Number.isFinite(minutes) &&
+      (end - start) / 60_000 < minutes
+    ) {
       context.addIssue({
         code: 'custom',
         path: ['durationMinutes'],
@@ -99,6 +114,7 @@ export function newTestForm(now: Date = new Date()): TestFormValues {
     allowLate: false,
     allowRetake: false,
     leaveRule: 'off',
+    questionTimer: 'off',
     showReview: true,
     isPublished: false,
   };
@@ -118,6 +134,8 @@ export function testFormToRow(
     allow_late: values.allowLate,
     allow_retake: values.allowRetake,
     leaves_allowed: leavesAllowedFor(values.leaveRule),
+    // The database works out the minutes of a test timed question by question.
+    question_seconds: questionSecondsFor(values.questionTimer),
     show_review: values.showReview,
     is_published: values.isPublished,
   };
@@ -136,6 +154,7 @@ export function testRowToForm(
     | 'allow_late'
     | 'allow_retake'
     | 'leaves_allowed'
+    | 'question_seconds'
     | 'show_review'
     | 'is_published'
   >,
@@ -151,6 +170,7 @@ export function testRowToForm(
     allowLate: row.allow_late,
     allowRetake: row.allow_retake,
     leaveRule: leaveRule(row.leaves_allowed),
+    questionTimer: questionTimerChoice(row.question_seconds),
     showReview: row.show_review,
     isPublished: row.is_published,
   };

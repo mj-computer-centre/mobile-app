@@ -22,6 +22,7 @@ export type OutlineNode =
       title: string;
       label: string;
       color: ContentColor | null;
+      textColor: ContentColor | null;
       children: OutlineNode[];
     }
   | {
@@ -31,6 +32,7 @@ export type OutlineNode =
       title: string;
       label: string;
       color: ContentColor | null;
+      textColor: ContentColor | null;
       children: OutlineNode[];
     }
   | {
@@ -67,6 +69,7 @@ export function toCourseOutline(rows: readonly PublicTreeRow[]): CourseOutline {
         title: row.title,
         label: row.title,
         color: toContentColor(row.color),
+        textColor: toContentColor(row.text_color),
         children: [],
       };
     } else if (row.item_type === 'section') {
@@ -77,6 +80,7 @@ export function toCourseOutline(rows: readonly PublicTreeRow[]): CourseOutline {
         title: row.title,
         label: row.title,
         color: toContentColor(row.color),
+        textColor: toContentColor(row.text_color),
         children: [],
       };
     } else if (row.item_type === 'lesson' && row.lesson_kind) {

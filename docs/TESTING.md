@@ -6,7 +6,7 @@
 | -------------- | ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Domain         | Vitest                    | `packages/shared/src/**/*.test.ts`                              | YouTube link parsing, durations, player navigation policy, rupee formatting, phone numbers, CSV (incl. formula injection), catalog mapping and lesson order, form schemas, error codes, edge-function parser parity, test phases and grouping, pass marks, the pasted-questions parser, date and time wording |
 | Database       | SQL on throwaway Postgres | `supabase/tests/*.test.sql` via `pnpm db:verify`                | Row-level security for students, staff, owner and visitors who have not signed in; staff management and last-owner protection; ordering functions; storage policies; data constraints; taking a test (window, deadline, late attempts, time over, scores, rank, review); managing questions; the demo seed    |
-| Edge functions | `deno check`              | `pnpm functions:check`                                          | Types of both functions against their imports                                                                                                                                                                                                                                                                 |
+| Edge functions | `deno check`              | `pnpm functions:check`                                          | Types of every function against its imports. Their plain TypeScript in `supabase/functions/_shared` (YouTube, Cloudinary, the AI prompt, live state, Firebase signing and sending) is unit-tested from `packages/shared`                                                                                      |
 | App            | `tsc`, ESLint             | `pnpm typecheck`, `pnpm lint`                                   | Types against generated database types; module boundaries; hooks rules                                                                                                                                                                                                                                        |
 | Bundles        | Expo export               | `pnpm build:web` (CI); `expo export --platform android` locally | Every import and platform twin resolves                                                                                                                                                                                                                                                                       |
 
@@ -128,6 +128,34 @@ Needs the Cloudinary and Cloudflare secrets set and the three picture functions 
 - [ ] Each of the eight colours, in the phone's light and dark look: the name and the line under it are easy to read on every one.
 - [ ] The public website (signed out): a course's outline shows the same colours.
 - [ ] A phone with build 12 or older opens the same course with no colours and no error.
+- [ ] **Title colour**: give a course, a unit and a chapter a title colour (one with a background colour, one without). The name shows in it on the card, the course page, the panel, the line inside a unit, the part's own page and the website's outline, light and dark. **None** brings the ordinary colour back.
+
+### Home (only what is happening now)
+
+- [ ] Signed in as a student, Home shows from the top: the greeting, a live class if one is on, the test being taken, the notices, the centre's newest messages, the next test; then the other open tests and Continue learning. No courses, no documents, no Call or WhatsApp keys.
+- [ ] The Courses tab ends with **Documents** (asked once which centre is yours); a document opens as before. The Contact tab still has Call, WhatsApp and every branch.
+- [ ] On a wide screen (the website), the same, with the next test beside the greeting.
+
+### A time for each question
+
+- [ ] Admin → Tests → a test → **Time for each question: 30 seconds**. The minutes box goes; the line under it says how long the test takes with its questions. Save. The admin list marks it "30 seconds a question".
+- [ ] Student: the test's page says "30 seconds a question", and "Before you start" explains one question at a time and no going back.
+- [ ] Start it. One question shows, with its own clock in the header (amber at 10 seconds, red at 5). There is no list of questions and no Previous.
+- [ ] Choose an answer and press **Next question**: the next one comes with 30 seconds. Let one run out without pressing: the next one comes by itself, and an answer chosen in its last second counts (check the review afterwards).
+- [ ] Switch the phone to aeroplane mode for a minute in the middle, then back: the test is on the question the clock has reached, not the one left on screen. Closing the app and opening the test again does the same.
+- [ ] On the last question the key says **Submit test**; pressing it shows the result. Letting the last question run out submits by itself ("Time is up").
+- [ ] With "If a student leaves the test: Warn once" as well, leaving warns once and the second time submits, as on any test.
+- [ ] A phone with the previous build: pressing Start on the timed test says something went wrong and starts nothing; after updating, the test starts with the full time.
+- [ ] The results, the student's answers and the review are as for any test.
+
+### Messages from the centre
+
+- [ ] Admin → **Messages**: write a heading and a few lines, **Send to all students**, confirm. Before Firebase is set up: "Sent to the app", and the list says "In the bell only: not sent to phones".
+- [ ] Student: the bell's number goes up within a minute; the bell lists the message under **From the centre**, above the comments. Home shows it on the stage, marked new. Opening it shows it in full and reads it (the bell's number goes down). **Mark all as read** reads messages too.
+- [ ] Three days later it is no longer on Home, and still in the bell.
+- [ ] Delete it in Admin → Messages: it leaves the bell and Home.
+- [ ] With Firebase set up (OPS-13) and the new build: the first time a student opens the app signed in, Android asks to allow notifications. Allow. Send a message: it arrives as a notification with the app closed, and in the app's list as "Sent to 1 phone". Pressing the notification opens the message. With the app open, the bell's number goes up at once.
+- [ ] Sign out on that phone, send another: it does not arrive there. Refuse notifications on a second phone: the message is still in that student's bell.
 
 ### The keyboard
 
@@ -179,6 +207,7 @@ On a small phone if you have one (a 5-inch screen), with the phone's usual keybo
 - [ ] Admin → Documents → Add: a folder link is refused with a reason; a file link says "Found: File on Drive"; a Doc, Sheet and Slides link each say what they are
 - [ ] A student's Home lists it; asked once "Which centre is yours?" when some documents are for one branch
 - [ ] It opens inside the app: a PDF, a Google Doc, a Sheet
+- [ ] Two fingers zoom each of them (a PDF, a Doc, a Sheet, Slides), one finger then moves around the zoomed page and still scrolls the document, and a pinch in brings the whole page back
 - [ ] A Google Slides document: its own menu (⋮ → More) offers "Download as PDF" and "Download as PPTX"; pressing each does nothing, and the phone's Downloads folder stays empty
 - [ ] In the reader: Drive's "open in a new window" button does nothing; "Use the app" on a Doc does nothing; a link inside the file does nothing; nothing can be selected or copied
 - [ ] A screenshot of the reader is refused by the phone (or comes out black), and a screen recording shows black; the recent-apps list shows it blank

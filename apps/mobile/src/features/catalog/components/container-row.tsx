@@ -11,9 +11,11 @@ import { containerIcon } from './node-look';
  */
 export function ContainerRow({ node, onPress }: { node: ContainerNode; onPress: () => void }) {
   const tint = useTint(node.color);
+  const titleInk = useTint(node.textColor)?.ink;
   const row = (
     <ListRow
       title={node.label}
+      titleInk={titleInk}
       subtitle={describeCounts(countContent(node.children)) || 'Lessons coming soon'}
       leading={<IconChip name={containerIcon(node)} tint={tint} />}
       navigates

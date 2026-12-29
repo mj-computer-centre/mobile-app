@@ -94,6 +94,8 @@ interface DemoTest {
   bestScore?: number;
   /** What happens when a student leaves the test: 1 warns once, 0 submits at once. */
   leavesAllowed?: number;
+  /** The seconds each question gets, one at a time (dev/demo-timed-test.ts plays it). */
+  questionSeconds?: number;
 }
 
 const TESTS: DemoTest[] = [
@@ -186,6 +188,20 @@ const TESTS: DemoTest[] = [
     allowLate: false,
     isPublished: true,
   },
+  // Timed question by question, and being taken now: 30 seconds each, one at a time.
+  {
+    id: demoId(408),
+    title: 'Speed quiz: shortcuts',
+    courseId: null,
+    courseTitle: null,
+    durationMinutes: 3,
+    startOffset: -HOUR,
+    endOffset: 3 * HOUR,
+    allowLate: false,
+    isPublished: true,
+    questionSeconds: 30,
+    attempt: { id: demoId(608), startedOffset: -5_000, deadlineOffset: 145_000 },
+  },
   // A draft: staff see it, students do not.
   {
     id: demoId(407),
@@ -232,6 +248,7 @@ export function buildDemoTests(now: number): DemoTestData {
     showReview: true,
     allowRetake: test.allowRetake ?? false,
     leavesAllowed: test.leavesAllowed ?? null,
+    questionSeconds: test.questionSeconds ?? null,
     passPercent: 40,
     questionCount: demoQuestions.length,
     totalMarks: TOTAL_MARKS,
@@ -248,6 +265,7 @@ export function buildDemoTests(now: number): DemoTestData {
           isLate: false,
           attemptNumber: test.attemptCount ?? 1,
           leavesAllowed: test.leavesAllowed ?? null,
+          questionSeconds: test.questionSeconds ?? null,
         }
       : null;
 
@@ -292,6 +310,7 @@ export function buildDemoTests(now: number): DemoTestData {
       allow_late: test.allowLate,
       allow_retake: test.allowRetake ?? false,
       leaves_allowed: test.leavesAllowed ?? null,
+      question_seconds: test.questionSeconds ?? null,
       show_review: true,
       pass_percent: 40,
       is_published: test.isPublished,

@@ -36,6 +36,8 @@ export type ErrorCode =
   | 'image_not_accepted'
   | 'image_upload_failed'
   | 'file_too_large'
+  | 'message_not_found'
+  | 'push_not_accepted'
   | 'unknown';
 
 export function errorResponse(code: ErrorCode, status: number): Response {

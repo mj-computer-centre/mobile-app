@@ -25,6 +25,7 @@ The centre already keeps these files in Drive. Uploading them again (as PDF note
 - Google can change the preview. It already sends a Doc's preview on to `/mobilebasic` on a phone; `PREVIEW_PAGES` lists that. A new redirect would show as a blank reader until it is added: the manual checklist opens one of each kind on every release.
 - A folder link is refused: a folder's page links to Drive's full pages, which is the exit being closed (STU-26).
 - The secure window and the download guard are native code, so documents arrive with Android build 13. Older builds have no Documents page.
+- Drive's preview forbids zooming on a phone (`user-scalable=0` in the page), and a full sheet of small print cannot be read at a phone's width. The script injected into the page rewrites that line (up to 5 times) and makes the page lay itself out once so the WebView takes it up. Build 13 shipped without this, and documents could not be zoomed; build 14 has it. If Google changes how the preview is drawn, zoom may stop again: the checklist pinches one of each kind on every release.
 - Google's own pages still draw their buttons: Slides shows "Download as PDF", and pressing it does nothing. Hiding Google's buttons would mean chasing its page layout; making them do nothing does not.
 - Students who have not given their mobile number read no documents, the same rule as lessons (`private.can_learn()`).
 - A second phone's camera still takes a picture of the screen. Nothing in an app prevents that.

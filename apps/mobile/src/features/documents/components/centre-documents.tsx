@@ -11,15 +11,16 @@ import { useDocuments } from '../hooks';
 import { CentreChoice } from './centre-choice';
 import { DocumentRow } from './document-row';
 
-/** How many documents Home lists before "See all". */
-const ON_HOME = 3;
+/** How many documents the Courses tab lists before "See all". */
+const SHOWN = 3;
 
 /**
- * "Documents" on Home: the newest few for the student's branch, and the way to the rest.
- * Nothing at all while the centre has added none. A student who has not said which branch is
- * theirs is asked here, once, when some documents are for one branch only.
+ * "Documents" at the foot of the Courses tab: the newest few for the student's branch, and the
+ * way to the rest. Nothing at all while the centre has added none. A student who has not said
+ * which branch is theirs is asked here, once, when some documents are for one branch only.
+ * (It was on Home until Home kept to what is happening now, 29 December 2026.)
  */
-export function HomeDocuments() {
+export function CentreDocuments() {
   const documents = useDocuments();
   const centres = useCentres();
   const myCentre = useMyCentre();
@@ -42,7 +43,7 @@ export function HomeDocuments() {
           mustChoose ? 'Choose your centre to see its documents.' : 'From the centre, to read here.'
         }
         action={
-          mine.length > ON_HOME || !mustChoose
+          mine.length > SHOWN || !mustChoose
             ? { label: 'See all', onPress: () => router.push(routes.documents) }
             : undefined
         }
@@ -52,7 +53,7 @@ export function HomeDocuments() {
       ) : null}
       {mine.length > 0 ? (
         <ListGroup>
-          {mine.slice(0, ON_HOME).map((document) => (
+          {mine.slice(0, SHOWN).map((document) => (
             <DocumentRow
               key={document.id}
               document={document}

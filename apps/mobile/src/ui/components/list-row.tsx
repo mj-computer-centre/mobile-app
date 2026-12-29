@@ -7,6 +7,11 @@ import { Icon } from './icon';
 
 export interface ListRowProps {
   title: string;
+  /**
+   * The title in a colour the centre chose for it: a tint's `ink` (theme.ts), which reads on the
+   * row in either theme. Leave out for the ordinary text colour.
+   */
+  titleInk?: string | undefined;
   subtitle?: string | undefined;
   leading?: ReactNode;
   /** Extra controls (buttons, badges). Kept outside the tappable area: see below. */
@@ -27,6 +32,7 @@ type RowState = PressableStateCallbackType & { hovered?: boolean };
  */
 export function ListRow({
   title,
+  titleInk,
   subtitle,
   leading,
   trailing,
@@ -39,7 +45,10 @@ export function ListRow({
     <>
       {leading}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText
+          variant="bodyStrong"
+          numberOfLines={2}
+          style={titleInk ? { color: titleInk } : undefined}>
           {title}
         </AppText>
         {subtitle ? (

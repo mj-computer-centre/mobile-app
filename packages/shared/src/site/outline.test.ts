@@ -15,6 +15,7 @@ function row(
     has_notes: null,
     test_duration_minutes: null,
     color: null,
+    text_color: null,
     ...partial,
   };
 }

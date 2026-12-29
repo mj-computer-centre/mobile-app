@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 're
 import { router } from 'expo-router';
 
 import { useStaffRole } from '@/features/auth';
-import { badgeCount, useUnreadNotificationCount } from '@/features/notifications';
+import { badgeCount, useBellCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile';
 import { routes } from '@/lib/routes';
 import { AppText, Avatar, BrandLockup, Icon, radius, spacing, useTheme, webStyle } from '@/ui';
@@ -79,7 +79,7 @@ type ItemState = PressableStateCallbackType & { hovered?: boolean };
 /** The bell, as a row of the sidebar: opens the notifications, and carries the unread number. */
 function NotificationsLink() {
   const { colors } = useTheme();
-  const unread = useUnreadNotificationCount().data ?? 0;
+  const unread = useBellCount();
   return (
     <Pressable
       accessibilityRole="button"

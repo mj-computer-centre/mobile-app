@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   LEAVE_RULE_CHOICES,
+  questionSecondsFor,
+  questionTimerChoices,
+  questionTimerHint,
   testFormSchema,
   toAppError,
   WHAT_LEAVING_IS,
+  type QuestionTimerChoice,
   type TestFormValues,
 } from '@mcc/shared';
 import { useState, type ReactNode } from 'react';
@@ -14,6 +18,7 @@ import { useCourses } from '@/features/catalog';
 import {
   AppText,
   Button,
+  ChoiceKeys,
   DateTimeField,
   FormTextField,
   SegmentedControl,
@@ -34,6 +39,8 @@ export interface TestDetailsFormProps {
   disableUntilChanged?: boolean;
   /** Fields that are not part of the test's row, shown after the course (the series, on New test). */
   extraFields?: ReactNode;
+  /** How many questions the test has, once it has some: the form says how long a timed test lasts. */
+  questionCount?: number | undefined;
 }
 
 /** What a test is and when it runs. Its questions are edited separately, once it exists. */
@@ -45,6 +52,7 @@ export function TestDetailsForm({
   error,
   disableUntilChanged = false,
   extraFields,
+  questionCount,
 }: TestDetailsFormProps) {
   const courses = useCourses({ includeDrafts: true });
   const [pickingCourse, setPickingCourse] = useState(false);
@@ -53,6 +61,9 @@ export function TestDetailsForm({
     defaultValues: initialValues,
   });
   const courseId = useWatch({ control, name: 'courseId' });
+  const questionTimer = useWatch({ control, name: 'questionTimer' });
+  // A test timed question by question lasts as long as its questions: it has no minutes to set.
+  const timedByQuestion = questionSecondsFor(questionTimer) !== null;
   const course = courses.data?.find((item) => item.id === courseId);
   const setCourse = (id: string) =>
     setValue('courseId', id, { shouldDirty: true, shouldTouch: true });
@@ -117,20 +128,37 @@ export function TestDetailsForm({
         </View>
       </View>
       <AppText variant="caption" color="textMuted">
-        Students can start any time between these two. Each student gets the minutes below, or until
-        the closing time if that comes first.
+        {timedByQuestion
+          ? 'Students can start any time between these two. Each student gets the time of all the questions, or until the closing time if that comes first.'
+          : 'Students can start any time between these two. Each student gets the minutes below, or until the closing time if that comes first.'}
       </AppText>
 
-      <View style={styles.pair}>
-        <View style={styles.half}>
-          <FormTextField
-            control={control}
-            name="durationMinutes"
-            label="Minutes students get"
-            keyboardType="number-pad"
-            placeholder="30"
+      <Controller
+        control={control}
+        name="questionTimer"
+        render={({ field }) => (
+          <ChoiceKeys<QuestionTimerChoice>
+            label="Time for each question"
+            options={questionTimerChoices(field.value as QuestionTimerChoice)}
+            value={field.value as QuestionTimerChoice}
+            onChange={field.onChange}
+            hint={questionTimerHint(questionSecondsFor(field.value), questionCount ?? null)}
           />
-        </View>
+        )}
+      />
+
+      <View style={styles.pair}>
+        {timedByQuestion ? null : (
+          <View style={styles.half}>
+            <FormTextField
+              control={control}
+              name="durationMinutes"
+              label="Minutes students get"
+              keyboardType="number-pad"
+              placeholder="30"
+            />
+          </View>
+        )}
         <View style={styles.half}>
           <FormTextField
             control={control}

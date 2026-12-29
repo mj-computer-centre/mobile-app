@@ -49,6 +49,7 @@ export function ContainerPanel({
 }) {
   const { colors } = useTheme();
   const tint = useTint(node.color);
+  const titleInk = useTint(node.textColor)?.ink;
   const [expanded, setExpanded] = useState(open);
   const summary = describeCounts(countContent(node.children)) || 'Lessons coming soon';
   const rows = videoList(node.children);
@@ -70,7 +71,9 @@ export function ContainerPanel({
           style={styles.toggle}>
           <IconChip name={containerIcon(node)} size={36} tint={tint} />
           <View style={styles.headerText}>
-            <AppText variant="subheading">{node.label}</AppText>
+            <AppText variant="subheading" style={titleInk ? { color: titleInk } : undefined}>
+              {node.label}
+            </AppText>
             <AppText variant="caption" color="textMuted">
               {summary}
             </AppText>

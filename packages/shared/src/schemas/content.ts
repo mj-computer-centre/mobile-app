@@ -15,6 +15,8 @@ export const sectionFormSchema = z.object({
    * for none. Any name the database takes, not only the ones this build can show.
    */
   color: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
+  /** The colour of its title, by name in the same way; null for the ordinary text colour. */
+  textColor: z.string().regex(CONTENT_COLOR_NAME, 'Choose a colour from the list').nullable(),
 });
 
 export type SectionFormValues = z.infer<typeof sectionFormSchema>;

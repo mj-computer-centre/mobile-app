@@ -51,7 +51,11 @@ export async function fetchMyTests(): Promise<MyTestsResult> {
  * the test is not open (test_not_open, test_closed) or has no questions.
  */
 export async function startTest(testId: string): Promise<TestAttempt> {
-  const row = await run(supabase().rpc('start_test', { p_test_id: testId }));
+  // This build takes a test whose questions come one at a time (timed-api.ts); without saying
+  // so, the database does not start one.
+  const row = await run(
+    supabase().rpc('start_test', { p_test_id: testId, p_can_time_questions: true }),
+  );
   return toTestAttempt(row);
 }
 
@@ -60,7 +64,9 @@ export async function startTest(testId: string): Promise<TestAttempt> {
  * (retake_not_allowed) or has closed (retake_closed); an attempt still running is returned.
  */
 export async function retakeTest(testId: string): Promise<TestAttempt> {
-  const row = await run(supabase().rpc('retake_test', { p_test_id: testId }));
+  const row = await run(
+    supabase().rpc('retake_test', { p_test_id: testId, p_can_time_questions: true }),
+  );
   return toTestAttempt(row);
 }
 

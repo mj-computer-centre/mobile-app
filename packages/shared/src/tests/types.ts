@@ -23,6 +23,11 @@ export interface TestInfo {
    * means leaving is not watched. See tests/leaving.ts.
    */
   leavesAllowed: number | null;
+  /**
+   * The seconds each question gets, one question at a time (tests/question-timer.ts); null for
+   * one clock for the whole test.
+   */
+  questionSeconds: number | null;
   passPercent: number | null;
   questionCount: number;
   totalMarks: number;
@@ -43,6 +48,11 @@ export interface TestAttempt {
    * test's rule afterwards. Null: leaving is not watched for this attempt.
    */
   leavesAllowed: number | null;
+  /**
+   * The time each question had when this attempt started: its questions come one at a time,
+   * from the database. Null for one clock for the whole test.
+   */
+  questionSeconds: number | null;
 }
 
 /**

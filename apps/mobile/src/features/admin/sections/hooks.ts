@@ -45,11 +45,13 @@ export function useCreateLibraryGroup() {
       level,
       title,
       color,
+      textColor,
     }: {
       level: GroupLevel;
       title: string;
       color: ContentColor | null;
-    }) => createLibraryGroup(level, title, color),
+      textColor: ContentColor | null;
+    }) => createLibraryGroup(level, title, color, textColor),
     onSuccess: refresh,
   });
 }

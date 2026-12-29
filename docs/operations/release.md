@@ -19,6 +19,8 @@ npx eas-cli@latest submit --profile production --platform android
 
 To upload the bundle, move it between tracks and manage the listing from the terminal, use `pnpm play` ([play-console.md](play-console.md)).
 
+**Phone notifications (since 29 Dec 2026).** The app carries `expo-notifications`, which is native code: the build after it needs a new APK or bundle, development builds too (a development build from before still opens; it just gets no notifications). For notifications to arrive, the build needs the Firebase project's `google-services.json` as the EAS file variable `GOOGLE_SERVICES_JSON` (docs/operations/supabase.md, section 8). A build without it works as before, with messages in the app only.
+
 This release adds fonts and a new icon and splash screen, so it needs a **new build** (development builds too); it cannot go out as an over-the-air update.
 
 ## Website

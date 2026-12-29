@@ -1,5 +1,6 @@
 /**
- * The colours the centre can give a course, unit, lesson or chapter, as a background.
+ * The colours the centre can give a course, unit, lesson or chapter, as a background and as
+ * the colour of its title.
  *
  * The database holds the colour's name. The shades behind each name live in the app's theme,
  * one set for the light theme and one for the dark, so a colour stays readable in both
@@ -20,8 +21,8 @@ export const CONTENT_COLORS = [
 export type ContentColor = (typeof CONTENT_COLORS)[number];
 
 /**
- * What the database accepts as a colour's name (the check on `courses.color` and
- * `sections.color`): one lower-case word. Wider than the list above on purpose, so that a
+ * What the database accepts as a colour's name (the checks on `color` and `text_color` of
+ * courses and sections): one lower-case word. Wider than the list above on purpose, so that a
  * colour added later needs no migration.
  */
 export const CONTENT_COLOR_NAME = /^[a-z]{2,16}$/;

@@ -26,3 +26,6 @@ verify_jwt = true
 
 [functions.live-status]
 verify_jwt = true
+
+[functions.push-message]
+verify_jwt = true

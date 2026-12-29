@@ -17,14 +17,20 @@ export interface NewGroupFormProps {
   level: GroupLevel;
   saving: boolean;
   error: unknown;
-  onCreate: (values: { title: string; description: string; color: ContentColor | null }) => void;
+  onCreate: (values: {
+    title: string;
+    description: string;
+    color: ContentColor | null;
+    textColor: ContentColor | null;
+  }) => void;
 }
 
-/** The name of a new unit, lesson or chapter, a line about it, and its colour if it has one. */
+/** The name of a new unit, lesson or chapter, a line about it, and its colours if it has them. */
 export function NewGroupForm({ level, saving, error, onCreate }: NewGroupFormProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [color, setColor] = useState<ContentColor | null>(null);
+  const [textColor, setTextColor] = useState<ContentColor | null>(null);
   const name = LEVEL_NAMES[level];
   return (
     <View style={{ gap: spacing.lg }}>
@@ -44,13 +50,14 @@ export function NewGroupForm({ level, saving, error, onCreate }: NewGroupFormPro
         multiline
       />
       <ColorField value={color} onChange={setColor} />
+      <ColorField kind="text" value={textColor} onChange={setTextColor} />
       <ErrorNotice error={error} />
       <Button
         label={`Create ${name.toLowerCase()}`}
         icon="plus"
         loading={saving}
         disabled={!title.trim()}
-        onPress={() => onCreate({ title, description, color })}
+        onPress={() => onCreate({ title, description, color, textColor })}
       />
     </View>
   );

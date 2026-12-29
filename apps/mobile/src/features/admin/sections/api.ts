@@ -14,16 +14,26 @@ export interface SectionDetail {
    * build knows: the form saves it back untouched unless another is chosen.
    */
   color: string | null;
+  /** The name of its title's colour as stored, in the same way. */
+  textColor: string | null;
 }
 
 export async function fetchSectionDetail(sectionId: string): Promise<SectionDetail> {
-  return run(
+  const row = await run(
     supabase()
       .from('sections')
-      .select('id, title, description, level, color')
+      .select('id, title, description, level, color, text_color')
       .eq('id', sectionId)
       .single(),
   );
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    level: row.level,
+    color: row.color,
+    textColor: row.text_color,
+  };
 }
 
 export async function updateSection(sectionId: string, values: SectionFormValues): Promise<void> {
@@ -34,6 +44,7 @@ export async function updateSection(sectionId: string, values: SectionFormValues
         title: values.title.trim(),
         description: values.description.trim(),
         color: values.color,
+        text_color: values.textColor,
       })
       .eq('id', sectionId),
   );
@@ -52,9 +63,14 @@ export async function createLibraryGroup(
   level: GroupLevel,
   title: string,
   color: ContentColor | null = null,
+  textColor: ContentColor | null = null,
 ): Promise<string> {
   const row = await run(
-    supabase().from('sections').insert({ title: title.trim(), level, color }).select('id').single(),
+    supabase()
+      .from('sections')
+      .insert({ title: title.trim(), level, color, text_color: textColor })
+      .select('id')
+      .single(),
   );
   return row.id;
 }

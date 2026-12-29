@@ -48,6 +48,9 @@ export interface MyTestRow {
   best_score: number | null;
   leaves_allowed: number | null;
   attempt_leaves_allowed: number | null;
+  /** Missing from a database from before the time for each question. */
+  question_seconds?: number | null;
+  attempt_question_seconds?: number | null;
 }
 
 export function toTestAttempt(row: TestAttemptRow): TestAttempt {
@@ -61,6 +64,7 @@ export function toTestAttempt(row: TestAttemptRow): TestAttempt {
     attemptNumber: row.attempt_number,
     // A database from before the leaving rule sends none: not watched.
     leavesAllowed: row.leaves_allowed ?? null,
+    questionSeconds: row.question_seconds ?? null,
   };
 }
 
@@ -85,6 +89,7 @@ export function toMyTest(row: MyTestRow): MyTest {
           isLate: Boolean(row.attempt_is_late),
           attemptNumber: row.attempt_number ?? 1,
           leavesAllowed: row.attempt_leaves_allowed ?? null,
+          questionSeconds: row.attempt_question_seconds ?? null,
         }
       : null;
   return {
@@ -100,6 +105,7 @@ export function toMyTest(row: MyTestRow): MyTest {
     showReview: row.show_review,
     allowRetake: row.allow_retake,
     leavesAllowed: row.leaves_allowed ?? null,
+    questionSeconds: row.question_seconds ?? null,
     passPercent: row.pass_percent,
     questionCount: row.question_count,
     totalMarks: row.total_marks,
@@ -299,6 +305,7 @@ export function toAdminTest(
     showReview: row.show_review,
     allowRetake: row.allow_retake,
     leavesAllowed: row.leaves_allowed,
+    questionSeconds: row.question_seconds,
     passPercent: row.pass_percent,
     questionCount: usage?.question_count ?? 0,
     totalMarks: usage?.total_marks ?? 0,

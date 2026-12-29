@@ -43,6 +43,7 @@ export function CourseCard({
 }: CourseCardProps) {
   const { colors, dark } = useTheme();
   const tint = useTint(course.color);
+  const titleInk = useTint(course.textColor)?.ink;
   const done = course.comingSoon ? null : courseCardProgress(progress);
   return (
     <Key
@@ -68,7 +69,10 @@ export function CourseCard({
         ) : null}
       </View>
       <View style={styles.body}>
-        <AppText variant="heading" numberOfLines={1}>
+        <AppText
+          variant="heading"
+          numberOfLines={1}
+          style={titleInk ? { color: titleInk } : undefined}>
           {course.title}
         </AppText>
         {course.shortDescription ? (

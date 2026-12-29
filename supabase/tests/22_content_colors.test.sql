@@ -1,5 +1,6 @@
--- A background colour for a course, unit, lesson or chapter: staff choose it, everyone who can
--- see the course reads it (the tree carries it), and the column holds a name, never a shade.
+-- A background colour and a text colour for a course, unit, lesson or chapter: staff choose
+-- them, everyone who can see the course reads them (the tree carries them), and the columns hold
+-- a name, never a shade.
 begin;
 
 select tests.create_user('owner@test.in') as owner_id \gset
@@ -15,8 +16,8 @@ values ('00000000-0000-0000-0000-0000000000a1', 'Fundamentals', 'unit'),
        ('00000000-0000-0000-0000-0000000000a3', 'Parts of a computer', 'chapter');
 
 select tests.check(
-  (select bool_and(color is null) from public.courses)
-    and (select bool_and(color is null) from public.sections),
+  (select bool_and(color is null and text_color is null) from public.courses)
+    and (select bool_and(color is null and text_color is null) from public.sections),
   'nothing has a colour until the centre chooses one');
 
 -- Staff choose ------------------------------------------------------------------------------------
@@ -52,6 +53,19 @@ select tests.check_equal(
   tests.rows_affected($$update public.sections set color = 'violet', level = 'unit' where title = 'Fundamentals'$$), 1,
   'a colour can be saved with the other details');
 
+select tests.check_equal(
+  tests.rows_affected($$update public.courses set text_color = 'red' where title = 'DCA'$$), 1,
+  'staff give a course''s title a colour');
+select tests.check_equal(
+  tests.rows_affected($$update public.sections set text_color = 'blue' where title = 'Basics'$$), 1,
+  'staff give a lesson''s title a colour, with no background colour');
+select tests.check_raises(
+  $$update public.courses set text_color = '#FF0000' where title = 'ADCA'$$,
+  'courses_text_color_check', 'a title''s colour is a name, not a shade');
+select tests.check_raises(
+  $$update public.sections set text_color = 'Dark Red' where title = 'Basics'$$,
+  'sections_text_color_check', 'a group''s title colour is one lower-case word');
+
 -- The tree carries it -------------------------------------------------------------------------------
 select tests.check_equal(
   (select string_agg(coalesce(color, '-'), ',' order by depth)
@@ -62,6 +76,11 @@ select tests.check_equal(
   (select color from public.course_tree('00000000-0000-0000-0000-0000000000c2')
     where title = 'Fundamentals'),
   'violet', 'a group has the same colour in every course it sits in');
+select tests.check_equal(
+  (select string_agg(coalesce(text_color, '-'), ',' order by depth)
+     from public.course_tree('00000000-0000-0000-0000-0000000000c1')),
+  'red,-,blue,-',
+  'the tree gives each course and group its title''s colour too');
 
 -- A student reads, and cannot choose ----------------------------------------------------------------
 select tests.act_as(:'asha_id');
@@ -79,6 +98,9 @@ select tests.check_equal(
 select tests.check_equal(
   tests.rows_affected($$update public.sections set color = 'red'$$), 0,
   'a student cannot change a group''s colour');
+select tests.check_equal(
+  tests.rows_affected($$update public.sections set text_color = 'red'$$), 0,
+  'or the colour of its title');
 
 -- A visitor: the published course's own colour, and the outline's ----------------------------------
 select tests.act_as_anon();
@@ -90,6 +112,11 @@ select tests.check_equal(
      from public.public_course_tree('00000000-0000-0000-0000-0000000000c1')),
   'teal,violet,-,yellow',
   'the public outline has the colours');
+select tests.check_equal(
+  (select string_agg(coalesce(text_color, '-'), ',' order by depth)
+     from public.public_course_tree('00000000-0000-0000-0000-0000000000c1')),
+  'red,-,blue,-',
+  'and the colours of the titles');
 select tests.check_raises(
   $$update public.courses set color = 'red'$$,
   'permission denied', 'a visitor cannot change a colour');

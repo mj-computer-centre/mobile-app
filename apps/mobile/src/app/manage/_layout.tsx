@@ -31,6 +31,7 @@ export default function ManageLayout() {
       <Stack.Screen name="comments" options={{ title: 'Comments' }} />
       <Stack.Screen name="students" options={{ title: 'Students' }} />
       <Stack.Screen name="student/[userId]" options={{ title: 'Student' }} />
+      <Stack.Screen name="messages" options={{ title: 'Messages' }} />
       <Stack.Screen name="notices" options={{ title: 'Home notices' }} />
       <Stack.Screen name="notice/new" options={{ title: 'New notice' }} />
       <Stack.Screen name="notice/[noticeId]" options={{ title: 'Edit notice' }} />

@@ -27,6 +27,7 @@ import {
   SectionHeader,
   spacing,
   useLayout,
+  useTint,
 } from '@/ui';
 
 import { ContentFacts } from '../components/content-facts';
@@ -40,6 +41,8 @@ export function CourseScreen({ courseId }: { courseId: string }) {
   const progress = useMyProgress();
   const staff = useStaffRole() !== null;
   const { isWide } = useLayout();
+  // The colour the centre chose for the course's name, as on its card.
+  const titleInk = useTint(course.data?.textColor)?.ink;
 
   if (course.isPending) return <LoadingState />;
   if (course.isError)
@@ -73,7 +76,10 @@ export function CourseScreen({ courseId }: { courseId: string }) {
 
   const heading = (
     <View style={styles.heading}>
-      <AppText variant="display" accessibilityRole="header">
+      <AppText
+        variant="display"
+        accessibilityRole="header"
+        style={titleInk ? { color: titleInk } : undefined}>
         {detail.title}
       </AppText>
       {detail.shortDescription ? (

@@ -65,11 +65,19 @@ describe('course form', () => {
     expect(courseFormSchema.safeParse(opened).success).toBe(true);
     expect(courseFormToRow({ ...opened, title: 'ADCA 2027' }).color).toBe('magenta');
   });
+
+  it('saves the colour of the title beside the background, each on its own', () => {
+    expect(courseFormToRow(values).text_color).toBeNull();
+    const both = courseFormToRow({ ...values, color: 'orange', textColor: 'violet' });
+    expect([both.color, both.text_color]).toEqual(['orange', 'violet']);
+    expect(courseFormToRow({ ...values, textColor: 'red' }).color).toBeNull();
+    expect(courseFormSchema.safeParse({ ...values, textColor: '#000000' }).success).toBe(false);
+  });
 });
 
 describe('unit, lesson and chapter form', () => {
   it('takes a name, a description and a colour from the list', () => {
-    const values = { title: 'MS Word', description: '', color: 'violet' };
+    const values = { title: 'MS Word', description: '', color: 'violet', textColor: null };
     expect(sectionFormSchema.safeParse(values).success).toBe(true);
     expect(sectionFormSchema.safeParse({ ...values, color: null }).success).toBe(true);
     // A name from a newer build is kept as it is; a shade is never a name.
@@ -77,6 +85,12 @@ describe('unit, lesson and chapter form', () => {
     expect(sectionFormSchema.safeParse({ ...values, color: '#7A3FD1' }).success).toBe(false);
     expect(sectionFormSchema.safeParse({ ...values, color: 'Deep Blue' }).success).toBe(false);
     expect(sectionFormSchema.safeParse({ ...values, title: ' ' }).success).toBe(false);
+  });
+
+  it('takes a colour for the title too, from the same list', () => {
+    const values = { title: 'MS Word', description: '', color: null, textColor: 'red' };
+    expect(sectionFormSchema.safeParse(values).success).toBe(true);
+    expect(sectionFormSchema.safeParse({ ...values, textColor: 'Dark Red' }).success).toBe(false);
   });
 });
 

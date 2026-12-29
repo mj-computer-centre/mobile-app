@@ -1,4 +1,4 @@
-import { formatMinutes, type TestInfo } from '@mcc/shared';
+import { formatMinutes, questionTimeInWords, type TestInfo } from '@mcc/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, spacing, type IconName } from '@/ui';
@@ -7,7 +7,10 @@ import { AppText, Icon, spacing, type IconName } from '@/ui';
 export function TestFacts({
   test,
 }: {
-  test: Pick<TestInfo, 'questionCount' | 'totalMarks' | 'durationMinutes' | 'passPercent'>;
+  test: Pick<
+    TestInfo,
+    'questionCount' | 'totalMarks' | 'durationMinutes' | 'passPercent' | 'questionSeconds'
+  >;
 }) {
   const facts: { icon: IconName; text: string }[] = [
     {
@@ -18,7 +21,9 @@ export function TestFacts({
       icon: 'star-circle-outline',
       text: `${test.totalMarks} mark${test.totalMarks === 1 ? '' : 's'}`,
     },
-    { icon: 'timer-outline', text: formatMinutes(test.durationMinutes) },
+    test.questionSeconds !== null
+      ? { icon: 'timer-outline', text: `${questionTimeInWords(test.questionSeconds)} a question` }
+      : { icon: 'timer-outline', text: formatMinutes(test.durationMinutes) },
   ];
   if (test.passPercent !== null)
     facts.push({ icon: 'flag-checkered', text: `Pass mark ${test.passPercent}%` });

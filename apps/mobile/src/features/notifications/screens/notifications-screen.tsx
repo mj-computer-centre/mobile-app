@@ -12,19 +12,30 @@ import {
   ErrorState,
   ListGroup,
   Screen,
+  SectionHeader,
   SkeletonRows,
   spacing,
 } from '@/ui';
 
+import { MessageRow } from '../components/message-row';
 import { NotificationRow } from '../components/notification-row';
-import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '../hooks';
+import {
+  useCentreMessages,
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotifications,
+} from '../hooks';
+
+// The bell shows this many of the centre's messages; older ones are news no longer.
+const MESSAGES_SHOWN = 10;
 
 /**
- * What the bell opens: the person's notifications, newest first, unread ones marked. Pressing
- * one reads it and opens the comment it is about.
+ * What the bell opens: the centre's messages to everyone, then the person's notifications,
+ * newest first, unread ones marked. Pressing one reads it and opens it.
  */
 export function NotificationsScreen() {
   const notifications = useNotifications();
+  const messages = useCentreMessages();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const staff = useStaffRole() !== null;
@@ -33,7 +44,9 @@ export function NotificationsScreen() {
   const [now] = useState(() => Date.now());
 
   const list = notifications.data;
-  const unread = list ? unreadCount(list) : 0;
+  const centre = messages.data?.slice(0, MESSAGES_SHOWN) ?? [];
+  const unread =
+    (list ? unreadCount(list) : 0) + (messages.data?.filter((item) => !item.isRead).length ?? 0);
 
   const open = (notification: AppNotification) => {
     if (notification.readAt === null) markRead.mutate(notification.id);
@@ -43,22 +56,25 @@ export function NotificationsScreen() {
   return (
     <Screen
       edges={[]}
-      refreshing={notifications.isRefetching}
-      onRefresh={() => void notifications.refetch()}>
+      refreshing={notifications.isRefetching || messages.isRefetching}
+      onRefresh={() => {
+        void notifications.refetch();
+        void messages.refetch();
+      }}>
       {!list ? (
         notifications.isError ? (
           <ErrorState error={notifications.error} onRetry={() => void notifications.refetch()} />
         ) : (
           <SkeletonRows count={4} />
         )
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && centre.length === 0 ? (
         <EmptyState
           icon="bell-outline"
           title="No notifications yet"
           message={
             staff
-              ? 'When a student comments, asks a doubt or reports a comment, it shows here.'
-              : 'When the centre or another student replies to your comment, it shows here.'
+              ? 'When a student comments, asks a doubt or reports a comment, it shows here. So do the messages you send to every student.'
+              : 'When the centre sends a message, or someone replies to your comment, it shows here.'
           }
         />
       ) : (
@@ -78,16 +94,36 @@ export function NotificationsScreen() {
               />
             ) : null}
           </View>
-          <ListGroup>
-            {list.map((notification) => (
-              <NotificationRow
-                key={notification.id}
-                notification={notification}
-                now={now}
-                onPress={() => open(notification)}
-              />
-            ))}
-          </ListGroup>
+          {centre.length > 0 ? (
+            <View style={styles.list}>
+              <SectionHeader title="From the centre" description="Messages to every student." />
+              <ListGroup>
+                {centre.map((message) => (
+                  <MessageRow
+                    key={message.id}
+                    message={message}
+                    now={now}
+                    onPress={() => router.push(routes.message(message.id))}
+                  />
+                ))}
+              </ListGroup>
+            </View>
+          ) : null}
+          {list.length > 0 ? (
+            <View style={styles.list}>
+              {centre.length > 0 ? <SectionHeader title="Comments and replies" /> : null}
+              <ListGroup>
+                {list.map((notification) => (
+                  <NotificationRow
+                    key={notification.id}
+                    notification={notification}
+                    now={now}
+                    onPress={() => open(notification)}
+                  />
+                ))}
+              </ListGroup>
+            </View>
+          ) : null}
         </View>
       )}
     </Screen>

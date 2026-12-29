@@ -1,4 +1,4 @@
-// Database types generated from the linked Supabase project (last on 10 Dec 2026).
+// Database types generated from the linked Supabase project (last on 29 Dec 2026).
 // Regenerate after every migration is pushed, then run prettier on the file:
 //   pnpm dlx supabase gen types --remote --lang typescript --schema public > packages/shared/src/db/generated/database.types.ts
 // When that is not possible (no access to the project) update it by hand: it must match
@@ -192,6 +192,67 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      centre_message_reads: {
+        Row: {
+          message_id: string;
+          read_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          message_id: string;
+          read_at?: string;
+          user_id: string;
+        };
+        Update: {
+          message_id?: string;
+          read_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'centre_message_reads_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'centre_messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      centre_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          push_failed: number;
+          push_sent: number;
+          pushed_at: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          push_failed?: number;
+          push_sent?: number;
+          pushed_at?: string | null;
+          title: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          push_failed?: number;
+          push_sent?: number;
+          pushed_at?: string | null;
+          title?: string;
+        };
+        Relationships: [];
       };
       centres: {
         Row: {
@@ -530,6 +591,7 @@ export type Database = {
           price_paise: number;
           short_description: string;
           sort_order: number;
+          text_color: string | null;
           thumbnail_path: string | null;
           title: string;
           updated_at: string;
@@ -548,6 +610,7 @@ export type Database = {
           price_paise?: number;
           short_description?: string;
           sort_order?: number;
+          text_color?: string | null;
           thumbnail_path?: string | null;
           title: string;
           updated_at?: string;
@@ -565,6 +628,7 @@ export type Database = {
           price_paise?: number;
           short_description?: string;
           sort_order?: number;
+          text_color?: string | null;
           thumbnail_path?: string | null;
           title?: string;
           updated_at?: string;
@@ -925,6 +989,31 @@ export type Database = {
           },
         ];
       };
+      push_devices: {
+        Row: {
+          created_at: string;
+          last_seen_at: string;
+          platform: string;
+          token: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          last_seen_at?: string;
+          platform?: string;
+          token: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          last_seen_at?: string;
+          platform?: string;
+          token?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       section_items: {
         Row: {
           child_section_id: string | null;
@@ -1068,6 +1157,7 @@ export type Database = {
           description: string;
           id: string;
           level: Database['public']['Enums']['section_level'];
+          text_color: string | null;
           title: string;
           updated_at: string;
         };
@@ -1078,6 +1168,7 @@ export type Database = {
           description?: string;
           id?: string;
           level?: Database['public']['Enums']['section_level'];
+          text_color?: string | null;
           title: string;
           updated_at?: string;
         };
@@ -1087,6 +1178,7 @@ export type Database = {
           description?: string;
           id?: string;
           level?: Database['public']['Enums']['section_level'];
+          text_color?: string | null;
           title?: string;
           updated_at?: string;
         };
@@ -1189,6 +1281,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -1207,6 +1303,10 @@ export type Database = {
           is_late?: boolean;
           leave_count?: number;
           leaves_allowed?: number | null;
+          question_ids?: string[];
+          question_index?: number;
+          question_seconds?: number | null;
+          question_started_at?: string | null;
           started_at?: string;
           submitted_at?: string | null;
           test_id: string;
@@ -1224,6 +1324,10 @@ export type Database = {
           is_late?: boolean;
           leave_count?: number;
           leaves_allowed?: number | null;
+          question_ids?: string[];
+          question_index?: number;
+          question_seconds?: number | null;
+          question_started_at?: string | null;
           started_at?: string;
           submitted_at?: string | null;
           test_id?: string;
@@ -1389,6 +1493,7 @@ export type Database = {
           is_published: boolean;
           leaves_allowed: number | null;
           pass_percent: number | null;
+          question_seconds: number | null;
           show_review: boolean;
           starts_at: string;
           title: string;
@@ -1408,6 +1513,7 @@ export type Database = {
           is_published?: boolean;
           leaves_allowed?: number | null;
           pass_percent?: number | null;
+          question_seconds?: number | null;
           show_review?: boolean;
           starts_at: string;
           title: string;
@@ -1426,6 +1532,7 @@ export type Database = {
           is_published?: boolean;
           leaves_allowed?: number | null;
           pass_percent?: number | null;
+          question_seconds?: number | null;
           show_review?: boolean;
           starts_at?: string;
           title?: string;
@@ -1726,6 +1833,7 @@ export type Database = {
           test_duration_minutes: number;
           test_ends_at: string;
           test_starts_at: string;
+          text_color: string;
           thumbnail_url: string;
           title: string;
           youtube_video_id: string;
@@ -1740,6 +1848,24 @@ export type Database = {
           p_title: string;
         };
         Returns: string;
+      };
+      current_test_question: {
+        Args: { p_attempt_id: string };
+        Returns: {
+          attempt_id: string;
+          deadline_at: string;
+          marks: number;
+          options: string[];
+          prompt: string;
+          question_count: number;
+          question_ends_at: string;
+          question_id: string;
+          question_index: number;
+          question_started_at: string;
+          selected_option: number;
+          server_now: string;
+          submitted_at: string;
+        }[];
       };
       delete_comment: { Args: { p_comment_id: string }; Returns: undefined };
       delete_test_question: {
@@ -1775,6 +1901,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -1814,6 +1944,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -1858,8 +1992,16 @@ export type Database = {
           youtube_video_id: string;
         }[];
       };
+      mark_all_centre_messages_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      mark_centre_message_read: {
+        Args: { p_message_id: string };
         Returns: undefined;
       };
       mark_notification_read: {
@@ -1869,6 +2011,16 @@ export type Database = {
       mark_thread_notifications_read: {
         Args: { p_thread_id: string };
         Returns: undefined;
+      };
+      my_centre_messages: {
+        Args: { p_limit?: number };
+        Returns: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_read: boolean;
+          title: string;
+        }[];
       };
       my_hidden_comment_authors: {
         Args: Record<PropertyKey, never>;
@@ -1908,6 +2060,7 @@ export type Database = {
           attempt_is_late: boolean;
           attempt_leaves_allowed: number;
           attempt_number: number;
+          attempt_question_seconds: number;
           attempt_started_at: string;
           attempt_submitted_at: string;
           best_score: number;
@@ -1920,6 +2073,7 @@ export type Database = {
           leaves_allowed: number;
           pass_percent: number;
           question_count: number;
+          question_seconds: number;
           score: number;
           server_now: string;
           show_review: boolean;
@@ -1928,9 +2082,31 @@ export type Database = {
           total_marks: number;
         }[];
       };
+      my_unread_centre_message_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       my_unread_notification_count: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      next_test_question: {
+        Args: { p_answers?: Json; p_attempt_id: string; p_from_index: number };
+        Returns: {
+          attempt_id: string;
+          deadline_at: string;
+          marks: number;
+          options: string[];
+          prompt: string;
+          question_count: number;
+          question_ends_at: string;
+          question_id: string;
+          question_index: number;
+          question_started_at: string;
+          selected_option: number;
+          server_now: string;
+          submitted_at: string;
+        }[];
       };
       post_comment: {
         Args: {
@@ -1968,6 +2144,7 @@ export type Database = {
           parent_key: string;
           position: number;
           test_duration_minutes: number;
+          text_color: string;
           title: string;
         }[];
       };
@@ -2020,6 +2197,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      register_push_device: { Args: { p_token: string }; Returns: undefined };
       remove_content: {
         Args: { p_entry_id: string; p_parent_id: string; p_parent_type: string };
         Returns: undefined;
@@ -2065,7 +2243,7 @@ export type Database = {
       };
       report_comment: { Args: { p_comment_id: string }; Returns: undefined };
       retake_test: {
-        Args: { p_test_id: string };
+        Args: { p_can_time_questions?: boolean; p_test_id: string };
         Returns: {
           attempt_number: number;
           away_seconds: number;
@@ -2076,6 +2254,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -2130,7 +2312,7 @@ export type Database = {
         Returns: undefined;
       };
       start_test: {
-        Args: { p_test_id: string };
+        Args: { p_can_time_questions?: boolean; p_test_id: string };
         Returns: {
           attempt_number: number;
           away_seconds: number;
@@ -2141,6 +2323,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -2180,6 +2366,10 @@ export type Database = {
           is_late: boolean;
           leave_count: number;
           leaves_allowed: number | null;
+          question_ids: string[];
+          question_index: number;
+          question_seconds: number | null;
+          question_started_at: string | null;
           started_at: string;
           submitted_at: string | null;
           test_id: string;
@@ -2281,6 +2471,7 @@ export type Database = {
         Args: { p_block_id: string };
         Returns: undefined;
       };
+      unregister_push_device: { Args: { p_token: string }; Returns: undefined };
       use_ai_image_allowance: {
         Args: Record<PropertyKey, never>;
         Returns: number;

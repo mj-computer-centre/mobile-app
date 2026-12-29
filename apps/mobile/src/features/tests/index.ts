@@ -9,6 +9,7 @@ export {
   useTestSeries,
 } from './hooks';
 export type { MyTestsResult, TestPaper } from './api';
+export type { TimedQuestionRead, TimedQuestions } from './timed-api';
 export { CalendarLeaf } from './components/calendar-leaf';
 export { NextTestCard, pickFeaturedTest } from './components/next-test-card';
 export { OptionKey, optionLetter, type OptionState } from './components/option-key';

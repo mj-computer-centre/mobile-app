@@ -85,6 +85,7 @@ function OutlinePanel({ node, open }: { node: Container; open: boolean }) {
   const { colors } = useTheme();
   // The colour the centre gave it, as in the app: its heading stands on it.
   const tint = useTint(node.color);
+  const titleInk = useTint(node.textColor)?.ink;
   const [expanded, setExpanded] = useState(open);
   const summary = summaryOf(node);
   return (
@@ -101,7 +102,9 @@ function OutlinePanel({ node, open }: { node: Container; open: boolean }) {
         style={[styles.header, tint ? { backgroundColor: tint.soft } : null]}>
         <Icon name={iconOf(node)} size={22} color="primary" ink={tint?.ink} />
         <View style={styles.grow}>
-          <AppText variant="subheading">{node.label}</AppText>
+          <AppText variant="subheading" style={titleInk ? { color: titleInk } : undefined}>
+            {node.label}
+          </AppText>
           <AppText variant="caption" color="textMuted">
             {summary}
           </AppText>
@@ -133,6 +136,7 @@ function OutlineChildren({ nodes, depth }: { nodes: readonly OutlineNode[]; dept
 function OutlineLine({ node, depth }: { node: OutlineNode; depth: number }) {
   const container = node.type === 'course' || node.type === 'group';
   const tint = useTint(container ? node.color : null);
+  const titleInk = useTint(container ? node.textColor : null)?.ink;
   const detail = detailOf(node);
   return (
     <View
@@ -147,7 +151,10 @@ function OutlineLine({ node, depth }: { node: OutlineNode; depth: number }) {
         color={container ? 'primary' : 'textMuted'}
         ink={tint?.ink}
       />
-      <AppText variant={container ? 'bodyStrong' : 'body'} style={styles.grow} numberOfLines={2}>
+      <AppText
+        variant={container ? 'bodyStrong' : 'body'}
+        style={[styles.grow, titleInk ? { color: titleInk } : null]}
+        numberOfLines={2}>
         {container ? node.label : node.title}
       </AppText>
       {detail ? (

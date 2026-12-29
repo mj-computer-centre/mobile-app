@@ -293,7 +293,10 @@ export const coverTints: readonly { face: string; edge: string }[] = [
  * on a unit's icon. Each theme then has a `soft` background, the `line` around it, and an `ink`
  * for icons and labels on it. Ordinary writing stays `text` and `textMuted` on `soft`. Every
  * pair here was checked for contrast (4.5:1 or better): white on `face`, and `text`,
- * `textMuted` and `ink` on `soft`, in both themes. Check a new colour the same way.
+ * `textMuted` and `ink` on `soft`, in both themes. A title the centre colours takes its colour's
+ * `ink`, and may sit on any colour's `soft` or on a plain surface: every `ink` was checked on all
+ * of those too, in both themes (5.9:1 at the lowest, yellow's in the light theme). Check a new
+ * colour the same way.
  */
 export const tints = {
   blue: {

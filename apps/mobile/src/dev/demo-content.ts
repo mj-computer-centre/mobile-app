@@ -92,6 +92,8 @@ export interface DemoGroup {
   level: GroupLevel;
   /** The background colour the centre chose; most have none, as in a real course list. */
   color: ContentColor | null;
+  /** The colour of its title, when the centre chose one. */
+  textColor: ContentColor | null;
   items: DemoItem[];
 }
 
@@ -107,8 +109,9 @@ function group(
   description: string,
   items: DemoItem[],
   color: ContentColor | null = null,
+  textColor: ContentColor | null = null,
 ): DemoGroup {
-  return { id: demoId(n), level, title, description, color, items };
+  return { id: demoId(n), level, title, description, color, textColor, items };
 }
 
 export const demoGroups: DemoGroup[] = [
@@ -141,11 +144,12 @@ export const demoGroups: DemoGroup[] = [
     '',
     [v(lessons.wordIntro), v(lessons.mailMerge), v(notes.wordShortcuts), t(401)],
     'blue',
+    'red',
   ),
   group(103, 'unit', 'MS Excel', '', [v(lessons.excelBasics), t(405)], 'green'),
   group(104, 'unit', 'Tally Prime', 'Accounting with GST.', [v(lessons.tally), t(406)], 'orange'),
   group(105, 'unit', 'Photoshop', '', [v(lessons.layers)], 'violet'),
-  group(106, 'unit', 'CorelDRAW', '', [v(lessons.corel)]),
+  group(106, 'unit', 'CorelDRAW', '', [v(lessons.corel)], null, 'violet'),
   // The simple shape: a unit of videos and notes, as most courses start.
   group(107, 'unit', 'Computer basics', '', [
     v(lessons.whatIsComputer),
@@ -170,6 +174,7 @@ function course(
   items: DemoItem[],
   comingSoon = false,
   color: ContentColor | null = null,
+  textColor: ContentColor | null = null,
 ): DemoCourse {
   return {
     record: {
@@ -183,6 +188,7 @@ function course(
       is_published: isPublished,
       coming_soon: comingSoon,
       color,
+      text_color: textColor,
       about_points: [
         'Video lessons in Hindi',
         'PDF notes',
@@ -212,6 +218,7 @@ export const demoCourses: DemoCourse[] = [
     [g(101), g(102), g(103)],
     false,
     'orange',
+    'violet',
   ),
   course(3, 'ADCA', 'Advanced Diploma in Computer Applications', '12 months', 1499900, true, [
     c(2),
@@ -260,6 +267,7 @@ export function toSummary({ record }: DemoCourse): CourseSummary {
     isPublished: record.is_published,
     comingSoon: record.coming_soon,
     color: toContentColor(record.color),
+    textColor: toContentColor(record.text_color),
   };
 }
 
@@ -289,6 +297,7 @@ const EMPTY_ROW: Omit<
   test_starts_at: null,
   test_ends_at: null,
   color: null,
+  text_color: null,
 };
 
 /**
@@ -319,6 +328,7 @@ function treeRows(
           title: child.record.title,
           description: child.record.short_description,
           color: child.record.color,
+          text_color: child.record.text_color,
         },
         ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
       ];
@@ -335,6 +345,7 @@ function treeRows(
           description: child.description,
           level: child.level,
           color: child.color,
+          text_color: child.textColor,
         },
         ...treeRows(child.items, tests, includeDrafts, key, depth + 1),
       ];
@@ -405,6 +416,7 @@ export function outlineOf(demo: DemoCourse, tests: readonly DemoTestRecord[]): C
     has_notes: row.notes_id !== null,
     test_duration_minutes: row.test_duration_minutes,
     color: row.color,
+    text_color: row.text_color,
   }));
   return toCourseOutline(rows);
 }

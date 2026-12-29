@@ -43,6 +43,7 @@ function rootUp(name: string, params: Params): UpTarget | null {
     case 'test-series/[seriesId]':
       return { href: routes.testSeriesTab, label: 'Back to Tests' };
     case 'comment/[commentId]':
+    case 'message/[messageId]':
       return { href: routes.notifications, label: 'Back to Notifications' };
     case 'document/[documentId]':
       return { href: routes.documents, label: 'Back to Documents' };
